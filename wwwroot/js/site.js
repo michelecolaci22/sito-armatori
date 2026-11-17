@@ -26,46 +26,14 @@
   }
 
   const heroSlides = [...document.querySelectorAll(".hero-slide")];
-  const heroDots = [...document.querySelectorAll("[data-hero-to]")];
-  const heroCount = document.querySelector("[data-hero-count]");
-  if (heroSlides.length > 1 && heroDots.length === heroSlides.length) {
+  if (heroSlides.length > 1 && !reducedMotion) {
     let active = 0;
-    let timer;
-    let paused = false;
-    let manuallyPaused = false;
-    const pauseButton = document.querySelector('[data-hero-pause]');
-    const hero = document.querySelector(".cover");
-
-    const showHero = (index) => {
-      active = (index + heroSlides.length) % heroSlides.length;
-      heroSlides.forEach((slide, i) => slide.classList.toggle("is-active", i === active));
-      heroDots.forEach((dot, i) => {
-        const selected = i === active;
-        dot.classList.toggle("is-active", selected);
-        dot.setAttribute("aria-pressed", String(selected));
-      });
-      if (heroCount) heroCount.textContent = String(active + 1).padStart(2, "0");
-    };
-    const startHero = () => {
-      clearInterval(timer);
-      if (!reducedMotion) timer = setInterval(() => {
-        if (!paused && !manuallyPaused && document.visibilityState === "visible") showHero(active + 1);
-      }, 5600);
-    };
-    heroDots.forEach((dot, i) => dot.addEventListener("click", () => { showHero(i); startHero(); }));
-    pauseButton?.addEventListener('click', () => {
-      manuallyPaused = !manuallyPaused;
-      pauseButton.setAttribute('aria-pressed', String(manuallyPaused));
-      pauseButton.setAttribute('aria-label', manuallyPaused ? 'Riprendi la presentazione' : 'Metti in pausa la presentazione');
-      pauseButton.querySelector('path')?.setAttribute('d', manuallyPaused ? 'M8 5l11 7-11 7Z' : 'M9 5v14M15 5v14');
-    });
-    hero?.addEventListener("mouseenter", () => { paused = true; });
-    hero?.addEventListener("mouseleave", () => { paused = false; });
-    hero?.addEventListener("focusin", () => { paused = true; });
-    hero?.addEventListener("focusout", () => { paused = false; });
-    startHero();
+    setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      active = (active + 1) % heroSlides.length;
+      heroSlides.forEach((slide, index) => slide.classList.toggle("is-active", index === active));
+    }, 5600);
   }
-
   const reviewSlides = [...document.querySelectorAll("[data-review]")];
   const reviewDots = [...document.querySelectorAll("[data-review-to]")];
   const reviewPrev = document.querySelector("[data-review-prev]");

@@ -41,7 +41,7 @@
             <a asp-page="/Tour/Charter">Charter yacht</a>
             <a asp-page="/BarcheUsate/Index">Barche usate</a>
             <a asp-page="/Prenota">Prenota</a>
-            <a class="nav-contact" asp-page="/Contatti">Parliamone</a>
+            <a class="nav-contact" asp-page="/Contatti">Contatti <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></a>
         </nav>
     </header>
 
@@ -50,14 +50,7 @@
     </main>
 
     <footer class="site-footer" id="contatti">
-                @if (ViewData["Cover"] != null)
-        {
-        <div class="footer-coast">
-            <img src="~/img/hero/hero-3.jpg" alt="La costa di Santa Maria di Leuca dal mare" loading="lazy" decoding="async" />
-            <div class="wrap footer-coast-copy"><h2>La costa cambia.<br />Il tempo rallenta.</h2><p>Il prossimo ricordo comincia a Santa Maria di Leuca.</p><a class="btn btn-light" asp-page="/Contatti">Organizziamo la tua uscita</a></div>
-        </div>
-        }
-<div class="wrap footer-main">
+        <div class="wrap footer-main">
             <div class="footer-brand-block">
                 <a class="footer-brand" asp-page="/Index"><img src="~/img/logo.png" alt="Armatori Salentini" width="186" height="44" /></a>
                 <p>Il mare di Leuca, vissuto da vicino.</p>
