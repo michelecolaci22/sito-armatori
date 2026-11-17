@@ -10,3 +10,12 @@ Base: 77132dc, versione mostrata prima delle annotazioni.
 7. Rimuovere il blocco fotografico La costa cambia dal footer.
 
 Diagnosi ancoraggio: misura browser prima della correzione headerBottom62, sectionTop172, gap110 (FAIL, atteso12±8). Si sommano scroll-padding html82 e scroll-margin sezione90. Correzione: un solo offset html --hh+12, margin0 sulla sezione.
+
+## Verifica dopo la correzione
+Browser: gap desktop12px e mobile12.24px (PASS, atteso12±8); header56px, voci15.36px a desktop; menu compatto a800px; mobile390px senza debordamento. Assenti controlli slideshow e blocco costa dal DOM. Build0 errori/0avvisi, node --check e detector ([]) superati.
+
+## Standards
+Revisione indipendente: aggiornati i documenti che contraddicevano le annotazioni, eliminati i selettori dei controlli e del blocco rimossi, azzerati i margini nel foglio dei servizi. Risolto il rischio di wrapping del menu con breakpoint960px. Nessuna violazione materiale residua segnalata.
+
+## Spec
+Revisione indipendente: tutte sette le richieste implementate; nessuna richiesta mancante o estensione di ambito riscontrata. Il rischio tablet segnalato è stato verificato e corretto.
