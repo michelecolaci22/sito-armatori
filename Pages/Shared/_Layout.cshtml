@@ -3,12 +3,12 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="~/img/mark.svg" />
+    <link rel="icon" type="image/svg+xml" href="~/img/logo-compact.svg" />
     <title>@ViewData["Title"] – Armatori Salentini</title>
     <meta name="description" content="@(ViewData["Description"] ?? "Escursioni in barca da Santa Maria di Leuca: grotte, Grecia, charter e barche usate.")" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="it_IT" />
@@ -29,15 +29,15 @@
 <body class="@(ViewData["Cover"] != null ? "has-cover" : "")">
     <a class="skip" href="#main">Vai al contenuto</a>
     <header class="site-header">
-        <a class="logo" asp-page="/Index" aria-label="Armatori Salentini – Home"><img src="~/img/logo-compact.svg" alt="Armatori Salentini – Boat and Yacht Services" width="186" height="44" /></a>
-        <input type="checkbox" id="nav-toggle" class="nav-toggle" />
-        <label for="nav-toggle" class="burger">Menu</label>
+        <a class="logo" asp-page="/Index" aria-label="Armatori Salentini – Home"><img src="~/img/logo.png" alt="Armatori Salentini" width="186" height="44" /></a>
+        <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Apri il menu" />
+        <label for="nav-toggle" class="burger"><span></span><span></span></label>
         <nav aria-label="Principale">
             <a asp-page="/Tour/Grecia">Tour Grecia</a>
-            <a asp-page="/Tour/Charter">Charter Yacht</a>
+            <a asp-page="/Tour/Charter">Charter yacht</a>
             <a asp-page="/BarcheUsate/Index">Barche usate</a>
-            <a asp-page="/Prenota" style="color:var(--sea); font-weight:700;">Prenota</a>
-            <a asp-page="/Contatti">Contatti</a>
+            <a asp-page="/Prenota">Prenota</a>
+            <a class="nav-contact" asp-page="/Contatti">Contatti <span aria-hidden="true">↗</span></a>
         </nav>
     </header>
 
@@ -46,33 +46,18 @@
     </main>
 
     <footer class="site-footer" id="contatti">
-        <div class="wrap">
-            <div>
-                <div style="background:rgba(255,255,255,0.95); display:inline-block; padding:0.4rem 0.8rem; border-radius:0.5rem; margin-bottom:0.9rem;">
-                    <img src="~/img/logo-compact.svg" alt="Armatori Salentini – Boat and Yacht Services" width="186" height="44" style="display:block;" />
-                </div><br />
-                Santa Maria di Leuca (LE)<br />
-                P.IVA 05069050754<br />
-                © @DateTime.Now.Year Armatori Salentini
-            </div>
-            <div>
-                Telefono: <a href="tel:+393287451542">+39 328 745 1542</a><br />
-                Email: <a href="mailto:info@@armatorisalentini.it">info@@armatorisalentini.it</a>
-            </div>
-            <div>
-                <a asp-page="/Privacy">Privacy policy</a><br />
-                <a asp-page="/Termini">Termini e condizioni</a>
-            </div>
+        <div class="wrap footer-main">
+            <div class="footer-brand"><img src="~/img/logo.png" alt="Armatori Salentini" width="186" height="44" /><p>Il mare di Leuca,<br />da vivere insieme.</p></div>
+            <div><p class="footer-label">Vieni a trovarci</p><p>Porto di Santa Maria di Leuca<br />73040 Castrignano del Capo (LE)</p><a href="https://www.google.com/maps/dir/?api=1&destination=39.8010209,18.3576818" target="_blank" rel="noopener">Indicazioni stradali ↗</a></div>
+            <div><p class="footer-label">Parliamone</p><a href="tel:+393287451542">+39 328 745 1542</a><br /><a href="mailto:info@@armatorisalentini.it">info@@armatorisalentini.it</a></div>
         </div>
+        <div class="wrap footer-bottom"><span>© @DateTime.Now.Year Armatori Salentini · P.IVA 05069050754</span><span><a asp-page="/Privacy">Privacy</a><a asp-page="/Termini">Termini e condizioni</a></span></div>
     </footer>
+    <a class="floating-booking" asp-page="/Prenota" aria-label="Vai alla richiesta di prenotazione">
+        Prenota ora
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
     @await RenderSectionAsync("Scripts", required: false)
-    <script>
-    (function () {
-        var h = document.querySelector(".site-header");
-        function f() { h.classList.toggle("scrolled", window.scrollY > 40); }
-        f();
-        addEventListener("scroll", f, { passive: true });
-    })();
-    </script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

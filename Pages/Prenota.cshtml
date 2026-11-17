@@ -93,7 +93,7 @@
                             <div class="exp-icon">🏖️</div>
                             <h3>Tour Grotte di Leuca</h3>
                             <p>Costa Ionica e Adriatica, soste bagno nelle calette più suggestive e tarallini con vino locale.</p>
-                            <span class="exp-price">Da € 35 a persona</span>
+                            <span class="exp-price">A partire da 20€ a persona</span>
                         </div>
                     </div>
                 </div>
@@ -426,9 +426,9 @@
             sbSlotTime.textContent = state.slot === "pomeriggio" ? "14:30 – 18:00" : "10:00 – 13:30";
             
             var nPaxG = parseInt(inputPersone.value, 10) || 2;
-            var totGr = nPaxG * 35;
+            var totGr = nPaxG * 20;
             sbPriceTotal.textContent = "€ " + totGr.toLocaleString("it-IT");
-            sbPriceSub.textContent = "Da € 35 a persona con aperitivo a bordo";
+            sbPriceSub.textContent = "A partire da 20€ a persona con aperitivo a bordo";
         }
 
         if (state.data) {
