@@ -1,21 +1,13 @@
-# Home surface: Armatori Salentini
+# Homepage: composizione delle preferenze confermate
+Mode: Persuade. Pubblico: chi cerca un’uscita in barca o una barca usata a Leuca.
 
-FORM: seed:1fa60f82516f8108
+## Direction contract
+THESIS: Unire le sezioni scelte nei due frontend, con fotografie reali e accesso immediato alle tre offerte.
+OWN-WORLD: Conservare il sistema marittimo approvato: bianco freddo, deep sea, teal, azioni corallo; DM Sans e Playfair esistenti.
+STORY: Scoprire charter e tour, esplorare lo shop di barche usate, vedere le fotografie, leggere sintesi delle recensioni e contattare il team.
+FIRST VIEWPORT: Header fisso sottile, hero fotografico a tutta larghezza, titolo bianco a sinistra, CTA esperienze, slideshow con selezione e pausa. Firma interattiva: mare che cambia con controllo esplicito e rispetto reduced motion.
+FORM: seed: none (pinned). Documento “ARMATORI-HOMEPAGE-PREFERENZE-2026-11-16.md”; utente conferma integrazione racconto costa nel footer. Composizione direttamente in codice dalle due versioni approvate.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-## Purpose
-Present tour, charter, and used boats together and get visitors to a booking or contact path without extra steps.
-
-## Direction
-Leuca in movimento: brighter, vivid sea photography; cool mist and marine blue surfaces; coral booking actions; fixed top navigation matched to the logo background. Use the supplied local photo assets and build in code.
-
-## Structure
-1. Multi-image sea slideshow with direct headline and booking/exploration actions.
-2. Compact three-service presentation with current descriptions and prices.
-3. Full-bleed coastal location image.
-4. Regular gallery grid, lazy loaded.
-5. Tripadvisor review summary slideshow with source link.
-6. Current used-boat preview and direct contact invitation.
-7. Fixed bottom-right button to the existing booking page.
-
-## Constraints
-Preserve Razor routes and server-side form handlers. Do not invent service terms, availability, prices, boat data, or testimonials. Reviews must be paraphrased, attributed, and linked to Tripadvisor. Respect reduced motion and keyboard access.
+## Scope
+Solo homepage e shell condivisa; preservare funzionalità delle pagine interne provenienti dal merge. Nessun invio reale durante QA. Foto preesistenti del repository, nessun raster nuovo o modificato.

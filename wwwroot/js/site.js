@@ -32,6 +32,8 @@
     let active = 0;
     let timer;
     let paused = false;
+    let manuallyPaused = false;
+    const pauseButton = document.querySelector('[data-hero-pause]');
     const hero = document.querySelector(".cover");
 
     const showHero = (index) => {
@@ -47,10 +49,16 @@
     const startHero = () => {
       clearInterval(timer);
       if (!reducedMotion) timer = setInterval(() => {
-        if (!paused && document.visibilityState === "visible") showHero(active + 1);
+        if (!paused && !manuallyPaused && document.visibilityState === "visible") showHero(active + 1);
       }, 5600);
     };
     heroDots.forEach((dot, i) => dot.addEventListener("click", () => { showHero(i); startHero(); }));
+    pauseButton?.addEventListener('click', () => {
+      manuallyPaused = !manuallyPaused;
+      pauseButton.setAttribute('aria-pressed', String(manuallyPaused));
+      pauseButton.setAttribute('aria-label', manuallyPaused ? 'Riprendi la presentazione' : 'Metti in pausa la presentazione');
+      pauseButton.querySelector('path')?.setAttribute('d', manuallyPaused ? 'M8 5l11 7-11 7Z' : 'M9 5v14M15 5v14');
+    });
     hero?.addEventListener("mouseenter", () => { paused = true; });
     hero?.addEventListener("mouseleave", () => { paused = false; });
     hero?.addEventListener("focusin", () => { paused = true; });
@@ -81,9 +89,7 @@
     };
     const startReviews = () => {
       clearInterval(timer);
-      if (!reducedMotion) timer = setInterval(() => {
-        if (document.visibilityState === "visible") showReview(active + 1);
-      }, 7200);
+      // Reviews advance only on request, allowing time to read each summary.
     };
     reviewDots.forEach((dot, i) => dot.addEventListener("click", () => { showReview(i); startReviews(); }));
     reviewPrev?.addEventListener("click", () => { showReview(active - 1); startReviews(); });

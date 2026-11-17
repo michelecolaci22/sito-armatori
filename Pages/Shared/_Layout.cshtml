@@ -10,6 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/interior-merged.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/home-experiences.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/home-showcase.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/merged-shell.css" asp-append-version="true" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="it_IT" />
     <meta property="og:title" content="@ViewData["Title"] – Armatori Salentini" />
@@ -33,11 +37,11 @@
         <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Apri il menu" />
         <label for="nav-toggle" class="burger"><span></span><span></span></label>
         <nav aria-label="Principale">
-            <a asp-page="/Tour/Grecia">Tour Grecia</a>
+            <a asp-page="/Index" asp-fragment="esperienze">Esperienze</a><a asp-page="/Tour/Grecia">Tour Grecia</a>
             <a asp-page="/Tour/Charter">Charter yacht</a>
             <a asp-page="/BarcheUsate/Index">Barche usate</a>
             <a asp-page="/Prenota">Prenota</a>
-            <a class="nav-contact" asp-page="/Contatti">Contatti <span aria-hidden="true">↗</span></a>
+            <a class="nav-contact" asp-page="/Contatti">Parliamone</a>
         </nav>
     </header>
 
@@ -46,12 +50,42 @@
     </main>
 
     <footer class="site-footer" id="contatti">
-        <div class="wrap footer-main">
-            <div class="footer-brand"><img src="~/img/logo.png" alt="Armatori Salentini" width="186" height="44" /><p>Il mare di Leuca,<br />da vivere insieme.</p></div>
-            <div><p class="footer-label">Vieni a trovarci</p><p>Porto di Santa Maria di Leuca<br />73040 Castrignano del Capo (LE)</p><a href="https://www.google.com/maps/dir/?api=1&destination=39.8010209,18.3576818" target="_blank" rel="noopener">Indicazioni stradali ↗</a></div>
-            <div><p class="footer-label">Parliamone</p><a href="tel:+393287451542">+39 328 745 1542</a><br /><a href="mailto:info@@armatorisalentini.it">info@@armatorisalentini.it</a></div>
+                @if (ViewData["Cover"] != null)
+        {
+        <div class="footer-coast">
+            <img src="~/img/hero/hero-3.jpg" alt="La costa di Santa Maria di Leuca dal mare" loading="lazy" decoding="async" />
+            <div class="wrap footer-coast-copy"><h2>La costa cambia.<br />Il tempo rallenta.</h2><p>Il prossimo ricordo comincia a Santa Maria di Leuca.</p><a class="btn btn-light" asp-page="/Contatti">Organizziamo la tua uscita</a></div>
         </div>
-        <div class="wrap footer-bottom"><span>© @DateTime.Now.Year Armatori Salentini · P.IVA 05069050754</span><span><a asp-page="/Privacy">Privacy</a><a asp-page="/Termini">Termini e condizioni</a></span></div>
+        }
+<div class="wrap footer-main">
+            <div class="footer-brand-block">
+                <a class="footer-brand" asp-page="/Index"><img src="~/img/logo.png" alt="Armatori Salentini" width="186" height="44" /></a>
+                <p>Il mare di Leuca, vissuto da vicino.</p>
+                <span>Santa Maria di Leuca · Puglia</span>
+            </div>
+            <div class="footer-column">
+                <p class="footer-title">ESPERIENZE</p>
+                <a asp-page="/Tour/Charter">Charter privato</a>
+                <a asp-page="/Tour/Grecia">Tour in Grecia</a>
+                <a asp-page="/Prenota" asp-route-tour="grotte">Grotte di Leuca</a>
+                <a asp-page="/BarcheUsate/Index">Barche in vendita</a>
+            </div>
+            <div class="footer-column">
+                <p class="footer-title">PARLIAMONE</p>
+                <a href="tel:+393287451542">+39 328 745 1542</a>
+                <a href="mailto:info@@armatorisalentini.it">info@@armatorisalentini.it</a>
+                <a href="https://www.instagram.com/armatorisalentini/" target="_blank" rel="noopener">Instagram ↗</a>
+            </div>
+            <div class="footer-column footer-address">
+                <p class="footer-title">CI TROVI QUI</p>
+                <span>Porto turistico<br />Santa Maria di Leuca (LE)</span>
+                <a href="https://www.google.com/maps/place/Armatori+Salentini/@@39.8010209,18.3576818,15z" target="_blank" rel="noopener">Apri la mappa ↗</a>
+            </div>
+        </div>
+        <div class="wrap footer-bottom">
+            <span>© @DateTime.Now.Year Armatori Salentini · P.IVA 05069050754</span>
+            <div><a asp-page="/Privacy">Privacy</a><a asp-page="/Termini">Termini e condizioni</a></div>
+        </div>
     </footer>
     <a class="floating-booking" asp-page="/Prenota" aria-label="Vai alla richiesta di prenotazione">
         Prenota ora
@@ -61,3 +95,4 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>
+
