@@ -5,14 +5,14 @@
     var tripUrl = "https://www.tripadvisor.it/Attraction_Review-g580229-d26363949-Reviews-Armatori_Salentini-Santa_Maria_di_Leuca_Castrignano_del_Capo_Province_of_Lecce_P.html";
     var fotografie = new[] {
         new { File = "gallery-01.jpg", Alt = "Uno yacht in navigazione al largo di Leuca", Position = "50% 62%" },
-        new { File = "gallery-02.jpg", Alt = "Un momento in mare con Armatori Salentini", Position = "50% 55%" },
+        new { File = "gallery-02.jpg", Alt = "Tramonto dal ponte di uno yacht", Position = "55% 52%" },
         new { File = "gallery-03.jpg", Alt = "Yacht alla fonda nelle acque di Leuca", Position = "50% 58%" },
-        new { File = "gallery-04.jpg", Alt = "Una giornata a bordo nel Salento", Position = "50% 58%" },
-        new { File = "gallery-05.jpg", Alt = "La costa salentina vista dal mare", Position = "50% 50%" },
+        new { File = "gallery-04.jpg", Alt = "Cena servita a bordo", Position = "50% 58%" },
+        new { File = "gallery-05.jpg", Alt = "Preparazione del cibo a bordo", Position = "50% 50%" },
         new { File = "gallery-06.jpg", Alt = "La plancetta dello yacht sulle acque turchesi", Position = "50% 55%" },
-        new { File = "gallery-07.jpg", Alt = "Dettagli di un'uscita in barca a Leuca", Position = "50% 50%" },
-        new { File = "gallery-08.jpg", Alt = "Il mare e la costa di Santa Maria di Leuca", Position = "50% 50%" },
-        new { File = "gallery-09.jpg", Alt = "Un ricordo di navigazione nel Salento", Position = "50% 50%" }
+        new { File = "gallery-07.jpg", Alt = "Uno yacht vicino alla costa visto dall’alto", Position = "50% 50%" },
+        new { File = "gallery-08.jpg", Alt = "Un assaggio servito a bordo", Position = "50% 50%" },
+        new { File = "gallery-09.jpg", Alt = "Aperitivo a bordo al tramonto", Position = "50% 50%" }
     };
     var recensioni = new[] {
         new { Autore = "Antonio P.", Data = "Agosto 2024", Testo = "Un'uscita in famiglia lungo la costa e tra le grotte, con soste per il bagno e un'accoglienza apprezzata durante tutta la giornata." },
@@ -26,18 +26,24 @@
     <section class="hs-market" id="barche" aria-labelledby="hs-market-title">
         <div class="wrap">
             <div class="hs-heading">
-                <div><h2 id="hs-market-title">La tua prossima barca<br />ti aspetta qui.</h2><p>Il nostro shop di barche usate: esplora le imbarcazioni in vendita e prenota una visita a bordo a Santa Maria di Leuca.</p></div>
-                <a class="hs-link hs-link-light" asp-page="/BarcheUsate/Index">Esplora le barche in vendita<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+                <div><h2 id="hs-market-title">Barche usate in vendita.</h2><p>Consulta le schede delle imbarcazioni e prenota una visita a bordo a Santa Maria di Leuca.</p></div>
+                <a class="hs-link" asp-page="/BarcheUsate/Index">Tutto il catalogo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
             </div>
             <div class="hs-boats">
                 @foreach (var b in barche)
                 {
                     <article class="hs-boat">
-                        <a class="hs-boat-photo" asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@b.Slug" aria-label="Scheda e foto di @b.Nome">
-                            <img src="@Url.Content(b.Foto.FirstOrDefault() ?? "~/img/barche/barca-01.jpg")" alt="@b.Nome in vendita" loading="lazy" decoding="async" />
-                            <span>In vendita</span>
+                        <a class="hs-boat-link" asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@b.Slug" aria-label="Scheda e foto di @b.Nome">
+                            <div class="hs-boat-photo">
+                                <img src="@Url.Content(b.Foto.FirstOrDefault() ?? "~/img/barche/barca-01.jpg")" alt="" loading="lazy" decoding="async" />
+                                <span>@b.Anno</span>
+                            </div>
+                            <div class="hs-boat-copy">
+                                <p>@b.Lunghezza</p>
+                                <h3>@b.Nome</h3>
+                                <div class="hs-boat-bottom"><strong>@b.Prezzo</strong><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></svg></span></div>
+                            </div>
                         </a>
-                        <div class="hs-boat-copy"><p>@b.Anno <span aria-hidden="true">·</span> @b.Lunghezza</p><h3><a asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@b.Slug">@b.Nome</a></h3><div class="hs-boat-bottom"><strong>@b.Prezzo</strong><a asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@b.Slug" aria-label="Scopri @b.Nome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></a></div></div>
                     </article>
                 }
             </div>
@@ -61,10 +67,9 @@
     <div class="wrap hs-review-layout">
         <div class="hs-review-intro">
             <a class="hs-tripadvisor" href="@tripUrl" target="_blank" rel="noopener noreferrer" aria-label="Armatori Salentini su Tripadvisor">
-                <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M4 8h10C24 1 40 1 50 8h10l-6 7a13 13 0 0 1-19 17l-3 5-3-5A13 13 0 0 1 10 15Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="21" r="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="44" cy="21" r="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="21" r="4" fill="currentColor"/><circle cx="44" cy="21" r="4" fill="currentColor"/></svg>
-                <span>Tripadvisor</span>
+                <img src="~/img/tripadvisor.svg" alt="Tripadvisor" width="156" height="24" loading="lazy" decoding="async" />
             </a>
-            <h2 id="hs-reviews-title">Il mare lascia<br />bei ricordi.</h2>
+            <h2 id="hs-reviews-title">Dicono di noi.</h2>
             <a class="hs-link" href="@tripUrl" target="_blank" rel="noopener noreferrer">Leggi tutte le recensioni<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></a>
         </div>
         <div class="hs-review-content">

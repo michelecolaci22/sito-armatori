@@ -9,7 +9,7 @@
       if (event.target.closest("a")) toggle.checked = false;
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && toggle.checked) {
         toggle.checked = false;
         toggle.focus();
       }
@@ -19,21 +19,59 @@
     });
   }
 
+  const hero = document.querySelector(".cover");
   if (header) {
-    const updateHeader = () => header.classList.toggle("scrolled", window.scrollY > 12);
+    const updateHeader = () => {
+      const pastHero = hero
+        ? hero.getBoundingClientRect().bottom <= header.offsetHeight
+        : window.scrollY > 12;
+      header.classList.toggle("scrolled", pastHero);
+    };
     updateHeader();
     window.addEventListener("scroll", updateHeader, { passive: true });
+    window.addEventListener("resize", updateHeader);
   }
 
   const heroSlides = [...document.querySelectorAll(".hero-slide")];
-  if (heroSlides.length > 1 && !reducedMotion) {
+  const heroDots = [...document.querySelectorAll("[data-hero-to]")];
+  const heroCount = document.querySelector("[data-hero-count]");
+  if (heroSlides.length > 1 && heroDots.length === heroSlides.length) {
     let active = 0;
-    setInterval(() => {
-      if (document.visibilityState !== "visible") return;
-      active = (active + 1) % heroSlides.length;
-      heroSlides.forEach((slide, index) => slide.classList.toggle("is-active", index === active));
-    }, 5600);
+    let timer;
+    let paused = false;
+    let manuallyPaused = false;
+    const pauseButton = document.querySelector('[data-hero-pause]');
+
+    const showHero = (index) => {
+      active = (index + heroSlides.length) % heroSlides.length;
+      heroSlides.forEach((slide, i) => slide.classList.toggle("is-active", i === active));
+      heroDots.forEach((dot, i) => {
+        const selected = i === active;
+        dot.classList.toggle("is-active", selected);
+        dot.setAttribute("aria-pressed", String(selected));
+      });
+      if (heroCount) heroCount.textContent = String(active + 1).padStart(2, "0");
+    };
+    const startHero = () => {
+      clearInterval(timer);
+      if (!reducedMotion) timer = setInterval(() => {
+        if (!paused && !manuallyPaused && document.visibilityState === "visible") showHero(active + 1);
+      }, 5600);
+    };
+    heroDots.forEach((dot, i) => dot.addEventListener("click", () => { showHero(i); startHero(); }));
+    pauseButton?.addEventListener('click', () => {
+      manuallyPaused = !manuallyPaused;
+      pauseButton.setAttribute('aria-pressed', String(manuallyPaused));
+      pauseButton.setAttribute('aria-label', manuallyPaused ? 'Riprendi la presentazione' : 'Metti in pausa la presentazione');
+      pauseButton.querySelector('path')?.setAttribute('d', manuallyPaused ? 'M8 5l11 7-11 7Z' : 'M9 5v14M15 5v14');
+    });
+    hero?.addEventListener("mouseenter", () => { paused = true; });
+    hero?.addEventListener("mouseleave", () => { paused = false; });
+    hero?.addEventListener("focusin", () => { paused = true; });
+    hero?.addEventListener("focusout", () => { paused = false; });
+    startHero();
   }
+
   const reviewSlides = [...document.querySelectorAll("[data-review]")];
   const reviewDots = [...document.querySelectorAll("[data-review-to]")];
   const reviewPrev = document.querySelector("[data-review-prev]");
