@@ -1,5 +1,4 @@
 (() => {
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const toggle = document.querySelector("#nav-toggle");
   const nav = document.querySelector(".site-header nav");
   const header = document.querySelector(".site-header");
@@ -32,44 +31,81 @@
     window.addEventListener("resize", updateHeader);
   }
 
-  const heroSlides = [...document.querySelectorAll(".hero-slide")];
-  const heroDots = [...document.querySelectorAll("[data-hero-to]")];
-  const heroCount = document.querySelector("[data-hero-count]");
-  if (heroSlides.length > 1 && heroDots.length === heroSlides.length) {
-    let active = 0;
-    let timer;
-    let paused = false;
-    let manuallyPaused = false;
-    const pauseButton = document.querySelector('[data-hero-pause]');
-
-    const showHero = (index) => {
-      active = (index + heroSlides.length) % heroSlides.length;
-      heroSlides.forEach((slide, i) => slide.classList.toggle("is-active", i === active));
-      heroDots.forEach((dot, i) => {
-        const selected = i === active;
-        dot.classList.toggle("is-active", selected);
-        dot.setAttribute("aria-pressed", String(selected));
+  if (hero) {
+    const slides = [...hero.querySelectorAll(".hero-slide")];
+    const controls = hero.querySelector(".cover-controls");
+    const dots = [...controls.querySelectorAll("[data-hero-to]")];
+    dots.forEach((dot, index) => dot.addEventListener("click", () => {
+      slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
+      dots.forEach((item, i) => {
+        item.classList.toggle("is-active", i === index);
+        item.setAttribute("aria-pressed", String(i === index));
       });
-      if (heroCount) heroCount.textContent = String(active + 1).padStart(2, "0");
+    }));
+    controls.hidden = false;
+  }
+
+  const experiences = document.querySelector("[data-experiences]");
+  if (experiences) {
+    const cards = [...experiences.querySelectorAll(".hx-experience")];
+    const selectExperience = (index) => {
+      cards.forEach((card, i) => {
+        const selected = i === index;
+        card.classList.toggle("is-featured", selected);
+        card.querySelector(".hx-expanded").hidden = !selected;
+        card.querySelector("[data-experience-select]").hidden = selected;
+      });
     };
-    const startHero = () => {
-      clearInterval(timer);
-      if (!reducedMotion) timer = setInterval(() => {
-        if (!paused && !manuallyPaused && document.visibilityState === "visible") showHero(active + 1);
-      }, 5600);
-    };
-    heroDots.forEach((dot, i) => dot.addEventListener("click", () => { showHero(i); startHero(); }));
-    pauseButton?.addEventListener('click', () => {
-      manuallyPaused = !manuallyPaused;
-      pauseButton.setAttribute('aria-pressed', String(manuallyPaused));
-      pauseButton.setAttribute('aria-label', manuallyPaused ? 'Riprendi la presentazione' : 'Metti in pausa la presentazione');
-      pauseButton.querySelector('path')?.setAttribute('d', manuallyPaused ? 'M8 5l11 7-11 7Z' : 'M9 5v14M15 5v14');
+
+    cards.forEach((card, index) => {
+      card.querySelector("[data-experience-select]").addEventListener("click", () => {
+        selectExperience(index);
+        card.querySelector("h3").focus({
+          preventScroll: window.matchMedia("(min-width: 761px)").matches
+        });
+      });
     });
-    hero?.addEventListener("mouseenter", () => { paused = true; });
-    hero?.addEventListener("mouseleave", () => { paused = false; });
-    hero?.addEventListener("focusin", () => { paused = true; });
-    hero?.addEventListener("focusout", () => { paused = false; });
-    startHero();
+    selectExperience(0);
+    experiences.classList.add("is-enhanced");
+  }
+
+  const lightbox = document.querySelector(".hs-gallery-dialog");
+  if (lightbox && typeof lightbox.showModal === "function") {
+    const photos = [...document.querySelectorAll("[data-gallery-photo]")];
+    const image = lightbox.querySelector(".hs-lightbox-image");
+    const caption = lightbox.querySelector("[data-gallery-caption]");
+    let activePhoto = 0;
+    let opener;
+
+    const showPhoto = (index) => {
+      activePhoto = (index + photos.length) % photos.length;
+      const photo = photos[activePhoto];
+      const alt = photo.querySelector("img").alt;
+      image.alt = alt;
+      image.src = photo.href;
+      caption.textContent = alt;
+    };
+
+    photos.forEach((photo, index) => photo.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = photo;
+      showPhoto(index);
+      lightbox.showModal();
+    }));
+    lightbox.querySelector("[data-gallery-close]").addEventListener("click", () => lightbox.close());
+    lightbox.querySelector("[data-gallery-prev]").addEventListener("click", () => showPhoto(activePhoto - 1));
+    lightbox.querySelector("[data-gallery-next]").addEventListener("click", () => showPhoto(activePhoto + 1));
+    lightbox.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") showPhoto(activePhoto - 1);
+      else if (event.key === "ArrowRight") showPhoto(activePhoto + 1);
+      else return;
+      event.preventDefault();
+    });
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+    lightbox.addEventListener("close", () => opener?.focus({ preventScroll: true }));
   }
 
   const reviewSlides = [...document.querySelectorAll("[data-review]")];
@@ -78,8 +114,6 @@
   const reviewNext = document.querySelector("[data-review-next]");
   if (reviewSlides.length > 1 && reviewDots.length === reviewSlides.length) {
     let active = 0;
-    let timer;
-    const stage = document.querySelector(".review-stage");
     const showReview = (index) => {
       active = (index + reviewSlides.length) % reviewSlides.length;
       reviewSlides.forEach((slide, i) => {
@@ -93,17 +127,8 @@
         dot.setAttribute("aria-pressed", String(selected));
       });
     };
-    const startReviews = () => {
-      clearInterval(timer);
-      // Reviews advance only on request, allowing time to read each summary.
-    };
-    reviewDots.forEach((dot, i) => dot.addEventListener("click", () => { showReview(i); startReviews(); }));
-    reviewPrev?.addEventListener("click", () => { showReview(active - 1); startReviews(); });
-    reviewNext?.addEventListener("click", () => { showReview(active + 1); startReviews(); });
-    stage?.addEventListener("mouseenter", () => clearInterval(timer));
-    stage?.addEventListener("mouseleave", startReviews);
-    stage?.addEventListener("focusin", () => clearInterval(timer));
-    stage?.addEventListener("focusout", startReviews);
-    startReviews();
+    reviewDots.forEach((dot, i) => dot.addEventListener("click", () => showReview(i)));
+    reviewPrev?.addEventListener("click", () => showReview(active - 1));
+    reviewNext?.addEventListener("click", () => showReview(active + 1));
   }
 })();

@@ -1,0 +1,59 @@
+.staff-login { max-width: 520px; }
+
+.staff-login-form {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+}
+
+.staff-login-form .inner-field { width: 100%; }
+
+.staff-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px 25px;
+}
+
+.staff-heading p { margin-top: 14px; }
+.staff-calendar { display: grid; gap: 26px; }
+.staff-calendar > .inner-status { margin: 0; }
+.staff-calendar .inner-panel > h2 { margin: 0 0 16px; }
+
+.staff-form, .staff-month {
+    display: grid;
+    align-items: start;
+    gap: 14px;
+}
+
+.staff-form { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+.staff-month { grid-template-columns: minmax(150px, 1fr) auto; }
+.staff-form .inner-button, .staff-month .inner-button { margin-top: 27px; }
+.staff-month-heading .inner-heading { margin-bottom: 0; }
+.staff-entries { display: grid; gap: 12px; margin-top: 20px; }
+
+.staff-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 18px 30px;
+}
+
+.staff-entry > div { flex: 1 1 210px; min-width: 0; }
+.staff-entry h3 { margin: 0 0 4px; }
+.staff-entry p { margin: 0 0 5px; overflow-wrap: anywhere; }
+.staff-contacts { margin: 0 0 6px; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.staff-entry-action { flex: 0 1 175px; }
+.staff-entry-action summary { cursor: pointer; color: #a53032; font-weight: 700; }
+.staff-entry-action p { margin-block: 8px; font-size: .9rem; }
+
+@media (max-width: 900px) {
+    .staff-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .staff-form .inner-button { justify-self: start; }
+}
+
+@media (max-width: 520px) {
+    .staff-form { grid-template-columns: minmax(0, 1fr); }
+    .staff-form .inner-button { margin-top: 0; }
+}

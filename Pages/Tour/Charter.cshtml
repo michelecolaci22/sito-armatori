@@ -1,26 +1,18 @@
 @page "/charter-yacht"
 @model WebAppColax.Pages.Tour.CharterModel
+@using WebAppColax.Services
 @{
     ViewData["PageStyles"] = "~/css/pages-tours.css";
+    ViewData["CharterBooking"] = true;
     ViewData["Title"] = "Charter yacht con skipper a Santa Maria di Leuca";
-    ViewData["Description"] = "Confronta yacht, posti a bordo e tariffe del charter privato a Santa Maria di Leuca. Scegli mezza giornata o giornata intera e chiedi disponibilità.";
+    ViewData["Description"] = "Scegli lo yacht, consulta il calendario e prenota il tuo charter privato con skipper a Santa Maria di Leuca.";
 
-    var yachts = new[]
-    {
-        new { Id = "awave", Name = "Awave 48 Luxury Open", Photo = "barca-01.jpg", Length = "15 m", Guests = 10, Feature = "2 cabine", Morning = 900, Afternoon = 950, FullDay = 1500, Description = "Prendisole a prua e a poppa, plancetta idraulica, stereo Fusion con Bluetooth, bagno con box doccia e cabina relax. A bordo ci sono marinaio, prosecco, doccetta calda e fredda, teli mare e attrezzatura da snorkeling." },
-        new { Id = "baia", Name = "Baia 44 Sport Cruiser", Photo = "barca-02.jpg", Length = "14 m", Guests = 10, Feature = "Hard-top", Morning = 750, Afternoon = 800, FullDay = 1300, Description = "Open sportivo con hard-top apribile, pozzetto con divano semicircolare, due cabine matrimoniali e cucina per il pranzo a bordo." },
-        new { Id = "cayman", Name = "Cayman 400 Walkaround", Photo = "barca-04.jpg", Length = "12,5 m", Guests = 8, Feature = "T-top in carbonio", Morning = 600, Afternoon = 650, FullDay = 1050, Description = "Walkaround con passavanti sicuri, T-top in carbonio, dinette esterna, bar e doppio frigo." },
-        new { Id = "dc11", Name = "DC 11 Flybridge Classic", Photo = "barca-03.jpg", Length = "12 m", Guests = 10, Feature = "Flybridge panoramico", Morning = 500, Afternoon = 550, FullDay = 850, Description = "Flybridge spazioso e stabile, pensato anche per le famiglie. Il secondo ponte di comando è ombreggiato e offre una vista a 360 gradi sul mare." }
-    };
-    var slots = new[]
-    {
-        new { Id = "mattina", Label = "Mattina", Time = "10:00 – 14:00", Description = "Il primo bagno della giornata e un aperitivo salentino a bordo.", Price = yachts[0].Morning },
-        new { Id = "pomeriggio", Label = "Pomeriggio", Time = "14:30 – 18:30", Description = "Soste per il bagno e un calice di bollicine durante la navigazione.", Price = yachts[0].Afternoon },
-        new { Id = "fullday", Label = "Giornata intera", Time = "10:00 – 18:00", Description = "Otto ore per esplorare entrambi i versanti, con tempo per soste e pranzo.", Price = yachts[0].FullDay }
-    };
-    var initialYacht = yachts[0];
-    var initialSlot = slots[0];
+    var yachts = CharterFleet.Yachts;
+    var slots = CharterFleet.Slots;
     var culture = System.Globalization.CultureInfo.GetCultureInfo("it-IT");
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+    var steps = new[] { "Yacht", "Data e orario", "Extra", "Verifica e prenota" };
+    var hasErrors = !ViewData.ModelState.IsValid || !string.IsNullOrEmpty(Model.ErrorMessage);
     string Amount(int price) => $"{price.ToString("N0", culture)} €";
 }
 
@@ -30,7 +22,7 @@
         <p class="inner-kicker">Charter privato · Santa Maria di Leuca</p>
         <h1>Uno yacht tutto per te.</h1>
         <p>Esplora la costa del Salento con il tuo gruppo. Scegli la barca, la durata e la rotta tra Ionio e Adriatico.</p>
-        <a class="inner-button" href="#flotta">Scegli lo yacht <span aria-hidden="true">↓</span></a>
+        <a class="inner-button" href="#flotta">Organizza il charter <span aria-hidden="true">↓</span></a>
     </div>
 </header>
 
@@ -43,89 +35,200 @@
     </dl>
 </div>
 
-<section class="inner-section wrap voyage-charter" id="flotta" data-charter>
-    <div class="inner-heading voyage-intro">
-        <h2>La tua giornata in mare</h2>
-        <p>Confronta gli yacht e le fasce orarie. La tariffa nel riepilogo si aggiorna in base alle tue scelte.</p>
-        <noscript><p>Puoi selezionare yacht, fascia e data direttamente nel modulo di prenotazione.</p></noscript>
+<section class="inner-section wrap voyage-charter" id="flotta">
+    <div class="voyage-intro">
+        <h2 class="inner-heading">La tua giornata in mare.</h2>
+        <p>Quattro tappe per scegliere lo yacht, organizzare la giornata e prenotare.</p>
     </div>
-
-    <div class="voyage-charter-layout">
-        <div class="voyage-charter-controls">
-            <fieldset class="voyage-fieldset">
-                <legend>La flotta</legend>
-                <div class="voyage-yachts">
-                    @foreach (var yacht in yachts)
+    @if (!string.IsNullOrEmpty(Model.Confirmation))
+    {
+        <div class="inner-panel charter-complete" role="status">
+            <h3>Prenotazione registrata.</h3>
+            <p>La fascia scelta è riservata. Conserva questo riferimento per eventuali comunicazioni con l’equipaggio.</p>
+            <p class="charter-reference">@Model.Confirmation</p>
+            <a class="inner-button inner-button-secondary" asp-page="/Contatti">Parla con l’equipaggio</a>
+        </div>
+    }
+    else if (!Model.Enabled)
+    {
+        <div class="inner-panel" role="status">
+            <h3>Calendario online al momento chiuso</h3>
+            <p>Per informazioni sul charter puoi contattare l’equipaggio.</p>
+            <a class="inner-button inner-button-secondary" asp-page="/Contatti">Contatti</a>
+        </div>
+    }
+    else
+    {
+        <noscript><p class="inner-status">Attiva JavaScript per consultare il calendario e prenotare.</p></noscript>
+        <form method="post" asp-page="/Tour/Charter" asp-fragment="flotta" class="charter-wizard" data-charter hidden
+              data-availability="@Url.Page("/Tour/Charter", "Availability")"
+              data-min-date="@Model.MinDate.ToString("yyyy-MM-dd", invariant)"
+              data-max-date="@Model.MaxDate.ToString("yyyy-MM-dd", invariant)"
+              data-initial-step="@(hasErrors ? 4 : 1)" novalidate>
+            @if (hasErrors)
+            {
+                <div class="inner-status inner-status-error" role="alert" tabindex="-1" data-server-error>
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
                     {
-                        var photo = Url.Content($"~/img/barche/{yacht.Photo}");
-                        <label class="voyage-option voyage-yacht">
-                            <input class="voyage-radio" type="radio" name="yacht" value="@yacht.Id" checked="@(yacht.Id == initialYacht.Id)"
-                                   data-name="@yacht.Name" data-photo="@photo" data-description="@yacht.Description"
-                                   data-mattina="@yacht.Morning" data-pomeriggio="@yacht.Afternoon" data-fullday="@yacht.FullDay" />
-                            <span class="voyage-option-body">
-                                <span class="voyage-yacht-image"><img src="@photo" alt="" loading="lazy" decoding="async" /></span>
-                                <span class="voyage-option-copy">
-                                    <strong>@yacht.Name</strong>
-                                    <span class="voyage-option-meta">@yacht.Length · Fino a @yacht.Guests ospiti · @yacht.Feature</span>
-                                    <span>Da @Amount(yacht.Morning) per mezza giornata</span>
-                                </span>
-                            </span>
-                        </label>
+                        <p>@Model.ErrorMessage</p>
                     }
+                    <div asp-validation-summary="All"></div>
                 </div>
-            </fieldset>
+            }
+            <ol class="charter-steps" aria-label="Tappe della prenotazione">
+                @for (var i = 0; i < steps.Length; i++)
+                {
+                    <li data-charter-indicator><span aria-hidden="true">0@(i + 1)</span><strong>@steps[i]</strong></li>
+                }
+            </ol>
 
-            <section class="voyage-yacht-detail" aria-label="Dettagli dello yacht selezionato">
-                <img id="yacht-active-img" src="@Url.Content($"~/img/barche/{initialYacht.Photo}")" alt="@initialYacht.Name" loading="lazy" decoding="async" />
-                <div>
-                    <h3 id="yacht-active-name">@initialYacht.Name</h3>
-                    <p id="yacht-active-desc">@initialYacht.Description</p>
+            <section class="inner-panel charter-step" data-charter-step aria-labelledby="charter-step-yacht">
+                <h3 id="charter-step-yacht" tabindex="-1">Scegli lo yacht.</h3>
+                <p>Confronta le quattro imbarcazioni e scegli quella giusta per il tuo gruppo.</p>
+                <fieldset class="voyage-fieldset">
+                    <legend class="charter-sr-only">Flotta charter</legend>
+                    <div class="voyage-yachts charter-yachts">
+                        @foreach (var yacht in yachts)
+                        {
+                            var photo = Url.Content($"~/img/barche/{yacht.Photo}");
+                            <label class="voyage-option voyage-yacht">
+                                <input asp-for="Input.Yacht" id="charter-yacht-@yacht.Id" class="voyage-radio" type="radio" value="@yacht.Id" required
+                                       data-name="@yacht.Name" data-description="@yacht.Description" data-guests="@yacht.Guests"
+                                       data-mattina="@yacht.Morning" data-pomeriggio="@yacht.Afternoon" data-fullday="@yacht.FullDay" />
+                                <span class="voyage-option-body">
+                                    <span class="voyage-yacht-image"><img src="@photo" alt="" loading="lazy" decoding="async" /></span>
+                                    <span class="voyage-option-copy">
+                                        <strong>@yacht.Name</strong>
+                                        <span class="voyage-option-meta">@yacht.Length · Fino a @yacht.Guests ospiti · @yacht.Feature</span>
+                                        <span>Da @Amount(yacht.Morning) per mezza giornata</span>
+                                    </span>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <details class="voyage-details charter-yacht-detail">
+                    <summary>Dettagli di <span data-yacht-name></span></summary>
+                    <p data-yacht-description></p>
+                </details>
+                <div class="charter-step-actions">
+                    <button class="inner-button inner-button-secondary" type="button" disabled>Torna indietro</button>
+                    <button class="inner-button" type="button" data-charter-next>Continua <span aria-hidden="true">→</span></button>
                 </div>
             </section>
 
-            <fieldset class="voyage-fieldset">
-                <legend>Orari e tariffe</legend>
-                <div class="voyage-slots">
-                    @foreach (var slot in slots)
-                    {
-                        <label class="voyage-option voyage-slot">
-                            <input class="voyage-radio" type="radio" name="slot" value="@slot.Id" checked="@(slot.Id == initialSlot.Id)"
-                                   data-label="@slot.Label" data-time="@slot.Time" />
-                            <span class="voyage-option-body">
-                                <span class="voyage-option-copy">
-                                    <strong>@slot.Label</strong>
-                                    <span class="voyage-slot-time">@slot.Time</span>
-                                    <span class="voyage-option-meta">@slot.Description</span>
-                                    <span class="voyage-slot-price" data-price-for="@slot.Id">@Amount(slot.Price)</span>
+            <section class="inner-panel charter-step" data-charter-step aria-labelledby="charter-step-date" hidden>
+                <h3 id="charter-step-date" tabindex="-1">Scegli data e orario.</h3>
+                <p>Il calendario mostra i giorni prenotabili per lo yacht che hai scelto.</p>
+                <input type="hidden" name="Input.Date" value="@Model.Input.Date?.ToString("yyyy-MM-dd", invariant)" />
+                <div class="charter-schedule">
+                    <div class="charter-calendar">
+                        <div class="charter-calendar-nav">
+                            <button type="button" data-month-prev aria-label="Mese precedente">‹</button>
+                            <h4 data-calendar-month></h4>
+                            <button type="button" data-month-next aria-label="Mese successivo">›</button>
+                        </div>
+                        <div class="charter-calendar-grid" aria-label="Giorni del mese">
+                            @foreach (var day in new[] { "Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom" })
+                            {
+                                <span class="charter-weekday" aria-hidden="true">@day</span>
+                            }
+                            <div class="charter-calendar-days" data-calendar-days role="group" aria-label="Scegli la data"></div>
+                        </div>
+                        <p class="charter-calendar-status" data-calendar-status role="status"></p>
+                        <button type="button" class="charter-retry" data-calendar-retry hidden>Riprova a caricare</button>
+                    </div>
+                    <fieldset class="voyage-fieldset charter-slots">
+                        <legend>Fasce orarie</legend>
+                        <p class="charter-slot-date" data-slot-date>Seleziona un giorno per visualizzare gli orari.</p>
+                        @foreach (var slot in slots)
+                        {
+                            <label class="voyage-option voyage-slot">
+                                <input asp-for="Input.Slot" id="charter-slot-@slot.Id" class="voyage-radio" type="radio" value="@slot.Id" required
+                                       data-label="@slot.Label" data-time="@slot.Time" disabled />
+                                <span class="voyage-option-body">
+                                    <span class="voyage-option-copy">
+                                        <strong>@slot.Label</strong>
+                                        <span class="voyage-slot-time">@slot.Time</span>
+                                        <span class="voyage-slot-price" data-price-for="@slot.Id"></span>
+                                        <span class="charter-slot-state" data-slot-state></span>
+                                    </span>
                                 </span>
-                            </span>
-                        </label>
-                    }
+                            </label>
+                        }
+                    </fieldset>
                 </div>
-            </fieldset>
+                <p class="charter-step-status inner-status inner-status-error" data-date-error role="alert" hidden></p>
+                <div class="charter-step-actions">
+                    <button class="inner-button inner-button-secondary" type="button" data-charter-back>Torna indietro</button>
+                    <button class="inner-button" type="button" data-charter-next>Continua <span aria-hidden="true">→</span></button>
+                </div>
+            </section>
 
-            <details class="voyage-details">
-                <summary>Cosa comprende il charter</summary>
-                <p>Comandante a bordo, aperitivo salentino e carburante nel raggio di Leuca. Su richiesta possiamo organizzare catering e champagne.</p>
-            </details>
-        </div>
+            <section class="inner-panel charter-step" data-charter-step aria-labelledby="charter-step-extras" hidden>
+                <h3 id="charter-step-extras" tabindex="-1">Vuoi aggiungere qualcosa?</h3>
+                <p>Skipper e aperitivo salentino fanno parte del charter. Indica eventuali preferenze per l’equipaggio.</p>
+                <fieldset class="voyage-fieldset charter-extras">
+                    <legend class="charter-sr-only">Extra facoltativi</legend>
+                    <label class="charter-extra inner-check">
+                        <input asp-for="Input.Catering" />
+                        <span><strong>Catering</strong><span>Organizza il pranzo a bordo secondo le preferenze del gruppo.</span></span>
+                    </label>
+                    <label class="charter-extra inner-check">
+                        <input asp-for="Input.Champagne" />
+                        <span><strong>Champagne</strong><span>Segnala che desideri champagne a bordo.</span></span>
+                    </label>
+                </fieldset>
+                <p>La tariffa dello yacht è indicata nel riepilogo. Disponibilità e costo degli extra si concordano con l’equipaggio.</p>
+                <div class="charter-step-actions">
+                    <button class="inner-button inner-button-secondary" type="button" data-charter-back>Torna indietro</button>
+                    <button class="inner-button" type="button" data-charter-next>Continua <span aria-hidden="true">→</span></button>
+                </div>
+            </section>
 
-        <aside class="inner-panel voyage-summary" id="richiesta-charter" aria-labelledby="charter-summary-title">
-            <h2 id="charter-summary-title">Il tuo charter</h2>
-            <div class="voyage-summary-values" aria-live="polite" aria-atomic="true">
-                <p class="voyage-price" id="summary-price">@Amount(initialSlot.Price)</p>
-                <dl>
-                    <div><dt>Yacht</dt><dd id="summary-yacht">@initialYacht.Name</dd></div>
-                    <div><dt>Fascia</dt><dd id="summary-hours">@initialSlot.Label · @initialSlot.Time</dd></div>
-                </dl>
-            </div>
-            <p>Indica la data preferita nella richiesta. L’equipaggio ti ricontatterà per verificare la disponibilità.</p>
-            <div class="voyage-actions">
-                <a class="inner-button" id="btn-prenota-charter" asp-page="/Prenota" asp-route-tour="charter" asp-route-yacht="@initialYacht.Id" asp-route-slot="@initialSlot.Id">Chiedi disponibilità</a>
-                <a class="inner-button inner-button-secondary" id="btn-wa-charter" href="https://wa.me/393287451542?text=Buongiorno%2C%20vorrei%20informazioni%20sul%20charter%20con%20Awave%2048." target="_blank" rel="noopener noreferrer">Scrivici su WhatsApp <span aria-hidden="true">↗</span></a>
-            </div>
-        </aside>
-    </div>
+            <section class="inner-panel charter-step" data-charter-step aria-labelledby="charter-step-review" hidden>
+                <h3 id="charter-step-review" tabindex="-1">Verifica e prenota.</h3>
+                <p>Controlla le tue scelte e indica al nostro equipaggio come contattarti.</p>
+                <div class="charter-review">
+                    <dl class="charter-review-data">
+                        <div><dt>Yacht</dt><dd data-review-yacht></dd></div>
+                        <div><dt>Data</dt><dd data-review-date></dd></div>
+                        <div><dt>Orario</dt><dd data-review-slot></dd></div>
+                        <div><dt>Extra</dt><dd data-review-extras></dd></div>
+                    </dl>
+                    <p class="charter-review-price"><span>Tariffa dello yacht</span><strong data-review-price></strong></p>
+                </div>
+                <div class="charter-contact-fields">
+                    <div class="inner-field">
+                        <label asp-for="Input.Name">Nome e cognome</label>
+                        <input asp-for="Input.Name" autocomplete="name" maxlength="100" required />
+                    </div>
+                    <div class="inner-field">
+                        <label asp-for="Input.Guests">Numero di ospiti</label>
+                        <input asp-for="Input.Guests" type="number" min="1" required />
+                        <small data-guest-limit></small>
+                    </div>
+                    <div class="inner-field">
+                        <label asp-for="Input.Email">Email</label>
+                        <input asp-for="Input.Email" autocomplete="email" type="email" maxlength="254" required />
+                    </div>
+                    <div class="inner-field">
+                        <label asp-for="Input.Phone">Telefono</label>
+                        <input asp-for="Input.Phone" autocomplete="tel" type="tel" maxlength="32" required />
+                    </div>
+                </div>
+                <label class="inner-check">
+                    <input asp-for="Input.Privacy" required />
+                    <span>Ho letto l’<a asp-page="/Privacy">informativa sulla privacy</a> e i <a asp-page="/Termini">termini del servizio</a>.</span>
+                </label>
+                <p class="charter-step-status inner-status inner-status-error" data-review-error role="alert" hidden></p>
+                <div class="charter-step-actions">
+                    <button class="inner-button inner-button-secondary" type="button" data-charter-back>Torna indietro</button>
+                    <button class="inner-button" type="submit" data-charter-submit>Prenota il charter <span aria-hidden="true">↗</span></button>
+                </div>
+            </section>
+        </form>
+    }
 </section>
 
 @section Scripts {

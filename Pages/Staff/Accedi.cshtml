@@ -1,0 +1,32 @@
+@page
+@model WebAppColax.Pages.Staff.AccediModel
+@{
+    ViewData["Title"] = "Accesso staff charter";
+    ViewData["Robots"] = "noindex, nofollow";
+    ViewData["PageStyles"] = "~/css/charter-staff.css";
+}
+
+<header class="inner-intro">
+    <div class="wrap">
+        <h1>Accesso al calendario</h1>
+        <p>Area riservata al personale di Armatori Salentini.</p>
+    </div>
+</header>
+
+<section class="inner-section wrap staff-login">
+    @if (Model.IsConfigured)
+    {
+        <form method="post" asp-page="/Staff/Accedi" class="inner-panel staff-login-form">
+            <label class="inner-field">
+                <span>Password</span>
+                <input name="Password" type="password" autocomplete="current-password" maxlength="512" required />
+                <span asp-validation-for="Password" class="inner-error"></span>
+            </label>
+            <button class="inner-button" type="submit">Accedi</button>
+        </form>
+    }
+    else
+    {
+        <p class="inner-status">L’accesso al calendario non è ancora configurato.</p>
+    }
+</section>

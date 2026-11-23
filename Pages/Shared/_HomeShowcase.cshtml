@@ -24,10 +24,13 @@
 @if (barche.Any())
 {
     <section class="hs-market" id="barche" aria-labelledby="hs-market-title">
-        <div class="wrap">
-            <div class="hs-heading">
-                <div><h2 id="hs-market-title">Barche usate in vendita.</h2><p>Consulta le schede delle imbarcazioni e prenota una visita a bordo a Santa Maria di Leuca.</p></div>
-                <a class="hs-link" asp-page="/BarcheUsate/Index">Tutto il catalogo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+        <div class="wrap hs-market-layout">
+            <div class="hs-heading hs-market-head" data-home-reveal>
+                <div>
+                    <h2 id="hs-market-title">Barche usate in vendita.</h2>
+                    <p>Scopri le imbarcazioni a catalogo e organizza una visita a bordo a Santa Maria di Leuca.</p>
+                </div>
+                <a class="hs-link" asp-page="/BarcheUsate/Index">Tutto il catalogo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
             </div>
             <div class="hs-boats">
                 @foreach (var b in barche)
@@ -36,13 +39,13 @@
                         <a class="hs-boat-link" asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@b.Slug" aria-label="Scheda e foto di @b.Nome">
                             <div class="hs-boat-photo">
                                 <img src="@Url.Content(b.Foto.FirstOrDefault() ?? "~/img/barche/barca-01.jpg")" alt="" loading="lazy" decoding="async" />
-                                <span>@b.Anno</span>
                             </div>
                             <div class="hs-boat-copy">
-                                <p>@b.Lunghezza</p>
+                                <p>@b.Anno <span aria-hidden="true">·</span> @b.Lunghezza</p>
                                 <h3>@b.Nome</h3>
-                                <div class="hs-boat-bottom"><strong>@b.Prezzo</strong><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></svg></span></div>
+                                <strong>@b.Prezzo</strong>
                             </div>
+                            <span class="hs-boat-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></svg></span>
                         </a>
                     </article>
                 }
@@ -53,19 +56,37 @@
 
 <section class="hs-gallery" aria-labelledby="hs-gallery-title">
     <div class="wrap">
-        <div class="hs-heading"><div><h2 id="hs-gallery-title">La vita, vista dal mare.</h2><p>Il nostro mare, scatto dopo scatto.</p></div><a class="hs-link" href="@instagramUrl" target="_blank" rel="noopener noreferrer">Seguici su Instagram<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg></a></div>
+        <div class="hs-heading" data-home-reveal><div><h2 id="hs-gallery-title">La vita, vista dal mare.</h2><p>Il nostro mare, scatto dopo scatto.</p></div><a class="hs-link" href="@instagramUrl" target="_blank" rel="noopener noreferrer">Seguici su Instagram<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></svg></a></div>
         <div class="hs-photo-grid">
             @foreach (var foto in fotografie)
             {
-                <a href="@instagramUrl" target="_blank" rel="noopener noreferrer" aria-label="@foto.Alt. Apri il profilo Instagram"><img src="@Url.Content($"~/img/gallery/{foto.File}")" alt="@foto.Alt" style="object-position:@foto.Position" loading="lazy" decoding="async" /></a>
+                var photo = Url.Content($"~/img/gallery/{foto.File}");
+                <a href="@photo" aria-label="@($"Ingrandisci: {foto.Alt}")" data-gallery-photo>
+                    <img src="@photo" alt="@foto.Alt" style="object-position:@foto.Position" loading="lazy" decoding="async" />
+                    <span aria-hidden="true">⤢</span>
+                </a>
             }
         </div>
     </div>
+    <dialog class="hs-gallery-dialog" aria-labelledby="hs-lightbox-title">
+        <div class="hs-lightbox">
+            <header class="hs-lightbox-header">
+                <h2 id="hs-lightbox-title">Foto da bordo</h2>
+                <button type="button" aria-label="Chiudi la foto" data-gallery-close autofocus>×</button>
+            </header>
+            <img class="hs-lightbox-image" alt="" />
+            <div class="hs-lightbox-footer">
+                <button type="button" aria-label="Foto precedente" data-gallery-prev>←</button>
+                <p data-gallery-caption aria-live="polite"></p>
+                <button type="button" aria-label="Foto successiva" data-gallery-next>→</button>
+            </div>
+        </div>
+    </dialog>
 </section>
 
 <section class="hs-reviews" id="recensioni" aria-labelledby="hs-reviews-title">
     <div class="wrap hs-review-layout">
-        <div class="hs-review-intro">
+        <div class="hs-review-intro" data-home-reveal>
             <a class="hs-tripadvisor" href="@tripUrl" target="_blank" rel="noopener noreferrer" aria-label="Armatori Salentini su Tripadvisor">
                 <img src="~/img/tripadvisor.svg" alt="Tripadvisor" width="156" height="24" loading="lazy" decoding="async" />
             </a>

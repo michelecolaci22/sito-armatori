@@ -30,14 +30,13 @@
 .voyage-intro { margin-block-end: 28px; }
 .voyage-intro p { max-width: 63ch; }
 
-.voyage-charter-layout, .voyage-route-layout {
+.voyage-route-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(255px, 330px);
     align-items: start;
     gap: clamp(26px, 4vw, 58px);
 }
 
-.voyage-charter-controls { display: grid; gap: 30px; }
 .voyage-fieldset {
     min-inline-size: 0;
     margin: 0;
@@ -52,9 +51,8 @@
     color: var(--ink);
 }
 
-.voyage-yachts, .voyage-slots { display: grid; gap: clamp(10px, 1.55vw, 18px); }
+.voyage-yachts { display: grid; gap: clamp(10px, 1.55vw, 18px); }
 .voyage-yachts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.voyage-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .voyage-option { position: relative; min-width: 0; cursor: pointer; }
 .voyage-radio {
     position: absolute;
@@ -91,7 +89,7 @@
 }
 
 .voyage-yacht-image { display: block; aspect-ratio: 1.8; overflow: hidden; }
-.voyage-yacht-image img, .voyage-yacht-detail img, .voyage-photo-grid img {
+.voyage-yacht-image img, .voyage-photo-grid img {
     display: block;
     width: 100%;
     height: 100%;
@@ -108,24 +106,14 @@
 .voyage-slot .voyage-slot-time { color: var(--ink); font-weight: 700; }
 .voyage-slot .voyage-slot-price { padding-block-start: 8px; margin-block-start: auto; font-size: 1.05rem; font-weight: 700; }
 
-.voyage-yacht-detail {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    overflow: hidden;
-    border-radius: 12px;
-    background: #e8f2f1;
-}
-
-.voyage-yacht-detail img { min-height: 175px; }
-.voyage-yacht-detail > div { align-self: center; padding: clamp(15px, 2.6vw, 28px); }
-.voyage-yacht-detail h3, .voyage-itinerary h3, .voyage-inclusion-grid h3 {
+.voyage-itinerary h3, .voyage-inclusion-grid h3 {
     margin: 0 0 8px;
     color: var(--ink);
     font-size: clamp(1.12rem, 2.2vw, 1.6rem);
     line-height: 1.26;
 }
 
-.voyage-yacht-detail p, .voyage-itinerary p, .voyage-details p { margin: 0; color: var(--muted); }
+.voyage-itinerary p, .voyage-details p { margin: 0; color: var(--muted); }
 .voyage-details { border-block: 1px solid var(--line); }
 .voyage-details summary { padding-block: 12px; color: var(--ink); font-weight: 700; cursor: pointer; }
 .voyage-details p { padding-block-end: 15px; }
@@ -185,7 +173,7 @@
 .voyage-photo-grid img:last-child { grid-column: span 2; object-position: center 65%; }
 
 @media (max-width: 950px) {
-    .voyage-charter-layout, .voyage-route-layout { grid-template-columns: minmax(0, 1fr); }
+    .voyage-route-layout { grid-template-columns: minmax(0, 1fr); }
     .voyage-summary { position: static; }
 }
 
@@ -201,8 +189,6 @@
 }
 
 @media (max-width: 480px) {
-    .voyage-slots, .voyage-yacht-detail { grid-template-columns: 1fr; }
-    .voyage-yacht-detail img { aspect-ratio: 1.7; min-height: 0; }
     .voyage-option-copy { padding: 11px; }
     .voyage-option-copy > strong { font-size: .91rem; }
     .voyage-option-copy > span { font-size: .77rem; }
@@ -214,4 +200,182 @@
 @media (prefers-reduced-motion: reduce) {
     .voyage-option-body, .voyage-yacht-image img { transition: none; }
     .voyage-yacht:hover img, .voyage-yacht:focus-within img { transform: none; }
+}
+
+.charter-wizard [hidden], .charter-wizard[hidden] { display: none; }
+
+.charter-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.charter-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+    margin: 0 0 18px;
+    list-style: none;
+}
+
+.charter-steps li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px 4px;
+    border-block-start: 2px solid var(--line);
+    color: var(--muted);
+    font-size: .84rem;
+    line-height: 1.28;
+}
+
+.charter-steps li span {
+    font-variant-numeric: tabular-nums;
+    color: #086b73;
+}
+
+.charter-steps .is-complete { border-color: #087b87; }
+.charter-steps [aria-current="step"] { border-color: #e97843; color: var(--ink); }
+
+.charter-step {
+    padding: clamp(14px, 4vw, 44px);
+    border-radius: 14px;
+}
+
+.charter-step > h3, .charter-complete h3 {
+    margin: 0 0 10px;
+    color: var(--ink);
+    font: 500 clamp(1.65rem, 4vw, 2.6rem)/1.15 var(--serif);
+}
+
+.charter-step > p:not(.charter-step-status) {
+    max-width: 62ch;
+    margin: 0 0 22px;
+    color: var(--muted);
+}
+
+.charter-yachts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.charter-yacht-detail { margin-top: 18px; }
+
+.charter-step-actions {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-block-start: 24px;
+}
+
+.charter-step-actions button:disabled { opacity: .56; cursor: not-allowed; }
+.charter-schedule { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 22px; }
+
+.charter-calendar {
+    min-width: 0;
+    padding: clamp(9px, 2vw, 20px);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #f5faf9;
+}
+
+.charter-calendar-nav {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 4px;
+    margin-block-end: 12px;
+    text-align: center;
+}
+
+.charter-calendar-nav h4 {
+    margin: 0;
+    color: var(--ink);
+    font: 700 clamp(.86rem, 2vw, 1.13rem)/1.2 var(--sans);
+    text-transform: capitalize;
+}
+
+.charter-calendar-nav button, .charter-calendar-days button {
+    min-width: 0;
+    min-height: 40px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.charter-calendar-nav button { font-size: 1.4rem; }
+.charter-calendar-grid, .charter-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(2px, .7vw, 6px);
+}
+
+.charter-calendar-days { grid-column: 1 / -1; }
+.charter-weekday { font-size: clamp(.68rem, 1.4vw, .77rem); text-align: center; }
+.charter-calendar-days button { font-size: .88rem; }
+.charter-calendar-days button:hover:enabled { background: #e1f0ee; }
+.charter-calendar-days button[aria-pressed="true"]:enabled { background: #086b73; border-color: #086b73; color: #fff; }
+.charter-calendar-days button:disabled { color: #5c6b6e; background: #e8efee; text-decoration: line-through; cursor: default; }
+.charter-calendar-nav button:disabled { opacity: .5; cursor: default; }
+.charter-calendar button:focus-visible { outline: 2px solid #097b83; outline-offset: 2px; }
+.charter-calendar-status { margin: 10px 0 0; color: var(--muted); font-size: .82rem; }
+.charter-retry { margin: 7px 0 0; padding: 0; border: 0; background: none; color: #086b73; text-decoration: underline; cursor: pointer; }
+
+.charter-slots { display: grid; gap: 10px; }
+.charter-slots .voyage-option-copy { padding: 12px 12px 12px 42px; }
+.charter-slots .voyage-slot-price { padding-block-start: 2px; }
+.charter-slots .voyage-radio:disabled + .voyage-option-body { background: #edf3f2; border-color: var(--line); cursor: default; }
+.charter-slots .voyage-radio:disabled + .voyage-option-body .voyage-slot-price { color: var(--muted); }
+.charter-slot-date { margin: 0; min-height: 1.2em; color: var(--muted); font-size: .86rem; }
+.charter-slot-state { color: #61554e; }
+.charter-step-status { margin: 15px 0 0; }
+
+.charter-extras, .charter-contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-block-end: 18px; }
+.charter-extra { padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
+.charter-extra > span > span { display: block; margin-block-start: 5px; color: var(--muted); font-size: .87rem; }
+
+.charter-review {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 16px;
+    margin-block: 0 20px;
+    border-radius: 10px;
+    background: #e8f2f1;
+}
+
+.charter-review-data {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.charter-review-data dt { color: var(--muted); font-size: .82rem; }
+.charter-review-data dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.charter-review-price { display: grid; gap: 6px; align-content: center; margin: 0; text-align: end; }
+.charter-review-price span { font-size: .84rem; color: var(--muted); }
+.charter-review-price strong { font: 600 clamp(1.25rem, 3.4vw, 2rem)/1.18 var(--serif); }
+.charter-reference { font: 600 clamp(1.3rem, 3vw, 2rem)/1.2 var(--serif); overflow-wrap: anywhere; }
+
+@media (max-width: 850px) {
+    .charter-yachts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 670px) {
+    .charter-schedule { grid-template-columns: minmax(0, 1fr); }
+    .charter-steps li { flex-direction: column; align-items: flex-start; gap: 4px; font-size: .72rem; }
+}
+
+@media (max-width: 480px) {
+    .charter-extras, .charter-contact-fields, .charter-review { grid-template-columns: minmax(0, 1fr); }
+    .charter-review-price { text-align: start; }
+    .charter-step-actions .inner-button { flex: 1 1 auto; font-size: .77rem; }
 }

@@ -1,0 +1,137 @@
+@page
+@model WebAppColax.Pages.Staff.CharterModel
+@using System.Globalization
+@using WebAppColax.Services
+@{
+    ViewData["Title"] = "Gestione calendario charter";
+    ViewData["Robots"] = "noindex, nofollow";
+    ViewData["PageStyles"] = "~/css/charter-staff.css";
+    var locale = CultureInfo.GetCultureInfo("it-IT");
+}
+
+<header class="inner-intro">
+    <div class="wrap staff-heading">
+        <div>
+            <h1>Calendario charter</h1>
+            <p>Consulta le prenotazioni e blocca le fasce già impegnate.</p>
+        </div>
+        <form method="post" asp-page-handler="Esci">
+            <button class="inner-button inner-button-secondary" type="submit">Esci</button>
+        </form>
+    </div>
+</header>
+
+<div class="inner-section wrap staff-calendar">
+    @if (!Model.Enabled)
+    {
+        <p class="inner-status">Le prenotazioni online sono disattivate. Puoi preparare il calendario registrando gli impegni della flotta.</p>
+    }
+    @if (Model.Notice is { } notice)
+    {
+        <p class="inner-status" role="status">@notice</p>
+    }
+    @if (Model.ErrorMessage is { } error)
+    {
+        <p class="inner-status inner-status-error" role="alert">@error</p>
+    }
+
+    <section class="inner-panel" aria-labelledby="staff-block-title">
+        <h2 id="staff-block-title">Blocca una fascia</h2>
+        <form method="post" asp-page-handler="Block" class="staff-form">
+            <input type="hidden" name="Month" value="@Model.MonthValue" />
+            <label class="inner-field">
+                <span>Yacht</span>
+                <select asp-for="Block.Yacht" required>
+                    <option value="">Scegli lo yacht</option>
+                    @foreach (var yacht in CharterFleet.Yachts)
+                    {
+                        <option value="@yacht.Id">@yacht.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="Block.Yacht" class="inner-error"></span>
+            </label>
+            <label class="inner-field">
+                <span>Giorno</span>
+                <input asp-for="Block.Date" asp-format="{0:yyyy-MM-dd}" type="date" min="@Model.MinDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" max="@Model.MaxDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" required />
+                <span asp-validation-for="Block.Date" class="inner-error"></span>
+            </label>
+            <label class="inner-field">
+                <span>Fascia oraria</span>
+                <select asp-for="Block.Slot" required>
+                    <option value="">Scegli l’orario</option>
+                    @foreach (var slot in CharterFleet.Slots)
+                    {
+                        <option value="@slot.Id">@slot.Label · @slot.Time</option>
+                    }
+                </select>
+                <span asp-validation-for="Block.Slot" class="inner-error"></span>
+            </label>
+            <button class="inner-button" type="submit">Blocca fascia</button>
+        </form>
+    </section>
+
+    <section aria-labelledby="staff-month-title">
+        <div class="staff-heading staff-month-heading">
+            <h2 class="inner-heading" id="staff-month-title">Impegni di @Model.SelectedMonth.ToString("MMMM yyyy", locale)</h2>
+            <form method="get" class="staff-month">
+                <label class="inner-field">
+                    <span>Mese</span>
+                    <input name="Month" type="month" value="@Model.MonthValue" required />
+                </label>
+                <button class="inner-button inner-button-secondary" type="submit">Mostra mese</button>
+            </form>
+        </div>
+        @if (Model.Entries.Count == 0 && Model.ErrorMessage == null)
+        {
+            <p>Nessuna prenotazione o fascia bloccata in questo mese.</p>
+        }
+        else
+        {
+            <div class="staff-entries">
+                @foreach (var entry in Model.Entries)
+                {
+                    var yachtName = CharterFleet.Yachts.FirstOrDefault(yacht => yacht.Id == entry.Yacht)?.Name ?? entry.Yacht;
+                    var slotLabel = CharterFleet.Slots.FirstOrDefault(slot => slot.Id == entry.Slot);
+                    var reference = entry.Id.ToString("N")[..12].ToUpperInvariant();
+                    <article class="inner-panel staff-entry">
+                        <div>
+                            <p class="inner-kicker">@(entry.Name == null ? "Blocco manuale" : "Prenotazione")</p>
+                            <h3>@yachtName</h3>
+                            <p><time datetime="@entry.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@entry.Date.ToString("dddd d MMMM", locale)</time><br />@(slotLabel?.Time ?? entry.Slot)</p>
+                        </div>
+                        @if (entry.Name is { } name)
+                        {
+                            <div>
+                                <p><strong>@name</strong> · @entry.Guests ospiti</p>
+                                <ul class="staff-contacts">
+                                    @if (!string.IsNullOrEmpty(entry.Email))
+                                    {
+                                        <li><a href="mailto:@entry.Email">@entry.Email</a></li>
+                                    }
+                                    @if (!string.IsNullOrEmpty(entry.Phone))
+                                    {
+                                        <li><a href="tel:@entry.Phone">@entry.Phone</a></li>
+                                    }
+                                </ul>
+                                <p>Riferimento <strong>@reference</strong></p>
+                                @if (entry.Catering || entry.Champagne)
+                                {
+                                    <p>Extra da concordare: @(entry.Catering && entry.Champagne ? "catering e champagne" : entry.Catering ? "catering" : "champagne")</p>
+                                }
+                            </div>
+                        }
+                        <details class="staff-entry-action">
+                            <summary>@(entry.Name == null ? "Rimuovi blocco" : "Annulla prenotazione")</summary>
+                            <p>Con la conferma, la fascia torna disponibile nel calendario.</p>
+                            <form method="post" asp-page-handler="Remove">
+                                <input type="hidden" name="Month" value="@Model.MonthValue" />
+                                <input type="hidden" name="entryId" value="@entry.Id" />
+                                <button class="inner-button" type="submit">@(entry.Name == null ? "Conferma rimozione" : "Conferma annullamento")</button>
+                            </form>
+                        </details>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

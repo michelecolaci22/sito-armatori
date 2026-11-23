@@ -9,25 +9,30 @@
 
 <section class="hx-section" id="esperienze" aria-labelledby="hx-title">
     <div class="wrap">
-        <div class="hx-heading">
+        <div class="hx-heading" data-home-reveal>
             <h2 id="hx-title">Ogni rotta ha il suo ritmo.</h2>
-            <p>Una barca tutta per voi, le grotte della costa o una giornata tra le isole greche. Si parte dal porto di Santa Maria di Leuca.</p>
+            <p>Uno yacht riservato, le grotte di Leuca o una giornata alle isole Diapontie. Si salpa dal porto di Santa Maria di Leuca.</p>
         </div>
-        <div class="hx-grid">
+        <div class="hx-grid" data-experiences>
             @foreach (var experience in experiences)
             {
                 <article class="hx-experience">
-                    <a class="hx-card" asp-page="@experience.Page" asp-route-tour="@experience.Tour" aria-label="@($"{experience.Action}: {experience.Name}")">
-                        <div class="hx-photo">
-                            <img src="@Url.Content($"~/img/servizi/{experience.Image}")" alt="" style="object-position:@experience.Position" loading="lazy" decoding="async" />
-                        </div>
-                        <div class="hx-copy">
-                            <p class="hx-detail">@experience.Detail</p>
-                            <h3>@experience.Name</h3>
+                    <div class="hx-photo">
+                        <img src="@Url.Content($"~/img/servizi/{experience.Image}")" alt="" style="object-position:@experience.Position" loading="lazy" decoding="async" />
+                    </div>
+                    <div class="hx-copy">
+                        <p class="hx-detail">@experience.Detail</p>
+                        <h3 tabindex="-1">@experience.Name</h3>
+                        <div class="hx-expanded">
                             <p class="hx-description">@experience.Description</p>
-                            <span class="hx-link">@experience.Action <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></span>
+                            <a class="hx-link" asp-page="@experience.Page" asp-route-tour="@experience.Tour">
+                                @experience.Action <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                            </a>
                         </div>
-                    </a>
+                    </div>
+                    <button class="hx-select" type="button" aria-label="Mostra dettagli: @experience.Name" data-experience-select hidden>
+                        <span aria-hidden="true">↗</span>
+                    </button>
                 </article>
             }
         </div>

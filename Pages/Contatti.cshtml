@@ -8,6 +8,7 @@
     const string email = "info@armatorisalentini.it";
     const string mapsRoute = "https://www.google.com/maps/dir/?api=1&destination=39.8010209,18.3576818";
     const string mapsEmbed = "https://maps.google.com/maps?q=Armatori%20Salentini%2C%20Santa%20Maria%20di%20Leuca&t=m&z=16&output=embed&iwloc=near";
+    var whatsapp = "https://wa.me/393287451542?text=" + Uri.EscapeDataString("Buongiorno, vorrei ricevere informazioni sulle esperienze in barca di Armatori Salentini a Santa Maria di Leuca.");
 }
 
 <header class="inner-hero">
@@ -32,7 +33,10 @@
             <div><dt>Dove ci trovi</dt><dd><address>Porto di Santa Maria di Leuca<br />73040 Castrignano del Capo (LE)</address></dd></div>
             <div><dt>Orari</dt><dd>9:00–19:00</dd></div>
         </dl>
-        <a class="inner-button inner-button-secondary" href="#dove-siamo">Indicazioni per il porto</a>
+        <div class="inner-actions">
+            <a class="inner-button" href="@whatsapp" target="_blank" rel="noopener noreferrer">Scrivici su WhatsApp <span aria-hidden="true">↗</span></a>
+            <a class="inner-button inner-button-secondary" href="#dove-siamo">Indicazioni per il porto</a>
+        </div>
     </section>
 
     <section class="inner-panel" id="modulo" aria-labelledby="message-heading">
@@ -102,29 +106,11 @@
     <div class="wrap contact-map-layout">
         <div>
             <h2 class="inner-heading" id="directions-heading">Raggiungici a Leuca.</h2>
-            <p>Ci trovi al porto. La mappa di Google si carica quando la apri.</p>
+            <p>Ci trovi al Porto Turistico di Santa Maria di Leuca.</p>
             <a class="inner-button inner-button-secondary" href="@mapsRoute" target="_blank" rel="noopener">Apri le indicazioni <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="contact-map" id="map-box" data-src="@mapsEmbed">
-            <img src="~/img/gallery/gallery-01.jpg" alt="" loading="lazy" decoding="async" />
-            <button type="button" id="map-load" class="inner-button inner-button-secondary" hidden>Mostra la mappa</button>
+        <div class="contact-map" id="map-box">
+            <iframe src="@mapsEmbed" title="Armatori Salentini al porto di Santa Maria di Leuca" loading="lazy" allowfullscreen referrerpolicy="no-referrer"></iframe>
         </div>
     </div>
 </section>
-
-@section Scripts {
-    <script>
-        const mapButton = document.getElementById("map-load");
-        mapButton.hidden = false;
-        mapButton.addEventListener("click", () => {
-            const box = document.getElementById("map-box");
-            const map = document.createElement("iframe");
-            map.src = box.dataset.src;
-            map.title = "Armatori Salentini al porto di Santa Maria di Leuca";
-            map.referrerPolicy = "no-referrer-when-downgrade";
-            map.allowFullscreen = true;
-            box.replaceChildren(map);
-            map.focus();
-        }, { once: true });
-    </script>
-}

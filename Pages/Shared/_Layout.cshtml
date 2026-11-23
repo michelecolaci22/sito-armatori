@@ -95,7 +95,10 @@
             <div><a asp-page="/Privacy">Privacy</a><a asp-page="/Termini">Termini e condizioni</a></div>
         </div>
     </footer>
-    <a class="floating-booking" asp-page="/Prenota" aria-label="Vai alla richiesta di prenotazione">
+    <a class="floating-booking"
+       asp-page="@(ViewData["CharterBooking"] is true ? "/Tour/Charter" : "/Prenota")"
+       asp-fragment="@(ViewData["CharterBooking"] is true ? "flotta" : null)"
+       aria-label="@(ViewData["CharterBooking"] is true ? "Vai al calendario charter" : "Vai alla richiesta di prenotazione")">
         Prenota ora
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
     </a>

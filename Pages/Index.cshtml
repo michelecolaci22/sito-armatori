@@ -19,15 +19,12 @@
         <p class="cover-copy">Tour, charter privati e barche in vendita. Trova subito il modo giusto di vivere il mare.</p>
         <a class="btn btn-primary" href="#esperienze">Scegli la tua esperienza <span aria-hidden="true">↘</span></a>
     </div>
-    <div class="cover-controls" role="group" aria-label="Cambia immagine della presentazione">
+    <div class="cover-controls" role="group" aria-label="Scegli la foto della copertina" hidden>
         @for (var i = 0; i < heroSlides.Length; i++)
         {
             <button type="button" class="hero-dot @(i == 0 ? "is-active" : "")" aria-label="Mostra immagine @(i + 1)" aria-pressed="@(i == 0 ? "true" : "false")" data-hero-to="@i"></button>
         }
-        <span class="hero-count" aria-hidden="true"><span data-hero-count>01</span> / @heroSlides.Length.ToString("00")</span>
-        <button type="button" class="hero-pause" data-hero-pause aria-label="Metti in pausa la presentazione" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" /></svg></button>
     </div>
-    <div class="cover-index" aria-hidden="true"><span>39°47' N</span><i></i><span>18°21' E</span></div>
 </section>
 
 
