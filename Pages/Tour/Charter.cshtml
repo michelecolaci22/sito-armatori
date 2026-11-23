@@ -1,297 +1,133 @@
 @page "/charter-yacht"
 @model WebAppColax.Pages.Tour.CharterModel
 @{
-    ViewData["Title"] = "Noleggio e Charter Yacht con Skipper a Santa Maria di Leuca";
-    ViewData["Description"] = "Scegli il tuo yacht privato per una giornata esclusiva a Santa Maria di Leuca. Confronta la nostra flotta, prezzi per mezza giornata (10-14, 14:30-18:30) o full day (10-18) e verifica la disponibilità.";
+    ViewData["PageStyles"] = "~/css/pages-tours.css";
+    ViewData["Title"] = "Charter yacht con skipper a Santa Maria di Leuca";
+    ViewData["Description"] = "Confronta yacht, posti a bordo e tariffe del charter privato a Santa Maria di Leuca. Scegli mezza giornata o giornata intera e chiedi disponibilità.";
+
+    var yachts = new[]
+    {
+        new { Id = "awave", Name = "Awave 48 Luxury Open", Photo = "barca-01.jpg", Length = "15 m", Guests = 10, Feature = "2 cabine", Morning = 900, Afternoon = 950, FullDay = 1500, Description = "Prendisole a prua e a poppa, plancetta idraulica, stereo Fusion con Bluetooth, bagno con box doccia e cabina relax. A bordo ci sono marinaio, prosecco, doccetta calda e fredda, teli mare e attrezzatura da snorkeling." },
+        new { Id = "baia", Name = "Baia 44 Sport Cruiser", Photo = "barca-02.jpg", Length = "14 m", Guests = 10, Feature = "Hard-top", Morning = 750, Afternoon = 800, FullDay = 1300, Description = "Open sportivo con hard-top apribile, pozzetto con divano semicircolare, due cabine matrimoniali e cucina per il pranzo a bordo." },
+        new { Id = "cayman", Name = "Cayman 400 Walkaround", Photo = "barca-04.jpg", Length = "12,5 m", Guests = 8, Feature = "T-top in carbonio", Morning = 600, Afternoon = 650, FullDay = 1050, Description = "Walkaround con passavanti sicuri, T-top in carbonio, dinette esterna, bar e doppio frigo." },
+        new { Id = "dc11", Name = "DC 11 Flybridge Classic", Photo = "barca-03.jpg", Length = "12 m", Guests = 10, Feature = "Flybridge panoramico", Morning = 500, Afternoon = 550, FullDay = 850, Description = "Flybridge spazioso e stabile, pensato anche per le famiglie. Il secondo ponte di comando è ombreggiato e offre una vista a 360 gradi sul mare." }
+    };
+    var slots = new[]
+    {
+        new { Id = "mattina", Label = "Mattina", Time = "10:00 – 14:00", Description = "Il primo bagno della giornata e un aperitivo salentino a bordo.", Price = yachts[0].Morning },
+        new { Id = "pomeriggio", Label = "Pomeriggio", Time = "14:30 – 18:30", Description = "Soste per il bagno e un calice di bollicine durante la navigazione.", Price = yachts[0].Afternoon },
+        new { Id = "fullday", Label = "Giornata intera", Time = "10:00 – 18:00", Description = "Otto ore per esplorare entrambi i versanti, con tempo per soste e pranzo.", Price = yachts[0].FullDay }
+    };
+    var initialYacht = yachts[0];
+    var initialSlot = slots[0];
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("it-IT");
+    string Amount(int price) => $"{price.ToString("N0", culture)} €";
 }
 
-<div class="wrap">
-    <nav class="crumbs" aria-label="Percorso">
-        <a asp-page="/Index">Home</a> › <a asp-page="/Index" asp-fragment="esperienze">Tour</a> › Charter Yacht Esclusivo
-    </nav>
+<header class="inner-hero voyage-hero voyage-charter-hero">
+    <img class="inner-hero-image" src="~/img/servizi/charter.jpg" alt="" fetchpriority="high" />
+    <div class="inner-hero-content wrap">
+        <p class="inner-kicker">Charter privato · Santa Maria di Leuca</p>
+        <h1>Uno yacht tutto per te.</h1>
+        <p>Esplora la costa del Salento con il tuo gruppo. Scegli la barca, la durata e la rotta tra Ionio e Adriatico.</p>
+        <a class="inner-button" href="#flotta">Scegli lo yacht <span aria-hidden="true">↓</span></a>
+    </div>
+</header>
 
-    <!-- Hero Charter -->
-    <header class="tour-hero" style="background-image:linear-gradient(180deg, rgba(8,35,46,0.3) 0%, rgba(8,35,46,0.9) 100%), url('@Url.Content("~/img/servizi/charter.jpg")');">
-        <div class="tour-hero-content">
-            <span class="tour-badge">Noleggio con comandante</span>
-            <h1>Charter Yacht Privato a Leuca</h1>
-            <p class="tour-subtitle">Uno yacht a tua completa disposizione per scoprire le coste del Salento o navigare in totale privacy. Scegli l'imbarcazione della nostra flotta più adatta alle tue esigenze.</p>
-            <div class="tour-quick-facts">
-                <div><span>Rotta</span><strong>Ionico o Adriatico a scelta</strong></div>
-                <div><span>A bordo</span><strong>Skipper e aperitivo inclusi</strong></div>
-                <div><span>Orari</span><strong>10-14 | 14:30-18:30 | 10-18</strong></div>
-                <div><span>Su richiesta</span><strong>Catering e champagne</strong></div>
+<div class="voyage-facts">
+    <dl class="wrap">
+        <div><dt>Partenza</dt><dd>Santa Maria di Leuca</dd></div>
+        <div><dt>Durata</dt><dd>Mezza giornata o giornata intera</dd></div>
+        <div><dt>A bordo</dt><dd>Skipper e aperitivo inclusi</dd></div>
+        <div><dt>Su richiesta</dt><dd>Catering e champagne</dd></div>
+    </dl>
+</div>
+
+<section class="inner-section wrap voyage-charter" id="flotta" data-charter>
+    <div class="inner-heading voyage-intro">
+        <h2>La tua giornata in mare</h2>
+        <p>Confronta gli yacht e le fasce orarie. La tariffa nel riepilogo si aggiorna in base alle tue scelte.</p>
+        <noscript><p>Puoi selezionare yacht, fascia e data direttamente nel modulo di prenotazione.</p></noscript>
+    </div>
+
+    <div class="voyage-charter-layout">
+        <div class="voyage-charter-controls">
+            <fieldset class="voyage-fieldset">
+                <legend>La flotta</legend>
+                <div class="voyage-yachts">
+                    @foreach (var yacht in yachts)
+                    {
+                        var photo = Url.Content($"~/img/barche/{yacht.Photo}");
+                        <label class="voyage-option voyage-yacht">
+                            <input class="voyage-radio" type="radio" name="yacht" value="@yacht.Id" checked="@(yacht.Id == initialYacht.Id)"
+                                   data-name="@yacht.Name" data-photo="@photo" data-description="@yacht.Description"
+                                   data-mattina="@yacht.Morning" data-pomeriggio="@yacht.Afternoon" data-fullday="@yacht.FullDay" />
+                            <span class="voyage-option-body">
+                                <span class="voyage-yacht-image"><img src="@photo" alt="" loading="lazy" decoding="async" /></span>
+                                <span class="voyage-option-copy">
+                                    <strong>@yacht.Name</strong>
+                                    <span class="voyage-option-meta">@yacht.Length · Fino a @yacht.Guests ospiti · @yacht.Feature</span>
+                                    <span>Da @Amount(yacht.Morning) per mezza giornata</span>
+                                </span>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+
+            <section class="voyage-yacht-detail" aria-label="Dettagli dello yacht selezionato">
+                <img id="yacht-active-img" src="@Url.Content($"~/img/barche/{initialYacht.Photo}")" alt="@initialYacht.Name" loading="lazy" decoding="async" />
+                <div>
+                    <h3 id="yacht-active-name">@initialYacht.Name</h3>
+                    <p id="yacht-active-desc">@initialYacht.Description</p>
+                </div>
+            </section>
+
+            <fieldset class="voyage-fieldset">
+                <legend>Orari e tariffe</legend>
+                <div class="voyage-slots">
+                    @foreach (var slot in slots)
+                    {
+                        <label class="voyage-option voyage-slot">
+                            <input class="voyage-radio" type="radio" name="slot" value="@slot.Id" checked="@(slot.Id == initialSlot.Id)"
+                                   data-label="@slot.Label" data-time="@slot.Time" />
+                            <span class="voyage-option-body">
+                                <span class="voyage-option-copy">
+                                    <strong>@slot.Label</strong>
+                                    <span class="voyage-slot-time">@slot.Time</span>
+                                    <span class="voyage-option-meta">@slot.Description</span>
+                                    <span class="voyage-slot-price" data-price-for="@slot.Id">@Amount(slot.Price)</span>
+                                </span>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+
+            <details class="voyage-details">
+                <summary>Cosa comprende il charter</summary>
+                <p>Comandante a bordo, aperitivo salentino e carburante nel raggio di Leuca. Su richiesta possiamo organizzare catering e champagne.</p>
+            </details>
+        </div>
+
+        <aside class="inner-panel voyage-summary" id="richiesta-charter" aria-labelledby="charter-summary-title">
+            <h2 id="charter-summary-title">Il tuo charter</h2>
+            <div class="voyage-summary-values" aria-live="polite" aria-atomic="true">
+                <p class="voyage-price" id="summary-price">@Amount(initialSlot.Price)</p>
+                <dl>
+                    <div><dt>Yacht</dt><dd id="summary-yacht">@initialYacht.Name</dd></div>
+                    <div><dt>Fascia</dt><dd id="summary-hours">@initialSlot.Label · @initialSlot.Time</dd></div>
+                </dl>
             </div>
-        </div>
-    </header>
-
-    <div class="tour-layout">
-        <!-- Colonna Principale: Scelta Yacht, Dettagli, Orari e Calendario -->
-        <div class="tour-main">
-            
-            <!-- Step 1: Scelta dello Yacht -->
-            <section class="tour-section">
-                <h2>1. Seleziona il tuo Yacht</h2>
-                <p class="lead">Gestiamo direttamente più imbarcazioni con allestimenti, dimensioni e prezzi differenti. Seleziona uno yacht e una fascia oraria per inviare una richiesta:</p>
-
-                <div class="yacht-picker-grid" id="yacht-picker">
-                    <!-- Yacht 1 -->
-                    <div class="yacht-card active" data-yacht="awave" data-nome="Awave 48 Luxury Open" data-pax="10" data-lun="15 m" 
-                         data-mattina="900" data-pomeriggio="950" data-fullday="1500" data-foto="@Url.Content("~/img/barche/barca-01.jpg")">
-                        <div class="yc-badge">Top di Gamma</div>
-                        <div class="yc-img" style="background-image:url('@Url.Content("~/img/barche/barca-01.jpg")');"></div>
-                        <div class="yc-body">
-                            <h3>Awave 48 Luxury Open</h3>
-                            <p class="yc-meta">15 metri · Max 10 ospiti · 2 cabine</p>
-                            <div class="yc-prices">
-                                <span>Da <strong>€ 900</strong> mezza giornata</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Yacht 2 -->
-                    <div class="yacht-card" data-yacht="baia" data-nome="Baia 44 Sport Cruiser" data-pax="10" data-lun="14 m" 
-                         data-mattina="750" data-pomeriggio="800" data-fullday="1300" data-foto="@Url.Content("~/img/barche/barca-02.jpg")">
-                        <div class="yc-img" style="background-image:url('@Url.Content("~/img/barche/barca-02.jpg")');"></div>
-                        <div class="yc-body">
-                            <h3>Baia 44 Sport Cruiser</h3>
-                            <p class="yc-meta">14 metri · Max 10 ospiti · Hard-top</p>
-                            <div class="yc-prices">
-                                <span>Da <strong>€ 750</strong> mezza giornata</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Yacht 3 -->
-                    <div class="yacht-card" data-yacht="cayman" data-nome="Cayman 400 Walkaround" data-pax="8" data-lun="12.5 m" 
-                         data-mattina="600" data-pomeriggio="650" data-fullday="1050" data-foto="@Url.Content("~/img/barche/barca-04.jpg")">
-                        <div class="yc-img" style="background-image:url('@Url.Content("~/img/barche/barca-04.jpg")');"></div>
-                        <div class="yc-body">
-                            <h3>Cayman 400 Walkaround</h3>
-                            <p class="yc-meta">12.5 metri · Max 8 ospiti · T-Top Carbonio</p>
-                            <div class="yc-prices">
-                                <span>Da <strong>€ 600</strong> mezza giornata</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Yacht 4 -->
-                    <div class="yacht-card" data-yacht="dc11" data-nome="DC 11 Flybridge Classic" data-pax="10" data-lun="12 m" 
-                         data-mattina="500" data-pomeriggio="550" data-fullday="850" data-foto="@Url.Content("~/img/barche/barca-03.jpg")">
-                        <div class="yc-img" style="background-image:url('@Url.Content("~/img/barche/barca-03.jpg")');"></div>
-                        <div class="yc-body">
-                            <h3>DC 11 Flybridge Classic</h3>
-                            <p class="yc-meta">12 metri · Max 10 ospiti · Ponte Fly panoramico</p>
-                            <div class="yc-prices">
-                                <span>Da <strong>€ 500</strong> mezza giornata</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Scheda Dettagliata dello Yacht Selezionato -->
-            <section class="tour-section" id="yacht-detail-section">
-                <div class="pbox yacht-detail-grid">
-                    <div class="bmain" id="yacht-active-img" style="background-image:url('@Url.Content("~/img/barche/barca-01.jpg")'); aspect-ratio:16/10;"></div>
-                    <div>
-                        <h3 id="yacht-active-name">Awave 48 Luxury Open</h3>
-                        <p id="yacht-active-desc">
-                            Design moderno, prendisole king-size a prua e poppa, plancetta idraulica affondabile per tuffi agevoli, impianto stereo Fusion con Bluetooth, bagno con box doccia e cabina relax.
-                        </p>
-                        <ul class="chk" id="yacht-active-features">
-                            <li>Comandante e marinaio a bordo dedicato</li>
-                            <li>Prendisole matrimoniale a poppa e prua</li>
-                            <li>Aperitivo tipico salentino & prosecco inclusi</li>
-                            <li>Doccetta calda/fredda, teli mare e snorkeling</li>
-                        </ul>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Step 2: Fasce Orarie Fisse e Trasparenti -->
-            <section class="tour-section">
-                <h2>2. Scegli la Fascia Oraria</h2>
-                <p class="lead">Tutti i nostri noleggi seguono orari standard precisi per garantirti il massimo del relax in mare:</p>
-
-                <div class="slots-grid" id="slots-grid">
-                    <!-- Slot 1 -->
-                    <div class="slot-card active" data-slot="mattina" data-title="Mezza Giornata (Mattina)" data-orario="10:00 – 14:00">
-                        <div class="slot-badge">Mattina</div>
-                        <div class="slot-time">10:00 – 14:00</div>
-                        <h4>Mezza Giornata Mattutina</h4>
-                        <p>Ideale per il primo bagno della giornata nelle grotte prima dell'affollamento estivo, con aperitivo salentino a bordo.</p>
-                        <div class="slot-price-row">
-                            <span>Tariffa totale:</span>
-                            <strong class="slot-price-val" id="price-mattina">€ 900</strong>
-                        </div>
-                    </div>
-
-                    <!-- Slot 2 -->
-                    <div class="slot-card" data-slot="pomeriggio" data-title="Mezza Giornata (Pomeriggio / Tramonto)" data-orario="14:30 – 18:30">
-                        <div class="slot-badge">Pomeriggio / Tramonto</div>
-                        <div class="slot-time">14:30 – 18:30</div>
-                        <h4>Mezza Giornata Pomeriggio</h4>
-                        <p>Pomeriggio di bagni e relax prolungato fino al calar del sole, con calice di bollicine per brindare al tramonto sullo Ionio.</p>
-                        <div class="slot-price-row">
-                            <span>Tariffa totale:</span>
-                            <strong class="slot-price-val" id="price-pomeriggio">€ 950</strong>
-                        </div>
-                    </div>
-
-                    <!-- Slot 3 -->
-                    <div class="slot-card" data-slot="fullday" data-title="Full Day (Giornata Intera)" data-orario="10:00 – 18:00">
-                        <div class="slot-badge">Esperienza Completa</div>
-                        <div class="slot-time">10:00 – 18:00</div>
-                        <h4>Full Day (Giornata Intera)</h4>
-                        <p>8 ore di navigazione esclusiva: tempo per visitare sia il versante di Ponente che di Levante, soste prolungate e pranzo a bordo o sosta al ristorante.</p>
-                        <div class="slot-price-row">
-                            <span>Tariffa totale:</span>
-                            <strong class="slot-price-val" id="price-fullday">€ 1.500</strong>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="tour-section" id="richiesta-charter">
-                <h2>3. Scegli la data e invia la richiesta</h2>
-                <p class="lead">Il calendario delle disponibilità non è ancora collegato al sistema di prenotazione. Indica la data preferita nel modulo: il nostro staff ti ricontatterà per confermarla.</p>
-                <a class="btn" id="btn-date-charter" asp-page="/Prenota" asp-route-tour="charter" asp-route-yacht="awave" asp-route-slot="mattina">Vai alla richiesta di prenotazione →</a>
-            </section>
-        </div>
-
-        <!-- Colonna Laterale Fissa: Riepilogo & Prenotazione -->
-        <aside class="tour-sidebar">
-            <div class="sticky-book-box">
-                <div class="box-head">
-                    <span class="price-from">Riepilogo Noleggio</span>
-                    <div class="price-val" id="summary-price">€ 900</div>
-                    <span class="price-sub" id="summary-slot-name">Mezza Giornata (10:00 – 14:00)</span>
-                </div>
-
-                <div class="box-body">
-                    <ul class="summary-list">
-                        <li><strong>Yacht:</strong> <span id="summary-yacht">Awave 48 Luxury Open</span></li>
-                        <li><strong>Fascia:</strong> <span id="summary-hours">10:00 – 14:00</span></li>
-                        <li><strong>Data:</strong> <span>Da indicare nella richiesta</span></li>
-                        <li><strong>Carburante:</strong> <span>Incluso nel raggio di Leuca</span></li>
-                        <li><strong>Skipper:</strong> <span>Comandante a bordo incluso</span></li>
-                    </ul>
-
-                    <a class="btn" id="btn-prenota-charter" asp-page="/Prenota" asp-route-tour="charter" style="display:block; text-align:center; font-size:1.05rem; padding:0.9rem 1rem; margin-bottom:0.75rem;">
-                        Procedi con la Prenotazione →
-                    </a>
-
-                    <a class="btn wa block" id="btn-wa-charter" href="https://wa.me/393287451542?text=Buongiorno%2C%20vorrei%20prenotare%20il%20charter%20con%20Awave%2048." target="_blank" rel="noopener">
-                        Chiedi disponibilità su WhatsApp
-                    </a>
-
-                    <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--line); font-size:0.85rem; color:var(--muted);">
-                        <strong>Nessun intermediario:</strong> parli direttamente con i proprietari e comandanti delle imbarcazioni a Leuca.
-                    </div>
-                </div>
+            <p>Indica la data preferita nella richiesta. L’equipaggio ti ricontatterà per verificare la disponibilità.</p>
+            <div class="voyage-actions">
+                <a class="inner-button" id="btn-prenota-charter" asp-page="/Prenota" asp-route-tour="charter" asp-route-yacht="@initialYacht.Id" asp-route-slot="@initialSlot.Id">Chiedi disponibilità</a>
+                <a class="inner-button inner-button-secondary" id="btn-wa-charter" href="https://wa.me/393287451542?text=Buongiorno%2C%20vorrei%20informazioni%20sul%20charter%20con%20Awave%2048." target="_blank" rel="noopener noreferrer">Scrivici su WhatsApp <span aria-hidden="true">↗</span></a>
             </div>
         </aside>
     </div>
-</div>
+</section>
 
 @section Scripts {
-<script>
-(function() {
-    var yachtCards = document.querySelectorAll(".yacht-card");
-    var slotCards = document.querySelectorAll(".slot-card");
-    var yachtActiveImg = document.getElementById("yacht-active-img");
-    var yachtActiveName = document.getElementById("yacht-active-name");
-    var yachtActiveDesc = document.getElementById("yacht-active-desc");
-    
-    var priceMattina = document.getElementById("price-mattina");
-    var pricePomeriggio = document.getElementById("price-pomeriggio");
-    var priceFullday = document.getElementById("price-fullday");
-    
-    var summaryPrice = document.getElementById("summary-price");
-    var summarySlotName = document.getElementById("summary-slot-name");
-    var summaryYacht = document.getElementById("summary-yacht");
-    var summaryHours = document.getElementById("summary-hours");
-    var btnPrenota = document.getElementById("btn-prenota-charter");
-    var btnWa = document.getElementById("btn-wa-charter");
-
-    var currentYacht = {
-        id: "awave",
-        nome: "Awave 48 Luxury Open",
-        mattina: 900,
-        pomeriggio: 950,
-        fullday: 1500,
-        foto: yachtActiveImg.style.backgroundImage
-    };
-
-    var currentSlot = {
-        id: "mattina",
-        titolo: "Mezza Giornata (10:00 – 14:00)",
-        orario: "10:00 – 14:00",
-        prezzo: 900
-    };
-
-    var yachtDescriptions = {
-        "awave": "Design moderno, prendisole king-size a prua e poppa, plancetta idraulica affondabile per tuffi agevoli, impianto stereo Fusion con Bluetooth, bagno con box doccia e cabina relax.",
-        "baia": "Iconico open sportivo con hard-top apribile, pozzetto immenso con divano semicircolare, due ampie cabine matrimoniali e cucina per pranzi a bordo.",
-        "cayman": "Walkaround di ultima generazione con passavanti sicuri e T-Top in carbonio. Vivibilità totale all'aperto con dinette esterna, bar e doppio frigo.",
-        "dc11": "Classico flybridge spazioso e stabile, ideale per famiglie con bambini. Secondo ponte di comando panoramico ombreggiato con vista a 360° sul mare."
-    };
-
-    function updateSummary() {
-        var p = currentSlot.id === "mattina" ? currentYacht.mattina :
-                (currentSlot.id === "pomeriggio" ? currentYacht.pomeriggio : currentYacht.fullday);
-
-        summaryPrice.textContent = "€ " + p.toLocaleString("it-IT");
-        summarySlotName.textContent = currentSlot.titolo;
-        summaryYacht.textContent = currentYacht.nome;
-        summaryHours.textContent = currentSlot.orario;
-
-        btnPrenota.href = "/Prenota?tour=charter&yacht=" + encodeURIComponent(currentYacht.id) + "&slot=" + encodeURIComponent(currentSlot.id);
-        document.getElementById("btn-date-charter").href = btnPrenota.href;
-        
-        var msgWa = "Buongiorno, vorrei informazioni per il charter con lo yacht " + currentYacht.nome + " per la fascia " + currentSlot.orario + ".";
-        btnWa.href = "https://wa.me/393287451542?text=" + encodeURIComponent(msgWa);
-    }
-
-    yachtCards.forEach(function(card) {
-        card.addEventListener("click", function() {
-            yachtCards.forEach(function(c) { c.classList.remove("active"); });
-            card.classList.add("active");
-
-            currentYacht.id = card.dataset.yacht;
-            currentYacht.nome = card.dataset.nome;
-            currentYacht.mattina = parseInt(card.dataset.mattina, 10);
-            currentYacht.pomeriggio = parseInt(card.dataset.pomeriggio, 10);
-            currentYacht.fullday = parseInt(card.dataset.fullday, 10);
-            currentYacht.foto = card.dataset.foto;
-
-            yachtActiveImg.style.backgroundImage = "url('" + currentYacht.foto + "')";
-            yachtActiveName.textContent = currentYacht.nome;
-            yachtActiveDesc.textContent = yachtDescriptions[currentYacht.id] || "";
-
-            priceMattina.textContent = "€ " + currentYacht.mattina.toLocaleString("it-IT");
-            pricePomeriggio.textContent = "€ " + currentYacht.pomeriggio.toLocaleString("it-IT");
-            priceFullday.textContent = "€ " + currentYacht.fullday.toLocaleString("it-IT");
-
-            updateSummary();
-        });
-    });
-
-    slotCards.forEach(function(card) {
-        card.addEventListener("click", function() {
-            slotCards.forEach(function(c) { c.classList.remove("active"); });
-            card.classList.add("active");
-
-            currentSlot.id = card.dataset.slot;
-            currentSlot.titolo = card.dataset.title;
-            currentSlot.orario = card.dataset.orario;
-
-            updateSummary();
-        });
-    });
-
-    updateSummary();
-})();
-</script>
+    <script src="~/js/pages-tours.js" asp-append-version="true" defer></script>
 }

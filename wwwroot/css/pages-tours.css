@@ -1,0 +1,217 @@
+.voyage-charter-hero .inner-hero-image { object-position: center 54%; }
+.voyage-greece-hero .inner-hero-image { object-position: center 58%; }
+
+.voyage-facts {
+    background: #e8f2f1;
+    border-bottom: 1px solid var(--line);
+}
+
+.voyage-facts dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-block: 0;
+}
+
+.voyage-facts dl > div {
+    min-width: 0;
+    padding: 23px clamp(12px, 2.25vw, 32px);
+}
+
+.voyage-facts dl > div:first-child { padding-inline-start: 0; }
+.voyage-facts dl > div + div { border-inline-start: 1px solid var(--line); }
+.voyage-facts dt, .voyage-summary dt {
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.voyage-facts dd, .voyage-summary dd { margin: 0; color: var(--ink); font-weight: 700; }
+.voyage-intro { margin-block-end: 28px; }
+.voyage-intro p { max-width: 63ch; }
+
+.voyage-charter-layout, .voyage-route-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(255px, 330px);
+    align-items: start;
+    gap: clamp(26px, 4vw, 58px);
+}
+
+.voyage-charter-controls { display: grid; gap: 30px; }
+.voyage-fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.voyage-fieldset legend {
+    padding: 0;
+    margin: 0 0 14px;
+    font: 600 clamp(1.45rem, 2.6vw, 2.1rem)/1.2 var(--serif);
+    color: var(--ink);
+}
+
+.voyage-yachts, .voyage-slots { display: grid; gap: clamp(10px, 1.55vw, 18px); }
+.voyage-yachts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.voyage-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.voyage-option { position: relative; min-width: 0; cursor: pointer; }
+.voyage-radio {
+    position: absolute;
+    z-index: 1;
+    inset: 12px auto auto 12px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #087b87;
+    cursor: inherit;
+}
+
+.voyage-option-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    transition: background .18s ease, border-color .18s ease;
+}
+
+.voyage-option:hover .voyage-option-body { border-color: #087b87; }
+.voyage-radio:checked + .voyage-option-body {
+    border-color: #087b87;
+    background: #e8f2f1;
+    box-shadow: inset 0 0 0 1px #087b87;
+}
+
+.voyage-radio:focus-visible + .voyage-option-body {
+    outline: 2px solid #087b87;
+    outline-offset: 3px;
+}
+
+.voyage-yacht-image { display: block; aspect-ratio: 1.8; overflow: hidden; }
+.voyage-yacht-image img, .voyage-yacht-detail img, .voyage-photo-grid img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.voyage-yacht-image img { transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.voyage-yacht:hover img, .voyage-yacht:focus-within img { transform: scale(1.04); }
+.voyage-option-copy { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 14px; }
+.voyage-option-copy > strong { color: var(--ink); line-height: 1.28; }
+.voyage-option-copy > span { font-size: .83rem; }
+.voyage-option-meta { color: var(--muted); }
+.voyage-slot .voyage-option-copy { padding: 42px 13px 14px; }
+.voyage-slot .voyage-slot-time { color: var(--ink); font-weight: 700; }
+.voyage-slot .voyage-slot-price { padding-block-start: 8px; margin-block-start: auto; font-size: 1.05rem; font-weight: 700; }
+
+.voyage-yacht-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    overflow: hidden;
+    border-radius: 12px;
+    background: #e8f2f1;
+}
+
+.voyage-yacht-detail img { min-height: 175px; }
+.voyage-yacht-detail > div { align-self: center; padding: clamp(15px, 2.6vw, 28px); }
+.voyage-yacht-detail h3, .voyage-itinerary h3, .voyage-inclusion-grid h3 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: clamp(1.12rem, 2.2vw, 1.6rem);
+    line-height: 1.26;
+}
+
+.voyage-yacht-detail p, .voyage-itinerary p, .voyage-details p { margin: 0; color: var(--muted); }
+.voyage-details { border-block: 1px solid var(--line); }
+.voyage-details summary { padding-block: 12px; color: var(--ink); font-weight: 700; cursor: pointer; }
+.voyage-details p { padding-block-end: 15px; }
+
+.voyage-summary {
+    position: sticky;
+    top: calc(var(--hh, 56px) + 22px);
+    min-width: 0;
+    padding: clamp(20px, 2.75vw, 33px);
+}
+
+.voyage-summary h2 { margin: 0 0 12px; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.15; }
+.voyage-summary p { margin: 12px 0 0; color: var(--muted); }
+.voyage-summary .voyage-price {
+    margin: 0 0 14px;
+    color: var(--ink);
+    font: 600 clamp(1.75rem, 3.8vw, 2.8rem)/1.1 var(--serif);
+}
+
+.voyage-price small { color: var(--muted); font: 600 .8rem var(--sans); }
+.voyage-summary dl { display: grid; gap: 12px; padding-block: 14px; margin: 0; border-block: 1px solid var(--line); }
+.voyage-summary dd { font-size: .9rem; }
+.voyage-actions { display: grid; gap: 9px; margin-block-start: 18px; }
+.voyage-actions .inner-button { justify-content: center; text-align: center; }
+.voyage-summary .voyage-cancellation { margin-block-start: 18px; padding-block-start: 14px; border-top: 1px solid var(--line); font-size: .85rem; }
+
+.voyage-itinerary { padding: 0; margin: 0; list-style: none; }
+.voyage-itinerary li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: clamp(12px, 3vw, 30px);
+    padding-block: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.voyage-itinerary li:last-child { border-bottom: 1px solid var(--line); }
+.voyage-itinerary time { color: #08717a; font-variant-numeric: tabular-nums; font-weight: 700; }
+.voyage-itinerary p { max-width: 53ch; }
+
+.voyage-inclusions { background: #e8f2f1; }
+.voyage-inclusion-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(12px, 3vw, 28px); }
+.voyage-inclusion-grid article { padding: clamp(17px, 3vw, 32px); }
+.voyage-inclusion-grid ul { padding-inline-start: 1.2em; margin: 12px 0 0; color: var(--muted); }
+.voyage-inclusion-grid li + li { margin-block-start: 7px; }
+.voyage-inclusion-grid li::marker { color: #087b87; }
+
+.voyage-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(95px, 15vw, 185px);
+    gap: 9px;
+}
+
+.voyage-photo-grid img { border-radius: 4px; background: #d0e3e2; }
+.voyage-photo-grid img:first-child { grid-column: span 2; grid-row: span 3; object-position: center; }
+.voyage-photo-grid img:last-child { grid-column: span 2; object-position: center 65%; }
+
+@media (max-width: 950px) {
+    .voyage-charter-layout, .voyage-route-layout { grid-template-columns: minmax(0, 1fr); }
+    .voyage-summary { position: static; }
+}
+
+@media (max-width: 650px) {
+    .voyage-facts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .voyage-facts dl > div { padding: 14px 0 14px 14px; }
+    .voyage-facts dl > div:nth-child(odd) { border-inline-start: 0; padding-inline: 0 12px; }
+    .voyage-facts dl > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .voyage-facts dd { font-size: .88rem; }
+    .voyage-inclusion-grid { grid-template-columns: 1fr; }
+    .voyage-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(105px, 35vw, 175px); }
+    .voyage-photo-grid img:first-child { grid-row: span 2; }
+}
+
+@media (max-width: 480px) {
+    .voyage-slots, .voyage-yacht-detail { grid-template-columns: 1fr; }
+    .voyage-yacht-detail img { aspect-ratio: 1.7; min-height: 0; }
+    .voyage-option-copy { padding: 11px; }
+    .voyage-option-copy > strong { font-size: .91rem; }
+    .voyage-option-copy > span { font-size: .77rem; }
+    .voyage-slot .voyage-option-copy { padding: 12px 13px 12px 44px; }
+    .voyage-slot .voyage-slot-price { padding-block-start: 4px; }
+    .voyage-itinerary li { grid-template-columns: 50px minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .voyage-option-body, .voyage-yacht-image img { transition: none; }
+    .voyage-yacht:hover img, .voyage-yacht:focus-within img { transform: none; }
+}

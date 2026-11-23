@@ -1,117 +1,130 @@
 @page
 @model WebAppColax.Pages.ContattiModel
 @{
-    ViewData["Title"] = "Contatti";
-    ViewData["Description"] = "Contatta Armatori Salentini a Santa Maria di Leuca: telefono, email, modulo di contatto e posizione sulla mappa.";
-
-    // Dati di contatto (telefono e orari: profilo TripAdvisor e sito attuale)
-    var telefono = "+39 328 745 1542";
-    var telefonoLink = "+393287451542";
-    var email = "info@armatorisalentini.it";   // DA CONFERMARE: indirizzo non verificato online
-    var orari = "9:00 – 19:00";                // DA CONFERMARE: giorni di apertura
-    var mapsPlace = "https://www.google.com/maps/place/Armatori+Salentini/@39.8010209,18.3576818,15z";
-    var mapsRoute = "https://www.google.com/maps/dir/?api=1&destination=39.8010209,18.3576818";
-    var mapsEmbed = "https://maps.google.com/maps?q=Armatori%20Salentini%2C%20Santa%20Maria%20di%20Leuca&t=m&z=16&output=embed&iwloc=near";
+    ViewData["Title"] = "Contatti a Santa Maria di Leuca";
+    ViewData["Description"] = "Contatta Armatori Salentini per escursioni, charter e barche usate. Trovi telefono, modulo di contatto e indicazioni per il porto di Leuca.";
+    const string telefono = "+39 328 745 1542";
+    const string telefonoLink = "+393287451542";
+    const string email = "info@armatorisalentini.it";
+    const string mapsRoute = "https://www.google.com/maps/dir/?api=1&destination=39.8010209,18.3576818";
+    const string mapsEmbed = "https://maps.google.com/maps?q=Armatori%20Salentini%2C%20Santa%20Maria%20di%20Leuca&t=m&z=16&output=embed&iwloc=near";
 }
 
-<div class="wrap">
-    <section class="page-head">
-        <h1>Contatti</h1>
-        <p class="lead">Scrivici o chiamaci per prenotare un'escursione, chiedere un preventivo o avere informazioni sulle barche usate.</p>
-    </section>
-
-    <div class="contact-grid">
-        <div>
-            <ul class="clist">
-                <li><span class="k">Telefono</span><a class="v" href="tel:@telefonoLink">@telefono</a></li>
-                <li><span class="k">Email</span><a class="v" href="mailto:@email">@email</a></li>
-                <li><span class="k">Dove siamo</span><span class="v">Porto di Santa Maria di Leuca<br />73040 Castrignano del Capo (LE)</span></li>
-                <li><span class="k">Orari</span><span class="v">@orari</span></li>
-            </ul>
-            <div class="btns">
-                <a class="btn" href="tel:@telefonoLink">Chiama ora</a>
-                <a class="btn sea" href="@mapsRoute" target="_blank" rel="noopener">Come arrivare</a>
-            </div>
-        </div>
-
-        <div class="cform" id="modulo">
-            @if (Model.Esito == "ok")
-            {
-                <p class="note ok" role="status">Grazie! Abbiamo ricevuto il tuo messaggio e ti risponderemo il prima possibile.</p>
-            }
-            else if (Model.Esito == "configurazione")
-            {
-                <p class="note err" role="alert">Il modulo non è ancora disponibile. Chiamaci al @telefono oppure scrivici a <a href="mailto:@email">@email</a>.</p>
-            }
-            else if (Model.Esito == "errore")
-            {
-                <p class="note err" role="alert">Non siamo riusciti a inviare il messaggio. Chiamaci al @telefono oppure scrivici a @email.</p>
-            }
-
-            <form method="post" class="form" action="#modulo">
-                <div asp-validation-summary="ModelOnly" class="err-txt"></div>
-                <label>Nome e cognome
-                    <input asp-for="Input.Nome" autocomplete="name" required maxlength="100" />
-                    <span asp-validation-for="Input.Nome" class="err-txt"></span>
-                </label>
-                <label>Email
-                    <input asp-for="Input.Email" type="email" autocomplete="email" required maxlength="150" />
-                    <span asp-validation-for="Input.Email" class="err-txt"></span>
-                </label>
-                <label>Telefono (facoltativo)
-                    <input asp-for="Input.Telefono" type="tel" autocomplete="tel" maxlength="30" />
-                    <span asp-validation-for="Input.Telefono" class="err-txt"></span>
-                </label>
-                <label>Di cosa hai bisogno?
-                    <select asp-for="Input.Argomento" required>
-                        <option value="">Seleziona</option>
-                        @foreach (var a in ContattiModel.Argomenti)
-                        {
-                            <option value="@a">@a</option>
-                        }
-                    </select>
-                    <span asp-validation-for="Input.Argomento" class="err-txt"></span>
-                </label>
-                <label>Messaggio
-                    <textarea asp-for="Input.Messaggio" rows="5" required minlength="10" maxlength="2000"></textarea>
-                    <span asp-validation-for="Input.Messaggio" class="err-txt"></span>
-                </label>
-                <label class="check">
-                    <input asp-for="Input.Privacy" type="checkbox" required />
-                    <span>Ho letto la <a asp-page="/Privacy">privacy policy</a> e acconsento al trattamento dei miei dati per rispondere alla richiesta.</span>
-                </label>
-                <span asp-validation-for="Input.Privacy" class="err-txt"></span>
-                <div class="hp" aria-hidden="true">
-                    <label>Non compilare questo campo
-                        <input asp-for="Website" tabindex="-1" autocomplete="off" />
-                    </label>
-                </div>
-                <button class="btn" type="submit">Invia messaggio</button>
-            </form>
+<header class="inner-hero">
+    <img class="inner-hero-image" src="~/img/hero/hero-3.jpg" alt="" fetchpriority="high" />
+    <div class="inner-hero-content wrap">
+        <p class="inner-kicker">Armatori Salentini · Santa Maria di Leuca</p>
+        <h1>Parla con <em>l’equipaggio.</em></h1>
+        <p>Per scegliere una rotta, organizzare un charter o vedere una barca in vendita, scrivici o chiamaci al porto di Leuca.</p>
+        <div class="inner-actions">
+            <a class="inner-button" href="#modulo">Scrivici</a>
+            <a class="inner-button inner-button-secondary" href="tel:@telefonoLink">Chiama @telefono</a>
         </div>
     </div>
+</header>
 
-    <section class="map-sec">
-        <h2>Dove siamo</h2>
-        <p class="lead">Ci trovi al porto di Santa Maria di Leuca. La mappa si carica solo se la richiedi, per rispettare la tua privacy.</p>
-        <div class="map-box" id="map-box" data-src="@mapsEmbed">
-            <button type="button" class="btn" id="map-load">Mostra la mappa</button>
-        </div>
-        <p><a href="@mapsPlace" target="_blank" rel="noopener">Apri su Google Maps →</a></p>
+<div class="contact-layout inner-section wrap">
+    <section aria-labelledby="contact-heading">
+        <h2 class="inner-heading" id="contact-heading">I nostri recapiti.</h2>
+        <dl class="contact-methods">
+            <div><dt>Telefono</dt><dd><a href="tel:@telefonoLink">@telefono</a></dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:@email">@email</a></dd></div>
+            <div><dt>Dove ci trovi</dt><dd><address>Porto di Santa Maria di Leuca<br />73040 Castrignano del Capo (LE)</address></dd></div>
+            <div><dt>Orari</dt><dd>9:00–19:00</dd></div>
+        </dl>
+        <a class="inner-button inner-button-secondary" href="#dove-siamo">Indicazioni per il porto</a>
+    </section>
+
+    <section class="inner-panel" id="modulo" aria-labelledby="message-heading">
+        <h2 class="inner-heading" id="message-heading">Scrivici un messaggio.</h2>
+        <p class="contact-form-intro">Indica l’argomento e raccontaci come possiamo aiutarti.</p>
+
+        @if (Model.Esito == "ok")
+        {
+            <p class="inner-status" role="status">Abbiamo ricevuto il tuo messaggio. Ti risponderemo appena possibile.</p>
+        }
+        else if (Model.Esito is "configurazione" or "errore")
+        {
+            <p class="inner-status inner-status-error" role="alert">
+                @(Model.Esito == "configurazione" ? "Il modulo al momento non è disponibile." : "Non siamo riusciti a inviare il messaggio.")
+                Chiamaci al <a href="tel:@telefonoLink">@telefono</a> o scrivici a <a href="mailto:@email">@email</a>.
+            </p>
+        }
+
+        <form method="post" asp-page="/Contatti" asp-fragment="modulo" class="contact-form">
+            <div asp-validation-summary="ModelOnly" class="inner-error" role="alert"></div>
+            <div class="inner-field contact-half">
+                <label asp-for="Input.Nome">Nome e cognome</label>
+                <input asp-for="Input.Nome" autocomplete="name" required maxlength="100" />
+                <span asp-validation-for="Input.Nome" class="inner-error"></span>
+            </div>
+            <div class="inner-field contact-half">
+                <label asp-for="Input.Email">Email</label>
+                <input asp-for="Input.Email" type="email" autocomplete="email" required maxlength="150" />
+                <span asp-validation-for="Input.Email" class="inner-error"></span>
+            </div>
+            <div class="inner-field contact-half">
+                <label asp-for="Input.Telefono">Telefono (facoltativo)</label>
+                <input asp-for="Input.Telefono" type="tel" autocomplete="tel" maxlength="30" />
+                <span asp-validation-for="Input.Telefono" class="inner-error"></span>
+            </div>
+            <div class="inner-field contact-half">
+                <label asp-for="Input.Argomento">Di cosa hai bisogno?</label>
+                <select asp-for="Input.Argomento" required>
+                    <option value="">Seleziona un argomento</option>
+                    @foreach (var argomento in ContattiModel.Argomenti)
+                    {
+                        <option value="@argomento">@argomento</option>
+                    }
+                </select>
+                <span asp-validation-for="Input.Argomento" class="inner-error"></span>
+            </div>
+            <div class="inner-field">
+                <label asp-for="Input.Messaggio">Messaggio</label>
+                <textarea asp-for="Input.Messaggio" rows="5" required minlength="10" maxlength="2000"></textarea>
+                <span asp-validation-for="Input.Messaggio" class="inner-error"></span>
+            </div>
+            <label class="inner-check">
+                <input asp-for="Input.Privacy" required />
+                <span>Ho letto l’<a asp-page="/Privacy">informativa privacy</a> e acconsento al trattamento dei dati per rispondere alla richiesta.</span>
+            </label>
+            <span asp-validation-for="Input.Privacy" class="inner-error"></span>
+            <div class="hp" aria-hidden="true">
+                <label asp-for="Website">Lascia vuoto questo campo</label>
+                <input asp-for="Website" tabindex="-1" autocomplete="off" />
+            </div>
+            <button type="submit" class="inner-button">Invia il messaggio <span aria-hidden="true">↗</span></button>
+        </form>
     </section>
 </div>
 
+<section class="contact-directions inner-section" id="dove-siamo" aria-labelledby="directions-heading">
+    <div class="wrap contact-map-layout">
+        <div>
+            <h2 class="inner-heading" id="directions-heading">Raggiungici a Leuca.</h2>
+            <p>Ci trovi al porto. La mappa di Google si carica quando la apri.</p>
+            <a class="inner-button inner-button-secondary" href="@mapsRoute" target="_blank" rel="noopener">Apri le indicazioni <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="contact-map" id="map-box" data-src="@mapsEmbed">
+            <img src="~/img/gallery/gallery-01.jpg" alt="" loading="lazy" decoding="async" />
+            <button type="button" id="map-load" class="inner-button inner-button-secondary" hidden>Mostra la mappa</button>
+        </div>
+    </div>
+</section>
+
 @section Scripts {
-<script>
-document.getElementById("map-load").addEventListener("click", function () {
-  var box = document.getElementById("map-box");
-  var f = document.createElement("iframe");
-  f.src = box.dataset.src;
-  f.title = "Mappa: Armatori Salentini a Santa Maria di Leuca";
-  f.loading = "lazy";
-  f.referrerPolicy = "no-referrer-when-downgrade";
-  f.allowFullscreen = true;
-  box.replaceChildren(f);
-});
-</script>
+    <script>
+        const mapButton = document.getElementById("map-load");
+        mapButton.hidden = false;
+        mapButton.addEventListener("click", () => {
+            const box = document.getElementById("map-box");
+            const map = document.createElement("iframe");
+            map.src = box.dataset.src;
+            map.title = "Armatori Salentini al porto di Santa Maria di Leuca";
+            map.referrerPolicy = "no-referrer-when-downgrade";
+            map.allowFullscreen = true;
+            box.replaceChildren(map);
+            map.focus();
+        }, { once: true });
+    </script>
 }

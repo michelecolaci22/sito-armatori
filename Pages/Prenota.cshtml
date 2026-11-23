@@ -1,321 +1,234 @@
 @page
 @model WebAppColax.Pages.PrenotaModel
 @{
-    ViewData["Title"] = "Prenotazione Tour e Charter Yacht a Santa Maria di Leuca";
-    ViewData["Description"] = "Invia una richiesta per tour in Grecia, charter yacht o tour delle grotte a Santa Maria di Leuca. Ti ricontatteremo per verificare la disponibilità.";
-    
+    ViewData["Title"] = "Prenota tour e charter a Santa Maria di Leuca";
+    ViewData["Description"] = "Richiedi disponibilità per un charter privato, il tour delle grotte di Leuca o la minicrociera alle Isole Diapontie.";
+    ViewData["PageStyles"] = "~/css/pages-booking.css";
+
+    var euro = System.Globalization.CultureInfo.GetCultureInfo("it-IT");
+    var experiences = new[]
+    {
+        new { Id = "charter", Name = "Charter privato", Photo = "charter.jpg", Detail = "Yacht e skipper riservati al tuo gruppo.", Rate = "Da 500 € a gruppo", Max = 10, PerGuest = 0, EstimateNote = "Tariffa per l’intero yacht" },
+        new { Id = "grotte", Name = "Grotte di Leuca", Photo = "grotte.jpg", Detail = "Costa di Leuca, soste bagno e aperitivo a bordo.", Rate = "Da 20 € a persona", Max = 20, PerGuest = 20, EstimateNote = "Da 20 € a persona, aperitivo a bordo incluso" },
+        new { Id = "grecia", Name = "Tour in Grecia", Photo = "grecia.jpg", Detail = "Una giornata tra Othonoi e Mathraki.", Rate = "180 € a persona", Max = 12, PerGuest = 180, EstimateNote = "180 € a persona, carburante, aperitivo e skipper inclusi" },
+    };
+    var yachts = new[]
+    {
+        new { Id = "awave", Name = "Awave 48 Luxury Open", Photo = "barca-01.jpg", Length = "15 m", Max = 10, Morning = 900, Afternoon = 950, Day = 1500 },
+        new { Id = "baia", Name = "Baia 44 Sport Cruiser", Photo = "barca-02.jpg", Length = "14 m", Max = 10, Morning = 750, Afternoon = 800, Day = 1300 },
+        new { Id = "cayman", Name = "Cayman 400 Walkaround", Photo = "barca-04.jpg", Length = "12,5 m", Max = 8, Morning = 600, Afternoon = 650, Day = 1050 },
+        new { Id = "dc11", Name = "DC 11 Flybridge Classic", Photo = "barca-03.jpg", Length = "12 m", Max = 10, Morning = 500, Afternoon = 550, Day = 850 },
+    };
+    var slots = new[]
+    {
+        new { Id = "mattina", Name = "Mattina", CharterHours = "10:00 – 14:00", CavesHours = "10:00 – 13:30", GreeceHours = "" },
+        new { Id = "pomeriggio", Name = "Pomeriggio", CharterHours = "14:30 – 18:30", CavesHours = "14:30 – 18:00", GreeceHours = "" },
+        new { Id = "fullday", Name = "Giornata intera", CharterHours = "10:00 – 18:00", CavesHours = "", GreeceHours = "08:30 – 19:30" },
+    };
+    var selection = experiences.FirstOrDefault(item => item.Id == Model.Input.TipoEsperienza) ?? experiences[0];
+    var yachtSelection = yachts.FirstOrDefault(item => item.Id == Model.Input.YachtSelezionato) ?? yachts[0];
+    var slotSelection = slots.FirstOrDefault(item => item.Id == Model.Input.FasciaOraria) ?? slots[0];
+    if (selection.Id == "grecia") slotSelection = slots[2];
+    if (selection.Id == "grotte" && slotSelection.Id == "fullday") slotSelection = slots[0];
+
+    string HoursFor(string experience, string slotId)
+    {
+        var slot = slots.First(item => item.Id == slotId);
+        return experience switch
+        {
+            "grotte" => slot.CavesHours,
+            "grecia" => slot.GreeceHours,
+            _ => slot.CharterHours
+        };
+    }
+
+    int CharterPrice(string slotId) => slotId switch
+    {
+        "pomeriggio" => yachtSelection.Afternoon,
+        "fullday" => yachtSelection.Day,
+        _ => yachtSelection.Morning
+    };
+
+    var guests = Model.Input.Persone;
+    var charter = selection.Id == "charter";
+    var capacity = charter ? yachtSelection.Max : selection.Max;
+    var validGuests = guests >= 1 && guests <= capacity;
+    var estimate = charter ? CharterPrice(slotSelection.Id) : guests * selection.PerGuest;
     var minDate = DateTime.Today.ToString("yyyy-MM-dd");
     var maxDate = DateTime.Today.AddMonths(12).ToString("yyyy-MM-dd");
 }
 
-<div class="wrap">
-    <section class="page-head" style="padding-bottom:1.5rem;">
-        <nav class="crumbs" aria-label="Percorso" style="padding-top:0;">
-            <a asp-page="/Index">Home</a> › Prenotazioni
-        </nav>
-        <h1>Prenota la tua Esperienza in Mare</h1>
-        <p class="lead">Scegli l'esperienza, indica la data che preferisci e inviaci la richiesta. La disponibilità viene verificata dal nostro staff e la prenotazione sarà confermata solo dopo un nostro riscontro.</p>
-    </section>
-
-    <!-- Banner Pagine Dedicate -->
-    <div class="dedicated-pages-banner">
-        <a asp-page="/Tour/Grecia" class="dp-link">
-            <span class="dp-icon" aria-hidden="true">01</span>
-            <div>
-                <strong>Pagina dedicata Tour in Grecia</strong>
-                <span>Itinerario, tappe, foto e programma completo →</span>
-            </div>
-        </a>
-        <a asp-page="/Tour/Charter" class="dp-link">
-            <span class="dp-icon" aria-hidden="true">02</span>
-            <div>
-                <strong>Pagina dedicata Charter Flotta Yacht</strong>
-                <span>Confronta tutti i modelli, specifiche e dotazioni →</span>
-            </div>
-        </a>
+<header class="inner-intro booking-intro">
+    <div class="wrap booking-intro-grid">
+        <div>
+            <p class="inner-kicker">Santa Maria di Leuca</p>
+            <h1>La tua prossima uscita.</h1>
+            <p>Scegli l’esperienza, indica data e ospiti e inviaci una richiesta. Ti ricontatteremo per verificare la disponibilità.</p>
+            <a class="inner-button" href="#form-prenota">Scegli la tua esperienza <span aria-hidden="true">↓</span></a>
+        </div>
+        <img class="booking-intro-visual" src="~/img/hero/hero-4.jpg" alt="Il mare di Leuca visto dalla prua" fetchpriority="high" />
     </div>
+</header>
 
-    @if (Model.Esito == "ok")
-    {
-        <div class="note ok" role="status" style="margin-bottom:2rem; font-size:1.05rem;">
-            <strong>Richiesta ricevuta!</strong><br />
-            Ti ricontatteremo all'indirizzo <strong>@Model.EmailInviata</strong> per verificare la disponibilità e concordare i dettagli. Questa richiesta non conferma ancora la prenotazione.
-        </div>
-    }
-    else if (Model.Esito == "configurazione")
-    {
-        <div class="note err" role="alert" style="margin-bottom:2rem;">
-            Il modulo non è ancora disponibile. Per inviare la richiesta, chiamaci al <a href="tel:+393287451542">+39 328 745 1542</a> oppure scrivici a <a href="mailto:info@armatorisalentini.it">info@armatorisalentini.it</a>.
-        </div>
-    }
-    else if (Model.Esito == "errore")
-    {
-        <div class="note err" role="alert" style="margin-bottom:2rem;">
-            Si è verificato un errore durante l'invio. Contattaci direttamente su WhatsApp al <a href="https://wa.me/393287451542">+39 328 745 1542</a> o telefonaci.
-        </div>
-    }
-
-    <form method="post" id="form-prenota" action="#form-prenota">
-        <div asp-validation-summary="ModelOnly" class="err-txt"></div>
-
-        <!-- Hidden inputs per il binding ASP.NET Core -->
-        <input type="hidden" asp-for="Input.TipoEsperienza" id="hidden-tipo-esperienza" />
-        <input type="hidden" asp-for="Input.YachtSelezionato" id="hidden-yacht" />
-        <input type="hidden" asp-for="Input.FasciaOraria" id="hidden-fascia-oraria" />
-
-        <div class="booking-layout">
-            <!-- Colonna Sinistra: Configurazione Interattiva -->
-            <div class="booking-steps">
-
-                <!-- STEP 1: Scegli Esperienza -->
-                <div class="bstep-box">
-                    <div class="bstep-header">
-                        <span class="bstep-num">1</span>
-                        <h2>Scegli l'Esperienza</h2>
+<div class="wrap inner-section booking-page">
+    <form method="post" asp-page="/Prenota" asp-fragment="form-prenota" id="form-prenota" class="booking-form">
+        @if (Model.Esito == "ok")
+        {
+            <div class="inner-status booking-feedback" role="status">
+                <strong>Richiesta ricevuta.</strong> Ti ricontatteremo all’indirizzo <strong>@Model.EmailInviata</strong> per concordare i dettagli. Attendi la nostra conferma di disponibilità.
+            </div>
+        }
+        else if (Model.Esito == "configurazione")
+        {
+            <div class="inner-status booking-feedback booking-feedback-error" role="alert">
+                Il modulo non è ancora disponibile. Chiamaci al <a href="tel:+393287451542">+39 328 745 1542</a> oppure scrivici a <a href="mailto:info@@armatorisalentini.it">info@@armatorisalentini.it</a>.
+            </div>
+        }
+        else if (Model.Esito == "errore")
+        {
+            <div class="inner-status booking-feedback booking-feedback-error" role="alert">
+                L’invio non è riuscito. Riprova oppure contattaci al <a href="tel:+393287451542">+39 328 745 1542</a> o su <a href="https://wa.me/393287451542">WhatsApp</a>.
+            </div>
+        }
+        <div asp-validation-summary="ModelOnly" class="booking-validation" role="alert"></div>
+        <noscript><p class="booking-validation">Per un preventivo aggiornato, contattaci al <a href="tel:+393287451542">+39 328 745 1542</a> o su <a href="https://wa.me/393287451542">WhatsApp</a>.</p></noscript>
+        <div class="booking-columns">
+            <div class="booking-flow">
+                <section class="booking-step" aria-labelledby="booking-experience-title">
+                    <h2 id="booking-experience-title">Scegli l’esperienza</h2>
+                    <fieldset class="booking-options" aria-label="Tipo di esperienza">
+                        <div class="booking-experiences">
+                            @foreach (var item in experiences)
+                            {
+                                <label class="booking-choice booking-choice-photo">
+                                    <input asp-for="Input.TipoEsperienza" id="booking-exp-@item.Id" type="radio" value="@item.Id" required
+                                           data-name="@item.Name" data-capacity="@item.Max" data-per-guest="@item.PerGuest" data-estimate-note="@item.EstimateNote" />
+                                    <img src="@Url.Content($"~/img/servizi/{item.Photo}")" alt="" loading="lazy" decoding="async" />
+                                    <span class="booking-choice-text">
+                                        <strong>@item.Name</strong>
+                                        <span>@item.Detail</span>
+                                        <b>@item.Rate</b>
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                        <span asp-validation-for="Input.TipoEsperienza" class="booking-validation"></span>
+                    </fieldset>
+                    <div class="booking-related">
+                        <a asp-page="/Tour/Charter">Scopri la flotta charter</a>
+                        <a asp-page="/Tour/Grecia">Leggi l’itinerario in Grecia</a>
                     </div>
+                </section>
 
-                    <div class="exp-selector-grid">
-                        <!-- Charter -->
-                        <div class="exp-card @(Model.Input.TipoEsperienza == "charter" ? "active" : "")" data-tipo="charter">
-                            <span class="exp-badge">Più Richiesto</span>
-                            <div class="exp-icon" aria-hidden="true">01</div>
-                            <h3>Charter Yacht Esclusivo</h3>
-                            <p>Yacht privato con skipper solo per te e i tuoi ospiti. Rotta personalizzata e aperitivo a bordo.</p>
-                            <span class="exp-price">Da € 500 a gruppo</span>
+                <section class="booking-step" data-booking-yachts aria-labelledby="booking-yacht-title">
+                    <h2 id="booking-yacht-title">La flotta charter</h2>
+                    <fieldset class="booking-options" aria-label="Yacht">
+                        <div class="booking-yachts">
+                            @foreach (var item in yachts)
+                            {
+                                <label class="booking-choice booking-choice-yacht">
+                                    <input asp-for="Input.YachtSelezionato" id="booking-yacht-@item.Id" type="radio" value="@item.Id" required
+                                           data-name="@item.Name" data-capacity="@item.Max" data-mattina="@item.Morning" data-pomeriggio="@item.Afternoon" data-fullday="@item.Day" />
+                                    <img src="@Url.Content($"~/img/barche/{item.Photo}")" alt="" loading="lazy" decoding="async" />
+                                    <span class="booking-choice-text">
+                                        <strong>@item.Name</strong>
+                                        <span>@item.Length · @item.Max ospiti</span>
+                                        <b>Da @item.Morning.ToString("C0", euro)</b>
+                                    </span>
+                                </label>
+                            }
                         </div>
+                        <span asp-validation-for="Input.YachtSelezionato" class="booking-validation"></span>
+                    </fieldset>
+                </section>
 
-                        <!-- Grecia -->
-                        <div class="exp-card @(Model.Input.TipoEsperienza == "grecia" ? "active" : "")" data-tipo="grecia">
-                            <span class="exp-badge">Internazionale</span>
-                            <div class="exp-icon" aria-hidden="true">02</div>
-                            <h3>Tour in Grecia (Diapontie)</h3>
-                            <p>Giornata intera tra Fanò (Othonoi) e Mathraki. Baia di Calypso e pranzo nelle taverne greche.</p>
-                            <span class="exp-price">€ 180 a persona</span>
+                <section class="booking-step" aria-labelledby="booking-trip-title">
+                    <h2 id="booking-trip-title">Data, orario e ospiti</h2>
+                    <fieldset class="booking-options" aria-label="Fascia oraria">
+                        <div class="booking-slots">
+                            @foreach (var slot in slots)
+                            {
+                                var hours = HoursFor(selection.Id, slot.Id);
+                                <label class="booking-choice booking-choice-slot" data-booking-slot>
+                                    <input asp-for="Input.FasciaOraria" id="booking-slot-@slot.Id" type="radio" value="@slot.Id" required
+                                           data-hours-charter="@slot.CharterHours" data-hours-grotte="@slot.CavesHours" data-hours-grecia="@slot.GreeceHours" />
+                                    <span class="booking-choice-text"><strong>@slot.Name</strong><span data-slot-hours>@hours</span></span>
+                                    <b class="booking-slot-rate" data-slot-rate>@(charter ? CharterPrice(slot.Id).ToString("C0", euro) : selection.Rate)</b>
+                                </label>
+                            }
                         </div>
-
-                        <!-- Grotte -->
-                        <div class="exp-card @(Model.Input.TipoEsperienza == "grotte" ? "active" : "")" data-tipo="grotte">
-                            <div class="exp-icon" aria-hidden="true">03</div>
-                            <h3>Tour Grotte di Leuca</h3>
-                            <p>Costa Ionica e Adriatica, soste bagno nelle calette più suggestive e tarallini con vino locale.</p>
-                            <span class="exp-price">A partire da 20€ a persona</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- STEP 2: Scegli Yacht (Visibile se Charter) -->
-                <div class="bstep-box" id="step-yacht-box" style="@(Model.Input.TipoEsperienza == "charter" ? "" : "display:none;")">
-                    <div class="bstep-header">
-                        <span class="bstep-num">2</span>
-                        <h2>Scegli lo Yacht della Flotta</h2>
-                    </div>
-                    <p style="color:var(--muted); margin-bottom:1rem; font-size:0.95rem;">
-                        Gestiamo diverse imbarcazioni con allestimenti, capienza e tariffe differenti. Scegli quella perfetta per il tuo gruppo:
-                    </p>
-
-                    <div class="yachts-inline-grid">
-                        <!-- Awave 48 -->
-                        <div class="y-inline-card @(Model.Input.YachtSelezionato == "awave" || string.IsNullOrEmpty(Model.Input.YachtSelezionato) ? "active" : "")" 
-                             data-yacht="awave" data-nome="Awave 48 Luxury Open" data-pax="10" data-mattina="900" data-pomeriggio="950" data-fullday="1500"
-                             data-img="@Url.Content("~/img/barche/barca-01.jpg")">
-                            <div class="yic-img" style="background-image:url('@Url.Content("~/img/barche/barca-01.jpg")');"></div>
-                            <div class="yic-body">
-                                <h4>Awave 48 Open</h4>
-                                <p>15m · Max 10 ospiti · Top lusso</p>
-                                <strong>Da € 900</strong>
-                            </div>
-                        </div>
-
-                        <!-- Baia 44 -->
-                        <div class="y-inline-card @(Model.Input.YachtSelezionato == "baia" ? "active" : "")" 
-                             data-yacht="baia" data-nome="Baia 44 Sport Cruiser" data-pax="10" data-mattina="750" data-pomeriggio="800" data-fullday="1300"
-                             data-img="@Url.Content("~/img/barche/barca-02.jpg")">
-                            <div class="yic-img" style="background-image:url('@Url.Content("~/img/barche/barca-02.jpg")');"></div>
-                            <div class="yic-body">
-                                <h4>Baia 44 Cruiser</h4>
-                                <p>14m · Max 10 ospiti · Hard-top</p>
-                                <strong>Da € 750</strong>
-                            </div>
-                        </div>
-
-                        <!-- Cayman 400 -->
-                        <div class="y-inline-card @(Model.Input.YachtSelezionato == "cayman" ? "active" : "")" 
-                             data-yacht="cayman" data-nome="Cayman 400 Walkaround" data-pax="8" data-mattina="600" data-pomeriggio="650" data-fullday="1050"
-                             data-img="@Url.Content("~/img/barche/barca-04.jpg")">
-                            <div class="yic-img" style="background-image:url('@Url.Content("~/img/barche/barca-04.jpg")');"></div>
-                            <div class="yic-body">
-                                <h4>Cayman 400 WA</h4>
-                                <p>12.5m · Max 8 ospiti · Sportivo</p>
-                                <strong>Da € 600</strong>
-                            </div>
-                        </div>
-
-                        <!-- DC 11 Fly -->
-                        <div class="y-inline-card @(Model.Input.YachtSelezionato == "dc11" ? "active" : "")" 
-                             data-yacht="dc11" data-nome="DC 11 Flybridge Classic" data-pax="10" data-mattina="500" data-pomeriggio="550" data-fullday="850"
-                             data-img="@Url.Content("~/img/barche/barca-03.jpg")">
-                            <div class="yic-img" style="background-image:url('@Url.Content("~/img/barche/barca-03.jpg")');"></div>
-                            <div class="yic-body">
-                                <h4>DC 11 Fly</h4>
-                                <p>12m · Max 10 ospiti · Fly panoramico</p>
-                                <strong>Da € 500</strong>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- STEP 3: Scegli Fascia Oraria -->
-                <div class="bstep-box">
-                    <div class="bstep-header">
-                        <span class="bstep-num">3</span>
-                        <h2>Scegli la Fascia Oraria</h2>
-                    </div>
-                    <p id="slots-help" style="color:var(--muted); margin-bottom:1rem; font-size:0.95rem;">
-                        Scegli la fascia oraria per la tua esperienza:
-                    </p>
-
-                    <div class="slots-inline-grid" id="slots-container">
-                        <!-- Mattina -->
-                        <div class="slot-pill @(Model.Input.FasciaOraria == "mattina" || string.IsNullOrEmpty(Model.Input.FasciaOraria) ? "active" : "")" 
-                             data-slot="mattina" data-orario="10:00 – 14:00" data-titolo="Mezza Giornata Mattina">
-                            <span class="sp-icon" aria-hidden="true"></span>
-                            <div class="sp-info">
-                                <strong>Mattina: 10:00 – 14:00</strong>
-                                <span>Mezza giornata con aperitivo e soste bagno rilassanti</span>
-                            </div>
-                            <span class="sp-price" id="pill-price-mattina">€ 900</span>
-                        </div>
-
-                        <!-- Pomeriggio -->
-                        <div class="slot-pill @(Model.Input.FasciaOraria == "pomeriggio" ? "active" : "")" 
-                             data-slot="pomeriggio" data-orario="14:30 – 18:30" data-titolo="Mezza Giornata Pomeriggio / Tramonto">
-                            <span class="sp-icon" aria-hidden="true"></span>
-                            <div class="sp-info">
-                                <strong>Pomeriggio: 14:30 – 18:30</strong>
-                                <span>Bagni al sole e calice di prosecco al tramonto</span>
-                            </div>
-                            <span class="sp-price" id="pill-price-pomeriggio">€ 950</span>
-                        </div>
-
-                        <!-- Full Day -->
-                        <div class="slot-pill @(Model.Input.FasciaOraria == "fullday" ? "active" : "")" 
-                             data-slot="fullday" data-orario="10:00 – 18:00" data-titolo="Full Day (Giornata Intera)">
-                            <span class="sp-icon" aria-hidden="true"></span>
-                            <div class="sp-info">
-                                <strong>Full Day: 10:00 – 18:00</strong>
-                                <span>8 ore esclusive: versante Ionico, Adriatico e pranzo in rada</span>
-                            </div>
-                            <span class="sp-price" id="pill-price-fullday">€ 1.500</span>
-                        </div>
-                    </div>
-                    <span asp-validation-for="Input.FasciaOraria" class="err-txt"></span>
-                </div>
-
-                <!-- STEP 4: Data preferita -->
-                <div class="bstep-box">
-                    <div class="bstep-header">
-                        <span class="bstep-num">4</span>
-                        <h2>Indica la data preferita</h2>
-                    </div>
-                    <p style="color:var(--muted); margin-bottom:1rem; font-size:0.95rem;">
-                        La data è una preferenza: ti confermeremo la disponibilità dopo aver ricevuto la richiesta.
-                    </p>
-
-                    <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
-                        <label for="manual-date-picker" style="margin:0; font-weight:600; font-size:0.95rem;">Data desiderata *</label>
-                        <input asp-for="Input.Data" type="date" id="manual-date-picker" min="@minDate" max="@maxDate" required
-                               style="padding:0.5rem 0.8rem; border:1.5px solid var(--line); border-radius:0.5rem; background:var(--bg); color:var(--ink); font:inherit;" />
-                    </div>
-                    <span asp-validation-for="Input.Data" class="err-txt"></span>
-                </div>
-
-                <!-- STEP 5: Dati di Contatto -->
-                <div class="bstep-box">
-                    <div class="bstep-header">
-                        <span class="bstep-num">5</span>
-                        <h2>I Tuoi Recapiti</h2>
-                    </div>
-
-                    <div class="booking-contact-fields" style="display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:1rem; margin-bottom:1rem;">
-                        <label>
-                            Nome e cognome *
-                            <input asp-for="Input.Nome" required placeholder="Mario Rossi" style="background:var(--bg);" />
-                            <span asp-validation-for="Input.Nome" class="err-txt"></span>
+                        <span asp-validation-for="Input.FasciaOraria" class="booking-validation"></span>
+                    </fieldset>
+                    <div class="booking-fields">
+                        <label class="inner-field">
+                            <span>Data preferita *</span>
+                            <input asp-for="Input.Data" type="date" min="@minDate" max="@maxDate" required />
+                            <span asp-validation-for="Input.Data" class="booking-validation"></span>
                         </label>
-
-                        <label>
-                            Numero passeggeri previsti *
-                            <input asp-for="Input.Persone" type="number" min="1" max="20" required style="background:var(--bg);" id="input-persone" />
-                            <small id="pax-limit" style="color:var(--muted);">Capienza massima: 10 ospiti</small>
-                            <span asp-validation-for="Input.Persone" class="err-txt"></span>
+                        <label class="inner-field">
+                            <span>Numero di ospiti *</span>
+                            <input asp-for="Input.Persone" type="number" min="1" max="20" required aria-describedby="booking-pax-limit" />
+                            <small id="booking-pax-limit">Fino a @capacity ospiti</small>
+                            <span asp-validation-for="Input.Persone" class="booking-validation"></span>
                         </label>
                     </div>
+                </section>
 
-                    <div class="booking-contact-fields" style="display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:1rem; margin-bottom:1rem;">
-                        <label>
-                            Indirizzo Email *
-                            <input asp-for="Input.Email" type="email" required placeholder="mario.rossi@email.it" style="background:var(--bg);" />
-                            <span asp-validation-for="Input.Email" class="err-txt"></span>
+                <section class="booking-step" aria-labelledby="booking-contact-title">
+                    <h2 id="booking-contact-title">Come ti ricontattiamo?</h2>
+                    <div class="booking-fields">
+                        <label class="inner-field">
+                            <span>Nome e cognome *</span>
+                            <input asp-for="Input.Nome" autocomplete="name" required maxlength="100" />
+                            <span asp-validation-for="Input.Nome" class="booking-validation"></span>
                         </label>
-
-                        <label>
-                            Telefono / WhatsApp *
-                            <input asp-for="Input.Telefono" type="tel" required placeholder="+39 333 1234567" style="background:var(--bg);" />
-                            <span asp-validation-for="Input.Telefono" class="err-txt"></span>
+                        <label class="inner-field">
+                            <span>Email *</span>
+                            <input asp-for="Input.Email" type="email" autocomplete="email" required maxlength="150" />
+                            <span asp-validation-for="Input.Email" class="booking-validation"></span>
+                        </label>
+                        <label class="inner-field">
+                            <span>Telefono / WhatsApp *</span>
+                            <input asp-for="Input.Telefono" type="tel" autocomplete="tel" required maxlength="30" />
+                            <span asp-validation-for="Input.Telefono" class="booking-validation"></span>
+                        </label>
+                        <label class="inner-field booking-note">
+                            <span>Note per l’equipaggio</span>
+                            <textarea asp-for="Input.Note" rows="3" maxlength="1000"></textarea>
+                            <span asp-validation-for="Input.Note" class="booking-validation"></span>
                         </label>
                     </div>
-
-                    <label style="margin-bottom:1rem;">
-                        Richieste particolari, ricorrenze o note (facoltativo)
-                        <textarea asp-for="Input.Note" rows="3" placeholder="Es. ricorrenza compleanno, richiesta aperitivo rinforzato con ostriche, bambini a bordo..." style="background:var(--bg);"></textarea>
-                    </label>
-
-                    <label class="check">
+                    <label class="booking-consent">
                         <input asp-for="Input.Privacy" type="checkbox" required />
-                        <span>Accetto l'<a asp-page="/Privacy" target="_blank">informativa sulla privacy</a> e le <a asp-page="/Termini" target="_blank">condizioni del servizio</a>.</span>
+                        <span>Accetto l’<a asp-page="/Privacy" target="_blank" rel="noopener">informativa sulla privacy</a> e le <a asp-page="/Termini" target="_blank" rel="noopener">condizioni del servizio</a>.</span>
                     </label>
-                    <span asp-validation-for="Input.Privacy" class="err-txt"></span>
-
-                    <!-- Antispam bot trap -->
+                    <span asp-validation-for="Input.Privacy" class="booking-validation"></span>
                     <div class="hp" aria-hidden="true">
-                        <label>Non compilare
-                            <input asp-for="Website" tabindex="-1" autocomplete="off" />
-                        </label>
+                        <label>Non compilare <input asp-for="Website" tabindex="-1" autocomplete="off" /></label>
                     </div>
-                </div>
-
+                </section>
             </div>
 
-            <!-- Colonna Destra: Riepilogo Preventivo Sticky -->
-            <aside class="booking-sidebar">
-                <div class="sticky-book-box">
-                    <div class="box-head">
-                        <span class="price-from">Preventivo Indicativo</span>
-                        <div class="price-val" id="sb-price-total">€ 900</div>
-                        <span class="price-sub" id="sb-price-sub">Include imbarcazione, skipper e aperitivo</span>
+            <aside class="booking-summary" aria-labelledby="booking-summary-title">
+                <div class="booking-summary-top">
+                    <h2 id="booking-summary-title">La tua richiesta</h2>
+                    <div class="booking-estimate" aria-live="polite" aria-atomic="true">
+                        <span>Totale indicativo</span>
+                        <strong data-summary="price">@(validGuests ? estimate.ToString("C0", euro) : "—")</strong>
                     </div>
-
-                    <div class="box-body">
-                        <ul class="summary-list">
-                            <li><strong>Esperienza:</strong> <span id="sb-exp-name">Charter Yacht Esclusivo</span></li>
-                            <li id="sb-yacht-row"><strong>Yacht:</strong> <span id="sb-yacht-name">Awave 48 Luxury Open</span></li>
-                            <li><strong>Fascia Oraria:</strong> <span id="sb-slot-time">10:00 – 14:00</span></li>
-                            <li><strong>Data preferita:</strong> <strong id="sb-date-text" style="color:var(--sea);">Seleziona una data</strong></li>
-                            <li><strong>Partenza:</strong> <span>Porto Turistico di Santa Maria di Leuca</span></li>
-                        </ul>
-
-                        <button type="submit" class="btn" style="width:100%; font-size:1.05rem; padding:0.95rem; margin-bottom:0.75rem; font-weight:600;">
-                            Invia Richiesta di Prenotazione
-                        </button>
-
-                        <a class="btn wa block" id="btn-wa-live" href="https://wa.me/393287451542" target="_blank" rel="noopener">
-                            Chiedi conferma su WhatsApp
-                        </a>
-
-                        <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--line); font-size:0.85rem; color:var(--muted); line-height:1.5;">
-                            <strong>Garanzia Meteo Salento:</strong> In caso di mare mosso o vento sfavorevole, spostamento gratuito della data o rimborso totale garantito.
-                        </div>
-                    </div>
+                    <p data-summary="note">@selection.EstimateNote</p>
+                </div>
+                <div class="booking-summary-body">
+                    <dl class="booking-facts">
+                        <div><dt>Esperienza</dt><dd data-summary="experience">@selection.Name</dd></div>
+                        <div data-summary="yacht-row" hidden="@(!charter)"><dt>Yacht</dt><dd data-summary="yacht">@yachtSelection.Name</dd></div>
+                        <div><dt>Orario</dt><dd data-summary="slot">@HoursFor(selection.Id, slotSelection.Id)</dd></div>
+                        <div><dt>Data</dt><dd data-summary="date">@(Model.Input.Data?.ToString("d MMMM yyyy", euro) ?? "Da scegliere")</dd></div>
+                        <div><dt>Partenza</dt><dd>Porto Turistico di Santa Maria di Leuca</dd></div>
+                    </dl>
+                    <button type="submit" class="inner-button">Invia la richiesta <span aria-hidden="true">→</span></button>
+                    <a class="inner-button inner-button-secondary" data-booking-whatsapp href="https://wa.me/393287451542" target="_blank" rel="noopener">Chiedi su WhatsApp <span aria-hidden="true">↗</span></a>
+                    <p class="booking-policy">Data e orario sono soggetti a disponibilità. Consulta le <a asp-page="/Termini">condizioni del servizio</a> per rinvii e rimborsi.</p>
                 </div>
             </aside>
         </div>
@@ -323,221 +236,5 @@
 </div>
 
 @section Scripts {
-<script>
-(function() {
-    // Riferimenti elementi
-    var expCards = document.querySelectorAll(".exp-card");
-    var yachtCards = document.querySelectorAll(".y-inline-card");
-    var slotPills = document.querySelectorAll(".slot-pill");
-    var stepYachtBox = document.getElementById("step-yacht-box");
-    
-    var hiddenTipo = document.getElementById("hidden-tipo-esperienza");
-    var hiddenYacht = document.getElementById("hidden-yacht");
-    var hiddenFascia = document.getElementById("hidden-fascia-oraria");
-    var manualDatePicker = document.getElementById("manual-date-picker");
-    var inputPersone = document.getElementById("input-persone");
-    var paxLimit = document.getElementById("pax-limit");
-    
-    var sbPriceTotal = document.getElementById("sb-price-total");
-    var sbPriceSub = document.getElementById("sb-price-sub");
-    var sbExpName = document.getElementById("sb-exp-name");
-    var sbYachtRow = document.getElementById("sb-yacht-row");
-    var sbYachtName = document.getElementById("sb-yacht-name");
-    var sbSlotTime = document.getElementById("sb-slot-time");
-    var sbDateText = document.getElementById("sb-date-text");
-    var btnWaLive = document.getElementById("btn-wa-live");
-    
-    var pillPriceMattina = document.getElementById("pill-price-mattina");
-    var pillPricePomeriggio = document.getElementById("pill-price-pomeriggio");
-    var pillPriceFullday = document.getElementById("pill-price-fullday");
-    var slotsHelp = document.getElementById("slots-help");
-
-    // Dati flotta yacht
-    var yachtData = {
-        "awave": { nome: "Awave 48 Luxury Open", mattina: 900, pomeriggio: 950, fullday: 1500, maxPax: 10 },
-        "baia": { nome: "Baia 44 Sport Cruiser", mattina: 750, pomeriggio: 800, fullday: 1300, maxPax: 10 },
-        "cayman": { nome: "Cayman 400 Walkaround", mattina: 600, pomeriggio: 650, fullday: 1050, maxPax: 8 },
-        "dc11": { nome: "DC 11 Flybridge Classic", mattina: 500, pomeriggio: 550, fullday: 850, maxPax: 10 }
-    };
-
-    var state = {
-        tipo: hiddenTipo.value || "charter",
-        yacht: hiddenYacht.value || "awave",
-        slot: hiddenFascia.value || "mattina",
-        data: manualDatePicker.value || ""
-    };
-
-    function updateView() {
-        if (state.tipo === "grecia") state.slot = "fullday";
-        else if (state.tipo === "grotte" && state.slot === "fullday") state.slot = "mattina";
-
-        hiddenTipo.value = state.tipo;
-        hiddenYacht.value = state.yacht;
-        hiddenFascia.value = state.slot;
-
-        expCards.forEach(function(card) {
-            var selected = card.dataset.tipo === state.tipo;
-            card.classList.toggle("active", selected);
-            card.setAttribute("aria-pressed", String(selected));
-        });
-        yachtCards.forEach(function(card) {
-            var selected = card.dataset.yacht === state.yacht;
-            card.classList.toggle("active", selected);
-            card.setAttribute("aria-pressed", String(selected));
-        });
-
-        var slotDetails = state.tipo === "grotte" ? {
-            mattina: ["Mattina: 10:00 – 13:30", "Tour delle grotte con soste bagno e aperitivo", "Da € 20 a persona"],
-            pomeriggio: ["Pomeriggio: 14:30 – 18:00", "Tour delle grotte con soste bagno e aperitivo", "Da € 20 a persona"]
-        } : state.tipo === "grecia" ? {
-            fullday: ["Giornata intera: 08:30 – 19:30", "Tour in Grecia verso le isole Diapontie", "€ 180 a persona"]
-        } : {
-            mattina: ["Mattina: 10:00 – 14:00", "Mezza giornata con aperitivo e soste bagno", ""],
-            pomeriggio: ["Pomeriggio: 14:30 – 18:30", "Mezza giornata con aperitivo e soste bagno", ""],
-            fullday: ["Giornata intera: 10:00 – 18:00", "Una giornata a bordo dello yacht privato", ""]
-        };
-
-        slotPills.forEach(function(pill) {
-            var isFullDay = pill.dataset.slot === "fullday";
-            var hidden = state.tipo === "grecia" ? !isFullDay : state.tipo === "grotte" && isFullDay;
-            pill.style.display = hidden ? "none" : "";
-            pill.classList.toggle("active", pill.dataset.slot === state.slot);
-            pill.setAttribute("aria-pressed", String(pill.dataset.slot === state.slot));
-            pill.tabIndex = hidden ? -1 : 0;
-            var details = slotDetails[pill.dataset.slot];
-            if (details) {
-                pill.querySelector(".sp-info strong").textContent = details[0];
-                pill.querySelector(".sp-info span").textContent = details[1];
-                if (details[2]) pill.querySelector(".sp-price").textContent = details[2];
-            }
-        });
-        slotsHelp.textContent = state.tipo === "grecia"
-            ? "Il tour in Grecia si svolge nell'arco della giornata."
-            : "Scegli la fascia oraria per la tua esperienza. La disponibilità è soggetta a conferma.";
-
-        // Visualizzazione step yacht
-        if (state.tipo === "charter") {
-            stepYachtBox.style.display = "";
-            sbYachtRow.style.display = "";
-            sbExpName.textContent = "Charter Yacht Esclusivo";
-            var yObj = yachtData[state.yacht] || yachtData["awave"];
-            sbYachtName.textContent = yObj.nome;
-            inputPersone.max = String(yObj.maxPax);
-            paxLimit.textContent = "Capienza massima: " + yObj.maxPax + " ospiti";
-
-            // Aggiorna prezzi sulle pillole slot
-            pillPriceMattina.textContent = "€ " + yObj.mattina.toLocaleString("it-IT");
-            pillPricePomeriggio.textContent = "€ " + yObj.pomeriggio.toLocaleString("it-IT");
-            pillPriceFullday.textContent = "€ " + yObj.fullday.toLocaleString("it-IT");
-
-            // Calcolo prezzo
-            var p = state.slot === "mattina" ? yObj.mattina :
-                    (state.slot === "pomeriggio" ? yObj.pomeriggio : yObj.fullday);
-            sbPriceTotal.textContent = "€ " + p.toLocaleString("it-IT");
-            sbPriceSub.textContent = "Tariffa totale yacht per il tuo gruppo";
-
-            var slotOrari = {
-                "mattina": "10:00 – 14:00",
-                "pomeriggio": "14:30 – 18:30",
-                "fullday": "10:00 – 18:00"
-            };
-            sbSlotTime.textContent = slotOrari[state.slot] || "10:00 – 14:00";
-        } 
-        else if (state.tipo === "grecia") {
-            stepYachtBox.style.display = "none";
-            sbYachtRow.style.display = "none";
-            sbExpName.textContent = "Tour in Grecia (Isole Diapontie)";
-            sbSlotTime.textContent = "Full Day: 08:30 – 19:30";
-            inputPersone.max = "12";
-            paxLimit.textContent = "Gruppo massimo: 12 ospiti";
-            
-            var nPax = parseInt(inputPersone.value, 10) || 2;
-            var totG = nPax * 180;
-            sbPriceTotal.textContent = "€ " + totG.toLocaleString("it-IT");
-            sbPriceSub.textContent = "€ 180 a persona (include carburante, aperitivo e skipper)";
-        } 
-        else if (state.tipo === "grotte") {
-            stepYachtBox.style.display = "none";
-            sbYachtRow.style.display = "none";
-            sbExpName.textContent = "Tour Grotte di Leuca";
-            sbSlotTime.textContent = state.slot === "pomeriggio" ? "14:30 – 18:00" : "10:00 – 13:30";
-            inputPersone.max = "20";
-            paxLimit.textContent = "Indica il numero di ospiti";
-            
-            var nPaxG = parseInt(inputPersone.value, 10) || 2;
-            var totGr = nPaxG * 20;
-            sbPriceTotal.textContent = "€ " + totGr.toLocaleString("it-IT");
-            sbPriceSub.textContent = "A partire da 20€ a persona con aperitivo a bordo";
-        }
-
-        var stepNumber = 0;
-        document.querySelectorAll(".booking-steps > .bstep-box").forEach(function(box) {
-            if (box.style.display !== "none") box.querySelector(".bstep-num").textContent = String(++stepNumber);
-        });
-
-        if (state.data) {
-            sbDateText.textContent = new Date(state.data + "T00:00:00").toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
-        } else {
-            sbDateText.textContent = "Seleziona una data";
-        }
-
-        // WhatsApp link
-        var waMsg = "Buongiorno, vorrei prenotare: " + sbExpName.textContent + 
-                    (state.tipo === "charter" ? " (" + sbYachtName.textContent + ")" : "") +
-                    " per l'orario " + sbSlotTime.textContent +
-                    (state.data ? " in data " + state.data : "") +
-                    " per " + inputPersone.value + " persone.";
-        btnWaLive.href = "https://wa.me/393287451542?text=" + encodeURIComponent(waMsg);
-    }
-
-    // Event listeners
-    [expCards, yachtCards, slotPills].forEach(function(group) {
-        group.forEach(function(control) {
-            control.setAttribute("role", "button");
-            control.tabIndex = 0;
-            control.addEventListener("keydown", function(event) {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    control.click();
-                }
-            });
-        });
-    });
-    expCards.forEach(function(card) {
-        card.addEventListener("click", function() {
-            expCards.forEach(function(c) { c.classList.remove("active"); });
-            card.classList.add("active");
-            state.tipo = card.dataset.tipo;
-            updateView();
-        });
-    });
-
-    yachtCards.forEach(function(card) {
-        card.addEventListener("click", function() {
-            yachtCards.forEach(function(c) { c.classList.remove("active"); });
-            card.classList.add("active");
-            state.yacht = card.dataset.yacht;
-            updateView();
-        });
-    });
-
-    slotPills.forEach(function(pill) {
-        pill.addEventListener("click", function() {
-            slotPills.forEach(function(p) { p.classList.remove("active"); });
-            pill.classList.add("active");
-            state.slot = pill.dataset.slot;
-            updateView();
-        });
-    });
-
-    manualDatePicker.addEventListener("change", function() {
-        state.data = manualDatePicker.value;
-        updateView();
-    });
-
-    inputPersone.addEventListener("input", updateView);
-
-    updateView();
-})();
-</script>
+    <script src="~/js/pages-booking.js" asp-append-version="true" defer></script>
 }

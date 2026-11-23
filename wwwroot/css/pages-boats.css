@@ -1,0 +1,475 @@
+.fleet-cover .inner-hero-image {
+    object-position: 50% 48%;
+}
+
+.fleet-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px 24px;
+    margin-bottom: clamp(16px, 2.4vw, 30px);
+}
+
+.fleet-heading > * {
+    margin: 0;
+}
+
+.fleet-count {
+    color: var(--muted);
+    font-size: .92rem;
+}
+
+.fleet-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    padding: clamp(14px, 2.6vw, 26px);
+    margin-bottom: clamp(20px, 3vw, 36px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #e8f2f1;
+}
+
+.fleet-controls[hidden], .fleet-empty[hidden], .fleet-card[hidden] {
+    display: none;
+}
+
+.fleet-controls label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-size: .87rem;
+    font-weight: 700;
+}
+
+.fleet-controls :is(input, select) {
+    min-width: 0;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px;
+    border: 1px solid #a8bfc2;
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--ink);
+    font: 500 .92rem var(--sans);
+}
+
+.fleet-text-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 5px 0;
+    border: none;
+    background: none;
+    color: var(--ink);
+    font: 700 .9rem var(--sans);
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: .3em;
+    cursor: pointer;
+}
+
+.fleet-text-link:hover {
+    color: #08717b;
+}
+
+.fleet-reset {
+    margin-inline: 5px;
+    white-space: nowrap;
+}
+
+.fleet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 30px);
+}
+
+.fleet-card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+}
+
+.fleet-card-photo, .boat-gallery-main {
+    position: relative;
+    overflow: hidden;
+    background: #dff0ef;
+}
+
+.fleet-card-photo {
+    aspect-ratio: 1.55;
+    border-radius: 11px 11px 0 0;
+}
+
+.fleet-card-photo img, .boat-gallery-main img, .boat-thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.fleet-card-photo img {
+    transition: transform .48s cubic-bezier(.22, 1, .36, 1);
+}
+
+.fleet-card:is(:hover, :focus-within) .fleet-card-photo img {
+    transform: scale(1.045);
+}
+
+.fleet-no-photo {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    margin: 0;
+    padding: 20px;
+    color: var(--muted);
+}
+
+.fleet-card-year, .boat-photo-count {
+    position: absolute;
+    inset: auto auto 12px 12px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.fleet-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: clamp(14px, 2vw, 22px);
+}
+
+.fleet-card h3 {
+    margin: 0 0 9px;
+    font: 700 clamp(1.04rem, 1.7vw, 1.4rem)/1.25 var(--sans);
+}
+
+.fleet-card h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.fleet-card h3 a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    content: "";
+    z-index: 1;
+}
+
+.fleet-card h3 a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: .24em;
+}
+
+.fleet-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0 0 4px;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.fleet-card-engines {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: .85rem;
+    line-height: 1.45;
+}
+
+.fleet-card-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    min-height: 52px;
+}
+
+.fleet-card-price {
+    font-size: .94rem;
+    font-weight: 700;
+}
+
+.fleet-card-contact {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: .84rem;
+    text-underline-offset: .23em;
+}
+
+.fleet-empty {
+    padding: 24px;
+}
+
+.fleet-empty p {
+    margin: 0;
+}
+
+.fleet-broker {
+    background: #e8f2f1;
+}
+
+.fleet-broker-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: clamp(24px, 6vw, 84px);
+    align-items: center;
+}
+
+.fleet-broker h2, .boat-enquiry h2 {
+    margin: 0;
+}
+
+.fleet-broker p, .boat-enquiry > p:not(.inner-kicker), .boat-spec-section > p {
+    color: var(--muted);
+    max-width: 62ch;
+    line-height: 1.65;
+}
+
+.fleet-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.fleet-checklist {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.fleet-checklist li {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.55;
+}
+
+.fleet-checklist li::before {
+    width: 6px;
+    height: 6px;
+    margin-top: .56em;
+    border-radius: 50%;
+    background: #087b87;
+    content: "";
+}
+
+.boat-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin: 22px 0;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.boat-path a {
+    color: var(--ink);
+    text-underline-offset: .24em;
+}
+
+.boat-lead {
+    display: grid;
+    grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+    align-items: start;
+    gap: clamp(14px, 2.2vw, 26px);
+}
+
+.boat-lead-copy {
+    padding: clamp(24px, 4vw, 50px);
+    align-self: stretch;
+    background: #e8f2f1;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.boat-lead-copy .inner-kicker {
+    margin: 0 0 12px;
+}
+
+.boat-lead h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2.4rem, 5.1vw, 5.2rem);
+    line-height: 1.02;
+    letter-spacing: -.04em;
+    overflow-wrap: anywhere;
+}
+
+.boat-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin: 24px 0 0;
+}
+
+.boat-facts dt, .boat-spec-grid dt {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 600;
+}
+
+.boat-facts dd, .boat-spec-grid dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.boat-price {
+    padding-top: 14px;
+    margin: 18px 0 22px;
+    border-top: 1px solid #b8d1d2;
+    color: var(--ink);
+    font: 700 clamp(1.15rem, 1.8vw, 1.45rem) var(--sans);
+}
+
+.boat-gallery {
+    min-width: 0;
+    margin: 0;
+}
+
+.boat-gallery-main {
+    aspect-ratio: 1.58;
+    border-radius: 12px;
+}
+
+.boat-photo-count {
+    inset: auto 12px 12px auto;
+}
+
+.boat-thumbs {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 6px 4px 4px;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x proximity;
+}
+
+.boat-thumbs li {
+    margin: 0;
+    flex: 0 0 clamp(70px, 9vw, 116px);
+    scroll-snap-align: start;
+}
+
+.boat-thumbs a {
+    display: block;
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+}
+
+.boat-thumbs a:is(:hover, [aria-current="true"]) {
+    border-color: #087b87;
+}
+
+.boat-thumbs img {
+    aspect-ratio: 1.45;
+    border-radius: 4px;
+}
+
+.boat-document {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: clamp(16px, 4.8vw, 64px);
+    align-items: start;
+    padding-top: clamp(42px, 7vw, 84px);
+}
+
+.boat-spec-section + .boat-spec-section {
+    margin-top: clamp(26px, 4.8vw, 54px);
+}
+
+.boat-spec-section h2 {
+    margin-bottom: 14px;
+}
+
+.boat-spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-top: 1px solid var(--line);
+    column-gap: 18px;
+}
+
+.boat-spec-grid > div {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+
+.boat-feature-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+}
+
+.boat-enquiry {
+    position: sticky;
+    top: calc(var(--hh) + 20px);
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    padding: clamp(18px, 3vw, 34px);
+}
+
+.boat-enquiry > p {
+    margin: 0;
+}
+
+.boat-enquiry h2 {
+    font-size: clamp(1.75rem, 3vw, 2.65rem);
+}
+
+.boat-enquiry .inner-button {
+    width: 100%;
+    text-align: center;
+}
+
+@media (max-width: 950px) {
+    .fleet-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fleet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fleet-reset { margin-inline: 0; }
+}
+
+@media (max-width: 760px) {
+    .fleet-broker-layout, .boat-lead, .boat-document { grid-template-columns: minmax(0, 1fr); }
+    .boat-enquiry { position: static; }
+    .boat-path { margin-block: 14px; }
+}
+
+@media (max-width: 520px) {
+    .fleet-controls, .fleet-grid, .boat-feature-list { grid-template-columns: minmax(0, 1fr); }
+    .boat-spec-grid { gap: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fleet-card:is(:hover, :focus-within) .fleet-card-photo img { transform: none; }
+}

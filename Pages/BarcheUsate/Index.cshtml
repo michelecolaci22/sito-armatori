@@ -1,190 +1,151 @@
 @page "/barche-usate"
+@using System.Globalization
 @inject WebAppColax.Services.BarcheService Servizio
 @{
     ViewData["Title"] = "Barche usate in vendita a Santa Maria di Leuca";
-    ViewData["Description"] = "Catalogo imbarcazioni usate selezionate e garantite a Santa Maria di Leuca: yacht open, flybridge e walkaround. Schede tecniche complete, foto e contatti.";
-    var barche = Servizio.InVendita.ToList();
+    ViewData["PageStyles"] = "~/css/pages-boats.css";
+    ViewData["Description"] = "Yacht usati in vendita a Santa Maria di Leuca. Consulta foto, prezzi e schede tecniche, e concorda una visita a bordo con Armatori Salentini.";
+    var catalogo = Servizio.Dati;
+    var barche = catalogo.Barche.Where(barca => barca.InVendita).ToList();
+    var contatti = catalogo.Predefiniti.Contatti;
+    var telefono = new string(contatti.Telefono.Where(c => char.IsDigit(c) || c == '+').ToArray());
+    var italiano = CultureInfo.GetCultureInfo("it-IT");
+    var disponibilita = barche.Count == 1 ? "1 imbarcazione disponibile" : $"{barche.Count} imbarcazioni disponibili";
 }
 
-<div class="wrap">
-    <section class="page-head">
-        <nav class="crumbs" aria-label="Percorso" style="padding-top:0;">
-            <a asp-page="/Index">Home</a> › Barche usate
-        </nav>
-        <h1>Imbarcazioni Usate in Vendita</h1>
-        <p class="lead">Yacht a motore, flybridge e open selezionati e periziati dai nostri comandanti a Santa Maria di Leuca. Tutte le imbarcazioni sono visionabili su appuntamento.</p>
-    </section>
+<header class="inner-hero fleet-cover">
+    <img class="inner-hero-image" src="~/img/hero/hero-2.jpg" alt="" fetchpriority="high" />
+    <div class="inner-hero-content wrap">
+        <p class="inner-kicker">Santa Maria di Leuca</p>
+        <h1>Barche usate in vendita</h1>
+        <p>Yacht a motore, flybridge e open da scoprire al porto di Leuca. Consulta il catalogo e concorda una visita a bordo.</p>
+        <a class="inner-button" href="#catalogo">Esplora il catalogo <span aria-hidden="true">↓</span></a>
+    </div>
+</header>
 
-    <!-- Filtri e barra di ricerca interattiva -->
-    <div class="pbox" style="margin-bottom: 2.5rem; padding: 1.5rem 1.8rem;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap: 1rem;">
-            <div style="flex: 1 1 280px; position:relative;">
-                <label for="cerca-barca" style="font-size:0.85rem; font-weight:600; color:var(--muted); display:block; margin-bottom:0.35rem;">Cerca per modello o cantiere:</label>
-                <input type="search" id="cerca-barca" placeholder="Es. Baia, Dellapasqua, Cayman, Open..." 
-                       style="width:100%; padding: 0.65rem 0.9rem; border: 1.5px solid var(--line); border-radius: 0.5rem; background:var(--bg); font:inherit; color:var(--ink);" />
-            </div>
-            <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:flex-end;">
-                <div>
-                    <label for="filtro-prezzo" style="font-size:0.85rem; font-weight:600; color:var(--muted); display:block; margin-bottom:0.35rem;">Fascia di prezzo:</label>
-                    <select id="filtro-prezzo" style="padding: 0.65rem 0.9rem; border: 1.5px solid var(--line); border-radius: 0.5rem; background:var(--bg); font:inherit; color:var(--ink);">
-                        <option value="all">Tutti i prezzi</option>
-                        <option value="under100">Fino a € 100.000</option>
-                        <option value="100to500">Da € 100.000 a € 500.000</option>
-                        <option value="riservata">Trattativa riservata</option>
-                    </select>
-                </div>
-            </div>
-        </div>
+<section class="inner-section wrap fleet-section" id="catalogo" aria-labelledby="fleet-title" data-fleet>
+    <div class="fleet-heading">
+        <h2 class="inner-heading" id="fleet-title">Il catalogo</h2>
+        @if (barche.Count > 0)
+        {
+            <p class="fleet-count" role="status" data-fleet-count>@disponibilita</p>
+        }
     </div>
 
     @if (barche.Count == 0)
     {
-        <div class="note ok">
-            Al momento non ci sono imbarcazioni in catalogo. <a asp-page="/Contatti">Contattaci</a> per conoscere le prossime disponibilità in arrivo.
+        <div class="inner-panel fleet-empty">
+            <p>Al momento il catalogo è vuoto.</p>
+            <a class="fleet-text-link" asp-page="/Contatti">Chiedi informazioni sulle prossime disponibilità</a>
         </div>
     }
     else
     {
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.25rem;">
-            <p class="bcount" id="count-label" style="margin:0; font-weight:500;">
-                @(barche.Count == 1 ? "1 imbarcazione disponibile" : $"{barche.Count} imbarcazioni disponibili")
-            </p>
-            <span style="font-size:0.85rem; color:var(--muted);">Ormeggiate a Santa Maria di Leuca</span>
+        <div class="fleet-controls" aria-label="Filtri del catalogo" role="group" hidden data-fleet-controls>
+            <label>
+                Cerca una barca
+                <input type="search" placeholder="Modello, cantiere o anno" data-fleet-search />
+            </label>
+            <label>
+                Prezzo
+                <select data-fleet-price>
+                    <option value="all">Tutti i prezzi</option>
+                    <option value="under100">Fino a € 100.000</option>
+                    <option value="100to500">Da € 100.000 a € 500.000</option>
+                    <option value="over500">Oltre € 500.000</option>
+                    <option value="private">Trattativa riservata</option>
+                </select>
+            </label>
+            <label>
+                Ordina per
+                <select data-fleet-order>
+                    <option value="catalogue">Ordine del catalogo</option>
+                    <option value="newest">Anno più recente</option>
+                    <option value="price-up">Prezzo crescente</option>
+                    <option value="price-down">Prezzo decrescente</option>
+                </select>
+            </label>
+            <button class="fleet-text-link fleet-reset" type="button" data-fleet-reset>Azzera filtri</button>
         </div>
 
-        <div class="bgrid" id="barche-grid">
-            @foreach (var b in barche)
+        <div class="fleet-grid" data-fleet-grid>
+            @foreach (var barca in barche)
             {
-                var foto = b.Foto.FirstOrDefault() ?? "~/img/barche/nessuna.jpg";
-                var motori = b.Scheda.TryGetValue("Motori", out var mVal) ? mVal : "";
-                var cabine = b.Scheda.TryGetValue("Cabine", out var cVal) ? cVal : "";
-                var messaggioWa = Uri.EscapeDataString($"Buongiorno, vorrei informazioni sulla barca {b.Nome} in vendita.");
+                var foto = barca.Foto.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
+                barca.Scheda.TryGetValue("Motori", out var motori);
+                barca.Scheda.TryGetValue("Cabine", out var cabine);
+                barca.Scheda.TryGetValue("Cantiere", out var cantiere);
+                var prezzo = decimal.TryParse(barca.Prezzo, NumberStyles.Currency, italiano, out var importo)
+                    ? importo.ToString(CultureInfo.InvariantCulture)
+                    : null;
+                var messaggioWa = Uri.EscapeDataString($"Buongiorno, vorrei informazioni sulla barca {barca.Nome} in vendita.");
 
-                // Estrazione numerica prezzo per filtro JS
-                var prezzoVal = "0";
-                if (b.Prezzo.Contains("500.000")) { prezzoVal = "500000"; }
-                else if (b.Prezzo.Contains("110.000")) { prezzoVal = "110000"; }
-                else if (b.Prezzo.Contains("75.000")) { prezzoVal = "75000"; }
-                else { prezzoVal = "riservata"; }
-
-                <article class="bcard card-barca" data-nome="@b.Nome.ToLowerInvariant()" data-anno="@b.Anno" data-prezzo-cat="@prezzoVal">
-                    <a asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@b.Slug" tabindex="-1" aria-hidden="true" style="text-decoration:none;">
-                        <div class="bimg" style="background-image:url('@Url.Content(foto)'),linear-gradient(160deg,#1a6f86,#0b2f3b); position:relative;">
-                            <span class="boat-year">
-                                @b.Anno
-                            </span>
-                        </div>
-                    </a>
-                    <div class="bbody">
-                        <h3 style="margin-bottom:0.3rem;"><a asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@b.Slug" style="text-decoration:none; color:inherit;">@b.Nome</a></h3>
-                        <p class="bmeta" style="margin-bottom:0.75rem;">
-                            <strong>@b.Lunghezza</strong> 
+                <article class="fleet-card" data-fleet-boat data-search="@($"{barca.Nome} {cantiere} {barca.Anno}")" data-year="@barca.Anno" data-price="@prezzo">
+                    <div class="fleet-card-photo">
+                        @if (foto is not null)
+                        {
+                            <img src="@Url.Content(foto)" alt="" loading="lazy" decoding="async" />
+                        }
+                        else
+                        {
+                            <span class="fleet-no-photo">Foto su richiesta</span>
+                        }
+                        <span class="fleet-card-year">@barca.Anno</span>
+                    </div>
+                    <div class="fleet-card-body">
+                        <h3><a asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@barca.Slug">@barca.Nome</a></h3>
+                        <p class="fleet-card-meta">
+                            <span>@barca.Lunghezza</span>
                             @if (!string.IsNullOrWhiteSpace(cabine))
                             {
-                                <span>· @cabine cabine</span>
-                            }
-                            @if (!string.IsNullOrWhiteSpace(motori))
-                            {
-                                <span style="display:block; font-size:0.85rem; color:var(--muted); margin-top:0.2rem; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="@motori">
-                                    @motori
-                                </span>
+                                <span>@cabine @(cabine == "1" ? "cabina" : "cabine")</span>
                             }
                         </p>
-                        <p class="price" style="font-size:1.35rem; color:var(--ink); margin-bottom:1rem;">@b.Prezzo</p>
-                        
-                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                            <a class="btn sea" asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@b.Slug" style="flex:1; text-align:center; padding:0.6rem 0.8rem; font-size:0.95rem;">
-                                Scheda tecnica <span aria-hidden="true">→</span>
-                            </a>
-                            <a class="btn wa" href="https://wa.me/393287451542?text=@messaggioWa"
-                               target="_blank" rel="noopener" style="padding:0.6rem 0.8rem; font-size:0.95rem;" title="Chiedi su WhatsApp">
-                                WhatsApp
-                            </a>
+                        @if (!string.IsNullOrWhiteSpace(motori))
+                        {
+                            <p class="fleet-card-engines">@motori</p>
+                        }
+                        <div class="fleet-card-bottom">
+                            <span class="fleet-card-price">@barca.Prezzo</span>
+                            @if (!string.IsNullOrWhiteSpace(contatti.Whatsapp))
+                            {
+                                <a class="fleet-card-contact" href="https://wa.me/@(contatti.Whatsapp)?text=@messaggioWa" aria-label="Chiedi informazioni su @barca.Nome via WhatsApp" target="_blank" rel="noopener">WhatsApp</a>
+                            }
                         </div>
                     </div>
                 </article>
             }
         </div>
-        
-        <p id="no-results" class="note" style="display:none;">
-            Nessuna imbarcazione corrisponde ai filtri selezionati. Prova a modificare la ricerca o <a asp-page="/Contatti">contattaci direttamente</a>.
-        </p>
-    }
 
-    <!-- Sezione Vendita / Brokerage -->
-    <section class="pbox seller-cta">
-        <div class="seller-cta-grid">
-            <div>
-                <h2>Vuoi vendere la tua imbarcazione?</h2>
-                <p class="seller-cta-text">
-                    Affidati alla nostra rete di contatti in Salento e in tutto il Mediterraneo. Valutazione professionale, servizio fotografico dedicato, visibilità sul nostro portale e gestione delle visite a Leuca.
-                </p>
-                <div class="btns">
-                    <a class="btn" asp-page="/Contatti">Affidaci la vendita</a>
-                    <a class="btn ghost" href="tel:+393287451542">Parla con il nostro broker</a>
-                </div>
-            </div>
-            <div class="seller-benefits">
-                <h3>I vantaggi con Armatori Salentini</h3>
-                <ul class="chk">
-                    <li>Perizia tecnica preventiva dello stato d'uso</li>
-                    <li>Posto barca transitorio per facilitare le visite</li>
-                    <li>Assistenza contrattuale e passaggio di proprietà</li>
-                    <li>Gestione completa delle prove in mare</li>
-                </ul>
+        <div class="inner-panel fleet-empty" hidden data-fleet-empty>
+            <p>Nessuna imbarcazione corrisponde ai filtri selezionati.</p>
+            <button class="fleet-text-link" type="button" data-fleet-reset>Mostra tutte le barche</button>
+        </div>
+    }
+</section>
+
+<section class="fleet-broker" aria-labelledby="broker-title">
+    <div class="wrap inner-section fleet-broker-layout">
+        <div>
+            <h2 class="inner-heading" id="broker-title">Vuoi vendere la tua barca?</h2>
+            <p>Seguiamo la valutazione, le fotografie e gli appuntamenti a Leuca. La rete di contatti di Armatori Salentini raggiunge il Salento e il Mediterraneo.</p>
+            <div class="fleet-actions">
+                <a class="inner-button" asp-page="/Contatti">Affidaci la vendita</a>
+                @if (!string.IsNullOrWhiteSpace(telefono))
+                {
+                    <a class="inner-button inner-button-secondary" href="tel:@telefono">Parla con il broker</a>
+                }
             </div>
         </div>
-    </section>
-</div>
+        <ul class="fleet-checklist">
+            <li>Perizia tecnica preventiva</li>
+            <li>Posto barca transitorio per le visite</li>
+            <li>Gestione delle prove in mare</li>
+            <li>Assistenza per contratto e passaggio di proprietà</li>
+        </ul>
+    </div>
+</section>
 
 @section Scripts {
-<script>
-(function() {
-    var searchInput = document.getElementById("cerca-barca");
-    var priceFilter = document.getElementById("filtro-prezzo");
-    var cards = document.querySelectorAll(".card-barca");
-    var countLabel = document.getElementById("count-label");
-    var noResults = document.getElementById("no-results");
-
-    function filtra() {
-        var term = searchInput.value.toLowerCase().trim();
-        var price = priceFilter.value;
-        var visibili = 0;
-
-        cards.forEach(function(card) {
-            var nome = card.dataset.nome || "";
-            var anno = card.dataset.anno || "";
-            var pCat = card.dataset.prezzoCat;
-
-            var matchSearch = !term || nome.indexOf(term) !== -1 || anno.indexOf(term) !== -1;
-            var matchPrice = true;
-
-            if (price === "under100") {
-                matchPrice = (pCat === "75000");
-            } else if (price === "100to500") {
-                matchPrice = (pCat === "110000" || pCat === "500000");
-            } else if (price === "riservata") {
-                matchPrice = (pCat === "riservata");
-            }
-
-            if (matchSearch && matchPrice) {
-                card.style.display = "";
-                visibili++;
-            } else {
-                card.style.display = "none";
-            }
-        });
-
-        if (countLabel) {
-            countLabel.textContent = visibili === 1 ? "1 imbarcazione trovata" : visibili + " imbarcazioni trovate";
-        }
-        if (noResults) {
-            noResults.style.display = visibili === 0 ? "block" : "none";
-        }
-    }
-
-    if (searchInput) searchInput.addEventListener("input", filtra);
-    if (priceFilter) priceFilter.addEventListener("change", filtra);
-})();
-</script>
+    <script src="~/js/pages-boats.js" asp-append-version="true"></script>
 }
