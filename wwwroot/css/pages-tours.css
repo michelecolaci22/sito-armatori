@@ -333,6 +333,320 @@
 .charter-slots .voyage-slot-price { padding-block-start: 2px; }
 .charter-slots .voyage-radio:disabled + .voyage-option-body { background: #edf3f2; border-color: var(--line); cursor: default; }
 .charter-slots .voyage-radio:disabled + .voyage-option-body .voyage-slot-price { color: var(--muted); }
+
+/* Greece journey page */
+.greece-page {
+    --greece-deep: #073a46;
+    --greece-deepest: #062c36;
+    --greece-teal: #087b87;
+    --greece-coral: #e97843;
+    color: var(--ink);
+}
+
+.greece-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: clamp(560px, 82svh, 780px);
+    overflow: hidden;
+    padding-block: 128px 24px;
+    background: var(--greece-deepest);
+    color: #fff;
+}
+
+.greece-hero-image {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 54%;
+}
+
+.greece-hero::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    content: "";
+    background: linear-gradient(90deg, rgb(4 35 43 / .88) 0%, rgb(4 35 43 / .64) 46%, rgb(4 35 43 / .05) 100%),
+        linear-gradient(0deg, rgb(4 35 43 / .55), transparent 30%);
+}
+
+.greece-hero-content, .greece-hero-route { position: relative; z-index: 2; }
+.greece-hero-content { width: min(100%, 1280px); margin-inline: auto; }
+.greece-hero h1 {
+    max-width: 10ch;
+    margin: 0;
+    color: #fff;
+    font: 500 clamp(3.25rem, 7vw, 6rem)/.99 var(--serif);
+    letter-spacing: -.035em;
+    text-wrap: balance;
+}
+
+.greece-hero-content > p {
+    max-width: 50ch;
+    margin: 22px 0 0;
+    color: #f0f6f5;
+    font-size: clamp(1.02rem, 1.6vw, 1.18rem);
+    line-height: 1.65;
+}
+
+.greece-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-block-start: 28px; }
+.greece-hero .inner-button { background: var(--greece-coral); color: #102f36; }
+.greece-hero .inner-button:hover { background: #f29160; color: #102f36; }
+.greece-quiet-link, .greece-final-link { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.greece-quiet-link:hover, .greece-final-link:hover { color: #fff; text-decoration-thickness: 2px; }
+.greece-hero-route {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #fff;
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.greece-route-line { position: relative; width: clamp(54px, 12vw, 170px); height: 1px; background: rgb(255 255 255 / .75); }
+.greece-route-line::after { position: absolute; inset: -3px 0 auto auto; width: 7px; height: 7px; border: 1px solid #fff; border-radius: 50%; background: var(--greece-deep); content: ""; }
+
+.greece-program { padding-block: clamp(74px, 9vw, 124px); background: var(--bg); }
+.greece-section-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, .65fr);
+    align-items: end;
+    gap: clamp(28px, 8vw, 112px);
+    margin-block-end: clamp(38px, 5vw, 62px);
+}
+
+.greece-section-heading h2, .greece-practical-heading h2 {
+    max-width: 13ch;
+    margin: 0;
+    color: var(--ink);
+    font: 500 clamp(2.65rem, 5vw, 4.4rem)/1.02 var(--serif);
+    letter-spacing: -.03em;
+    text-wrap: balance;
+}
+
+.greece-section-heading p, .greece-practical-heading p { max-width: 42ch; margin: 0 0 5px; color: var(--muted); font-size: 1.02rem; line-height: 1.65; }
+.greece-tabs { display: flex; gap: clamp(20px, 5vw, 56px); border-bottom: 1px solid var(--line); }
+.greece-tab {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    min-width: 190px;
+    padding: 0 0 18px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.greece-tab::after { position: absolute; inset: auto 0 -1px; height: 2px; background: transparent; content: ""; transition: background-color .25s ease; }
+.greece-tab > span { color: inherit; font-size: clamp(1.05rem, 1.8vw, 1.3rem); font-weight: 700; }
+.greece-tab small { color: inherit; font-size: .82rem; }
+.greece-tab.is-active { color: var(--greece-deep); }
+.greece-tab.is-active::after { background: var(--greece-teal); }
+.greece-tab:focus-visible { outline-offset: 5px; }
+
+.greece-program-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(320px, .82fr);
+    align-items: stretch;
+    gap: clamp(38px, 6vw, 88px);
+    padding-block-start: clamp(34px, 5vw, 60px);
+}
+
+.greece-itinerary:not(.is-enhanced) [data-greece-panel="piu-giorni"] { display: none; }
+.greece-itinerary.is-enhanced [role="tabpanel"][hidden] { display: none; }
+.greece-itinerary.is-enhanced .greece-program-panel:not([hidden]) { animation: greece-panel-enter .48s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes greece-panel-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+.greece-panel-copy { min-width: 0; }
+.greece-panel-copy h3 {
+    max-width: 15ch;
+    margin: 0;
+    color: var(--ink);
+    font: 500 clamp(2rem, 3.7vw, 3.25rem)/1.05 var(--serif);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+
+.greece-route-subline { margin: 10px 0 0; color: var(--greece-teal); font-size: .88rem; font-weight: 700; }
+.greece-panel-lead { max-width: 58ch; margin: 18px 0 28px; color: var(--muted); line-height: 1.7; }
+.greece-stops { display: grid; padding: 0; margin: 0; list-style: none; }
+.greece-stops li { display: grid; grid-template-columns: minmax(115px, .34fr) minmax(0, 1fr); gap: 18px; padding-block: 15px; border-top: 1px solid var(--line); }
+.greece-stops li:last-child { border-bottom: 1px solid var(--line); }
+.greece-stop-time { padding-block-start: 2px; color: var(--greece-teal); font-size: .76rem; font-weight: 700; line-height: 1.4; }
+.greece-stops h4 { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.greece-stops p { max-width: 48ch; margin: 4px 0 0; color: var(--muted); font-size: .92rem; line-height: 1.55; }
+
+.greece-panel-action { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block-start: 24px; }
+.greece-panel-action > div { display: grid; gap: 3px; }
+.greece-panel-action strong { color: var(--ink); font-size: .9rem; }
+.greece-panel-action span { color: var(--muted); font-size: .82rem; }
+.greece-panel-action .inner-button { flex: 0 0 auto; white-space: nowrap; }
+.greece-program-image { position: relative; align-self: stretch; min-height: 570px; margin: 0; overflow: hidden; background: #c9dddc; }
+.greece-program-image::after { position: absolute; inset: 45% 0 0; background: linear-gradient(0deg, rgb(4 35 43 / .64), transparent); content: ""; pointer-events: none; }
+.greece-program-image img { display: block; width: 100%; height: 100%; min-height: inherit; object-fit: cover; object-position: center; transition: transform .8s cubic-bezier(.22, 1, .36, 1); }
+.greece-program-image:hover img { transform: scale(1.025); }
+.greece-program-image figcaption { position: absolute; z-index: 1; inset: auto 22px 20px; display: flex; justify-content: space-between; gap: 12px; color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+.greece-island-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 530px; background: var(--greece-deep); color: #fff; }
+.greece-story-image { position: relative; min-height: 450px; overflow: hidden; background: #0b5c73; }
+.greece-story-image img { display: block; width: 100%; height: 100%; min-height: inherit; object-fit: cover; object-position: center 52%; }
+.greece-image-caption { position: absolute; inset: auto 24px 22px; color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; text-shadow: 0 2px 10px rgb(0 0 0 / .35); }
+.greece-story-copy { display: flex; flex-direction: column; justify-content: center; align-items: start; padding: clamp(44px, 7vw, 104px); }
+.greece-story-copy h2 { max-width: 11ch; margin: 0; color: #fff; font: 500 clamp(2.8rem, 5vw, 4.8rem)/1.02 var(--serif); letter-spacing: -.03em; text-wrap: balance; }
+.greece-story-copy > p { max-width: 48ch; margin: 22px 0 0; color: #d7e8e7; font-size: 1.02rem; line-height: 1.75; }
+.greece-route-signature { display: flex; align-items: center; gap: 12px; margin-block-start: 38px; color: #e9f4f2; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.greece-route-signature i { width: clamp(24px, 4vw, 56px); height: 1px; background: rgb(255 255 255 / .5); }
+
+.greece-practical { padding-block: clamp(72px, 9vw, 112px); background: #eef5f4; }
+.greece-practical-heading { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-block-end: 38px; }
+.greece-practical-heading h2 { font-size: clamp(2.4rem, 4.7vw, 4rem); }
+.greece-practical-heading p { margin-block-end: 5px; }
+.greece-practical-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid #c8dcda; }
+.greece-practical-grid article { padding: 25px clamp(14px, 3vw, 36px) 25px 0; }
+.greece-practical-grid article + article { padding-inline-start: clamp(14px, 3vw, 36px); border-inline-start: 1px solid #c8dcda; }
+.greece-practical-grid h3 { margin: 0; color: var(--ink); font-size: 1rem; }
+.greece-practical-grid p { margin: 8px 0 0; color: var(--muted); font-size: .94rem; line-height: 1.6; }
+.greece-weather-note { display: flex; align-items: start; gap: 14px; max-width: 76ch; padding-block-start: 22px; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+.greece-weather-note svg { flex: 0 0 22px; width: 22px; margin-block-start: 2px; color: var(--greece-teal); }
+.greece-weather-note strong { color: var(--ink); }
+
+.greece-final { padding-block: clamp(64px, 8vw, 104px); background: var(--greece-deepest); color: #fff; }
+.greece-final-inner { display: flex; align-items: end; justify-content: space-between; gap: 34px; }
+.greece-final h2 { margin: 0; color: #fff; font: 500 clamp(2.8rem, 5.8vw, 5rem)/1.01 var(--serif); letter-spacing: -.03em; text-wrap: balance; }
+.greece-final p { max-width: 48ch; margin: 18px 0 0; color: #d7e8e7; }
+.greece-final-actions { display: grid; justify-items: start; gap: 14px; }
+.greece-final-actions .inner-button { background: var(--greece-coral); color: #102f36; }
+.greece-final-actions .inner-button:hover { background: #f29160; color: #102f36; }
+.greece-final-link { font-size: .86rem; }
+
+@media (max-width: 900px) {
+    .greece-program-panel { grid-template-columns: minmax(0, 1fr) minmax(270px, .76fr); gap: 32px; }
+    .greece-program-image { min-height: 500px; }
+    .greece-panel-action { align-items: start; flex-direction: column; }
+}
+
+@media (max-width: 700px) {
+    .greece-hero { min-height: min(760px, 90svh); padding-block: 120px 22px; }
+    .greece-hero-image { object-position: 57% center; }
+    .greece-hero::after { background: linear-gradient(90deg, rgb(4 35 43 / .76), rgb(4 35 43 / .18)), linear-gradient(0deg, rgb(4 35 43 / .65), transparent 45%); }
+    .greece-hero h1 { max-width: 9ch; font-size: clamp(3.15rem, 12vw, 5rem); }
+    .greece-hero-content > p { max-width: 38ch; margin-block-start: 16px; font-size: 1rem; }
+    .greece-hero-actions { gap: 16px; margin-block-start: 22px; }
+    .greece-hero-route { gap: 9px; font-size: .58rem; letter-spacing: .08em; }
+    .greece-route-line { width: 34px; }
+    .greece-section-heading { grid-template-columns: 1fr; gap: 14px; margin-block-end: 34px; }
+    .greece-section-heading h2 { font-size: clamp(2.65rem, 10vw, 3.6rem); }
+    .greece-section-heading p { max-width: 43ch; }
+    .greece-tabs { gap: 22px; }
+    .greece-tab { min-width: 0; flex: 1; padding-block-end: 14px; }
+    .greece-tab > span { font-size: .97rem; }
+    .greece-tab small { font-size: .73rem; }
+    .greece-program-panel { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .greece-program-image { grid-row: 1; min-height: 0; aspect-ratio: 1.12; }
+    .greece-panel-copy { grid-row: 2; }
+    .greece-panel-copy h3 { font-size: clamp(2.2rem, 8vw, 3rem); }
+    .greece-stops li { grid-template-columns: minmax(0, 1fr); gap: 5px; padding-block: 14px; }
+    .greece-stop-time { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+    .greece-stops p { font-size: .9rem; }
+    .greece-panel-action { flex-direction: column; }
+    .greece-island-story { grid-template-columns: 1fr; }
+    .greece-story-image { min-height: 0; aspect-ratio: 1.2; }
+    .greece-story-copy { padding: 50px 24px 54px; }
+    .greece-story-copy h2 { font-size: clamp(2.8rem, 10vw, 4rem); }
+    .greece-practical-heading { align-items: start; flex-direction: column; gap: 12px; }
+    .greece-practical-grid { grid-template-columns: 1fr; }
+    .greece-practical-grid article, .greece-practical-grid article + article { padding: 18px 0; border-inline: 0; }
+    .greece-practical-grid article + article { border-top: 1px solid #c8dcda; }
+    .greece-final-inner { align-items: start; flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .greece-page *, .greece-page *::before, .greece-page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Greece: single day crossing plus bespoke multi-day charter */
+.greece-section-heading { grid-template-columns: minmax(0, 1fr) minmax(260px, .65fr); }
+.greece-section-heading > h2 {
+    max-width: 13ch;
+    margin: 0;
+    color: var(--ink);
+    font: 500 clamp(2.65rem, 5vw, 4.4rem)/1.02 var(--serif);
+    letter-spacing: -.03em;
+    text-wrap: balance;
+}
+.greece-day-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(320px, .8fr); align-items: stretch; gap: clamp(38px, 6vw, 88px); }
+.greece-route-stops { position: relative; display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
+.greece-route-stops::before { position: absolute; top: 12px; bottom: 22px; left: 6px; border-left: 1px dashed #78a7a7; content: ""; }
+.greece-route-stops li { position: relative; display: grid; grid-template-columns: 13px minmax(0, 1fr); gap: 18px; padding-block: 0 25px; }
+.greece-route-stops li:last-child { padding-block-end: 8px; }
+.greece-stop-marker { position: relative; z-index: 1; width: 13px; height: 13px; margin-block-start: 3px; border: 2px solid var(--greece-teal); border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 4px var(--bg); }
+.greece-route-stops li:first-child .greece-stop-marker, .greece-route-stops li:last-child .greece-stop-marker { background: var(--greece-teal); }
+.greece-stop-time { display: block; padding: 0; margin: 0 0 4px; color: var(--greece-teal); font-size: .73rem; font-weight: 700; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; }
+.greece-route-stops h3 { margin: 0; color: var(--ink); font-size: 1.05rem; line-height: 1.35; }
+.greece-route-stops p { max-width: 48ch; margin: 4px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.greece-fare { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 23px 0 0 31px; margin-block-start: 16px; border-top: 1px solid var(--line); }
+.greece-fare > div { display: grid; gap: 3px; }
+.greece-fare > div > span { color: var(--muted); font-size: .78rem; font-weight: 700; }
+.greece-fare strong { color: var(--ink); font-size: 1.75rem; line-height: 1.15; }
+.greece-fare strong small { font-size: .88rem; font-weight: 500; }
+.greece-fare p { max-width: 35ch; margin: 5px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.greece-fare .inner-button { flex: 0 0 auto; white-space: nowrap; }
+.greece-program-image { min-height: 610px; }
+.greece-program-image img { object-position: center; }
+.greece-multi-charter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 540px; background: var(--greece-deep); color: #fff; }
+.greece-charter-image { position: relative; min-height: 460px; overflow: hidden; background: var(--greece-deepest); }
+.greece-charter-image::after { position: absolute; inset: 55% 0 0; background: linear-gradient(0deg, rgb(4 35 43 / .66), transparent); content: ""; }
+.greece-charter-image img { display: block; width: 100%; height: 100%; min-height: inherit; object-fit: cover; object-position: center 54%; }
+.greece-charter-image > span { position: absolute; z-index: 1; inset: auto 25px 22px; color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.greece-charter-copy { display: flex; flex-direction: column; justify-content: center; align-items: start; padding: clamp(42px, 7vw, 100px); }
+.greece-charter-copy h2 { max-width: 12ch; margin: 0; color: #fff; font: 500 clamp(2.8rem, 5vw, 4.7rem)/1.02 var(--serif); letter-spacing: -.03em; text-wrap: balance; }
+.greece-charter-copy > p { max-width: 48ch; margin: 20px 0 0; color: #e3f0ef; font-size: 1rem; line-height: 1.7; }
+.greece-charter-link { display: inline-flex; align-items: center; gap: 12px; padding-block-end: 6px; margin-block-start: 27px; border-bottom: 1px solid rgb(255 255 255 / .55); color: #fff; font-weight: 700; text-decoration: none; transition: gap .22s cubic-bezier(.22, 1, .36, 1), border-color .22s ease; }
+.greece-charter-link:hover { gap: 18px; border-color: #fff; color: #fff; }
+.greece-charter-link:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+.greece-practical-inner { display: grid; grid-template-columns: minmax(180px, .55fr) minmax(0, 1.45fr); gap: clamp(30px, 6vw, 86px); }
+.greece-practical-inner > h2 { max-width: 8ch; margin: 0; color: var(--ink); font: 500 clamp(2.4rem, 4.7vw, 4rem)/1.02 var(--serif); letter-spacing: -.03em; }
+.greece-practical-content { min-width: 0; }
+.greece-practical-content .greece-charter-link { color: var(--greece-deep); border-color: #78a7a7; }
+.greece-practical-content .greece-charter-link:hover { border-color: var(--greece-deep); color: var(--greece-deep); }
+.greece-practical-content .greece-charter-link:focus-visible { outline-color: var(--greece-teal); }
+
+@media (max-width: 850px) {
+    .greece-day-layout { grid-template-columns: minmax(0, 1fr) minmax(250px, .74fr); gap: 30px; }
+    .greece-program-image { min-height: 560px; }
+    .greece-fare { align-items: start; flex-direction: column; }
+    .greece-multi-charter { min-height: 470px; }
+    .greece-charter-copy { padding: 38px; }
+}
+@media (max-width: 700px) {
+    .greece-section-heading { grid-template-columns: 1fr; gap: 14px; }
+    .greece-section-heading > h2 { font-size: clamp(2.55rem, 9vw, 3.5rem); }
+    .greece-day-layout { grid-template-columns: 1fr; gap: 32px; }
+    .greece-program-image { grid-row: 1; min-height: 0; aspect-ratio: 1.08; }
+    .greece-day-copy { grid-row: 2; }
+    .greece-fare { flex-direction: row; align-items: end; padding-inline-start: 31px; }
+    .greece-fare .inner-button { white-space: normal; }
+    .greece-multi-charter { grid-template-columns: 1fr; }
+    .greece-charter-image { min-height: 0; aspect-ratio: 1.14; }
+    .greece-charter-copy { padding: 48px 24px 54px; }
+    .greece-charter-copy h2 { font-size: clamp(2.8rem, 10vw, 4rem); }
+    .greece-practical-inner { grid-template-columns: 1fr; gap: 20px; }
+    .greece-practical-inner > h2 { max-width: none; }
+}
+@media (max-width: 440px) {
+    .greece-fare { align-items: start; flex-direction: column; }
+    .greece-fare .inner-button { width: 100%; justify-content: center; }
+}
 .charter-slot-date { margin: 0; min-height: 1.2em; color: var(--muted); font-size: .86rem; }
 .charter-slot-state { color: #61554e; }
 .charter-step-status { margin: 15px 0 0; }

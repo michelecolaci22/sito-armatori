@@ -2,118 +2,84 @@
 @model WebAppColax.Pages.Tour.GreciaModel
 @{
     ViewData["PageStyles"] = "~/css/pages-tours.css";
-    ViewData["Title"] = "Tour in barca alle Isole Diapontie da Santa Maria di Leuca";
-    ViewData["Description"] = "Minicrociera di un giorno dal Porto Turistico di Santa Maria di Leuca a Othonoi (Fanò) e Mathraki. Scopri itinerario, inclusioni e richiesta di disponibilità.";
-    var stops = new[]
-    {
-        new { Time = "08:30", Title = "Imbarco a Leuca", Description = "Ritrovo al porto, caffè di benvenuto, briefing di sicurezza e controllo dei documenti validi per l’espatrio." },
-        new { Time = "09:00", Title = "Attraversiamo il Canale d’Otranto", Description = "Lo yacht fa rotta verso levante. Durante la traversata può capitare di avvistare delfini." },
-        new { Time = "11:15", Title = "Othonoi e la Baia di Calypso", Description = "Prima sosta per un bagno sotto le falesie della baia, tra acqua color smeraldo e sabbia chiara." },
-        new { Time = "13:00", Title = "Ammos e pranzo a terra", Description = "Ormeggio al porticciolo di Othonoi. Tempo libero per il pranzo nelle taverne del borgo." },
-        new { Time = "15:30", Title = "Calette e rotta verso Mathraki", Description = "Navigazione lungo l’isola, tuffi dalla plancetta e snorkeling guidato con le maschere di bordo." },
-        new { Time = "17:30", Title = "Aperitivo sulla via del ritorno", Description = "Si fa rotta verso il Salento con prosecco, taralli salentini e musica a bordo." },
-        new { Time = "19:30", Title = "Rientro al porto di Leuca", Description = "Sbarco al Porto Turistico di Santa Maria di Leuca." }
-    };
-    var photos = new[]
-    {
-        new { File = "servizi/grecia.jpg", Alt = "Acque turchesi delle isole greche" },
-        new { File = "hero/hero-1.jpg", Alt = "Yacht Armatori Salentini visto dall’alto" },
-        new { File = "hero/hero-3.jpg", Alt = "Yacht in navigazione lungo la costa" },
-        new { File = "gallery/gallery-04.jpg", Alt = "Cena servita a bordo" },
-        new { File = "gallery/gallery-06.jpg", Alt = "La plancetta di uno yacht sul mare" },
-        new { File = "gallery/gallery-07.jpg", Alt = "Uno yacht vicino alla costa visto dall’alto" }
-    };
-    const string whatsApp = "https://wa.me/393287451542?text=Buongiorno%2C%20vorrei%20informazioni%20e%20disponibilit%C3%A0%20per%20il%20Tour%20in%20Grecia.";
+    ViewData["Cover"] = true;
+    ViewData["Title"] = "Tour in Grecia da Leuca · Othonoi | Armatori Salentini";
+    ViewData["Description"] = "Una giornata in barca da Santa Maria di Leuca a Othonoi, con soste per il bagno a Calypso e Fanò. Oppure un charter esclusivo in Grecia, progettato su misura.";
+    const string whatsApp = "https://wa.me/393287451542?text=Buongiorno%2C%20vorrei%20informazioni%20sul%20Tour%20in%20Grecia%20da%20Leuca.";
+    const string othoniAerial = "https://visit.corfu.gr/web-assets/uploads/2020/12/DJI_0866-scaled.jpg";
+    const string othoniCove = "https://visit.corfu.gr/web-assets/uploads/2020/12/OU164457b-scaled.jpg";
+    const string othoniBeach = "https://visit.corfu.gr/web-assets/uploads/2020/12/OU164585-scaled.jpg";
 }
 
-<header class="inner-hero voyage-hero voyage-greece-hero">
-    <img class="inner-hero-image" src="~/img/servizi/grecia.jpg" alt="" fetchpriority="high" />
-    <div class="inner-hero-content wrap">
-        <p class="inner-kicker">Minicrociera · Partenza da Leuca</p>
-        <h1>Una giornata alle Isole Diapontie.</h1>
-        <p>Da Santa Maria di Leuca a Othonoi e Mathraki, tra baie turchesi, porticcioli e soste per un bagno.</p>
-        <a class="inner-button" href="#itinerario-grecia">Scopri l’itinerario <span aria-hidden="true">↓</span></a>
-    </div>
-</header>
-
-<div class="voyage-facts">
-    <dl class="wrap">
-        <div><dt>Imbarco</dt><dd>Porto Turistico di Leuca</dd></div>
-        <div><dt>Orari</dt><dd>08:30 – 19:30</dd></div>
-        <div><dt>Gruppo</dt><dd>Massimo 10–12 ospiti</dd></div>
-        <div><dt>Quota</dt><dd>Da 180 € a persona</dd></div>
-    </dl>
-</div>
-
-<section class="inner-section wrap voyage-greece" id="itinerario-grecia">
-    <div class="voyage-route-layout">
-        <div>
-            <div class="inner-heading voyage-intro">
-                <h2>Da Leuca alle isole, tappa per tappa</h2>
-                <p>A 43 miglia da Leuca, oltre il Canale d’Otranto, si aprono le baie delle Diapontie. La giornata alterna navigazione, soste in acqua e tempo libero sull’isola. Gli orari dipendono dalle condizioni del mare.</p>
+<div class="greece-page">
+    <header class="greece-hero" aria-labelledby="greece-title">
+        <img class="greece-hero-image" src="@othoniAerial" alt="Vista aerea del mare turchese e della costa verde di Othonoi" fetchpriority="high" />
+        <div class="wrap greece-hero-content">
+            <h1 id="greece-title">Othonoi.<br />Dall’altra parte del blu.</h1>
+            <p>Da Santa Maria di Leuca alle isole Diapontie: una giornata in mare, una baia dopo l’altra, fino a Fanò.</p>
+            <div class="greece-hero-actions">
+                <a class="inner-button" href="#tour-giornaliero">Scopri il tour <span aria-hidden="true">↓</span></a>
+                <a class="greece-quiet-link" asp-page="/Prenota" asp-route-tour="grecia">Richiedi la tua data <span aria-hidden="true">↗</span></a>
             </div>
-            <ol class="voyage-itinerary">
-                @foreach (var stop in stops)
-                {
-                    <li>
-                        <time datetime="@stop.Time">@stop.Time</time>
-                        <div>
-                            <h3>@stop.Title</h3>
-                            <p>@stop.Description</p>
+        </div>
+        <div class="wrap greece-hero-route" aria-label="Rotta da Santa Maria di Leuca a Othonoi, isole Diapontie">
+            <span>Santa Maria di Leuca</span><span class="greece-route-line" aria-hidden="true"></span><span>Othonoi · Grecia</span>
+        </div>
+    </header>
+
+    <main>
+        <section class="greece-program section-pad" id="tour-giornaliero" aria-labelledby="greece-program-title">
+            <div class="wrap">
+                <div class="greece-section-heading">
+                    <h2 id="greece-program-title">La rotta, tappa dopo tappa.</h2>
+                    <p>Si parte dal porto di Leuca all’orario concordato. Poi il Canale d’Otranto, il primo approdo greco e tutto il tempo per vivere il mare.</p>
+                </div>
+
+                <div class="greece-day-layout">
+                    <div class="greece-day-copy">
+                        <ol class="greece-route-stops">
+                            <li><span class="greece-stop-marker" aria-hidden="true"></span><div><span class="greece-stop-time">La partenza</span><h3>Porto Turistico di Leuca</h3><p>Si salpa dal porto di Santa Maria di Leuca. L’orario viene concordato prima della partenza.</p></div></li>
+                            <li><span class="greece-stop-marker" aria-hidden="true"></span><div><span class="greece-stop-time">La traversata</span><h3>Il Canale d’Otranto</h3><p>Si lascia la costa salentina alle spalle e si attraversa il mare verso le isole Diapontie.</p></div></li>
+                            <li><span class="greece-stop-marker" aria-hidden="true"></span><div><span class="greece-stop-time">La prima sosta</span><h3>Bagno alla spiaggia di Calypso</h3><p>Acque limpide e costa selvaggia: il primo tuffo è a Fanò, sull’isola di Othonoi.</p></div></li>
+                            <li><span class="greece-stop-marker" aria-hidden="true"></span><div><span class="greece-stop-time">A terra</span><h3>Pranzo nel porticciolo di Fanò</h3><p>Si approda al piccolo porto e si pranza in uno dei ristoranti tipici dell’isola.</p></div></li>
+                            <li><span class="greece-stop-marker" aria-hidden="true"></span><div><span class="greece-stop-time">Il pomeriggio</span><h3>Un ultimo bagno prima del rientro</h3><p>Dopo pranzo c’è tempo per una seconda sosta in acqua, nel porticciolo.</p></div></li>
+                            <li><span class="greece-stop-marker" aria-hidden="true"></span><div><span class="greece-stop-time">Ore 17:00</span><h3>Rotta verso Leuca</h3><p>Si riparte da Fanò per rientrare a Santa Maria di Leuca.</p></div></li>
+                        </ol>
+                        <div class="greece-fare">
+                            <div><span>Tour giornaliero</span><strong>180 € <small>a persona</small></strong><p>Partenza dal Porto Turistico di Leuca. Data e disponibilità da concordare.</p></div>
+                            <a class="inner-button" asp-page="/Prenota" asp-route-tour="grecia">Richiedi disponibilità <span aria-hidden="true">↗</span></a>
                         </div>
-                    </li>
-                }
-            </ol>
-        </div>
-
-        <aside class="inner-panel voyage-summary" id="calendario-grecia" aria-labelledby="greece-summary-title">
-            <h2 id="greece-summary-title">Scegli la tua data</h2>
-            <p class="voyage-price">180 € <small>a persona</small></p>
-            <p>Comprende equipaggio, carburante e aperitivo. Invia la richiesta e ti ricontatteremo per verificare i posti e la data.</p>
-            <div class="voyage-actions">
-                <a class="inner-button" id="btn-prenota-grecia" asp-page="/Prenota" asp-route-tour="grecia">Chiedi disponibilità</a>
-                <a class="inner-button inner-button-secondary" href="@whatsApp" target="_blank" rel="noopener noreferrer">Scrivici su WhatsApp <span aria-hidden="true">↗</span></a>
+                    </div>
+                    <figure class="greece-program-image">
+                        <img src="@othoniCove" alt="Baia di Othonoi con scogliere chiare e mare turchese" loading="lazy" decoding="async" />
+                        <figcaption><span>Othonoi · Isole Diapontie</span><span>Il primo approdo in Grecia</span></figcaption>
+                    </figure>
+                </div>
             </div>
-            <p class="voyage-cancellation">Se il mare impedisce una traversata sicura, puoi recuperarla in un’altra data o ricevere il rimborso integrale.</p>
-        </aside>
-    </div>
-</section>
+        </section>
 
-<section class="inner-section voyage-inclusions" aria-labelledby="greece-inclusions">
-    <div class="wrap">
-        <div class="inner-heading voyage-intro"><h2 id="greece-inclusions">Prima di partire</h2></div>
-        <div class="voyage-inclusion-grid">
-            <article class="inner-panel">
-                <h3>Cosa comprende la quota</h3>
-                <ul>
-                    <li>Comandante, marinaio e assicurazione passeggeri</li>
-                    <li>Carburante per andata e ritorno</li>
-                    <li>Aperitivo tipico, prosecco di benvenuto e frutta di stagione</li>
-                    <li>Bibite analcoliche e acqua fresca</li>
-                    <li>Maschere e boccagli per lo snorkeling</li>
-                    <li>Teli mare e doccia d’acqua dolce a bordo</li>
-                </ul>
-            </article>
-            <article class="inner-panel">
-                <h3>Documenti e pranzo</h3>
-                <ul>
-                    <li>Porta la carta d’identità valida per l’espatrio o il passaporto.</li>
-                    <li>Il pranzo nelle taverne di Ammos si sceglie e si paga sul posto.</li>
-                    <li>Le spese personali e gli acquisti a terra sono a carico degli ospiti.</li>
-                </ul>
-            </article>
-        </div>
-    </div>
-</section>
+        <section class="greece-multi-charter" aria-labelledby="greece-charter-title">
+            <div class="greece-charter-image"><img src="@othoniBeach" alt="La costa di Othonoi, tra mare aperto e calette riparate" loading="lazy" decoding="async" /><span>Il mare delle isole Diapontie</span></div>
+            <div class="greece-charter-copy">
+                <h2 id="greece-charter-title">Più giorni.<br />Una rotta tutta tua.</h2>
+                <p>Il charter di più giorni è un’esperienza esclusiva, costruita insieme a te. Rotta, soste, tempi a bordo e pernottamenti si definiscono in base a ciò che desideri vivere.</p>
+                <p>Il costo varia in base alla durata e al programma scelto: raccontaci la tua idea e prepareremo una proposta su misura.</p>
+                <a class="greece-charter-link" asp-page="/Contatti">Progettiamo il tuo charter <span aria-hidden="true">↗</span></a>
+            </div>
+        </section>
 
-<section class="inner-section wrap voyage-gallery" aria-labelledby="greece-photos">
-    <div class="inner-heading voyage-intro">
-        <h2 id="greece-photos">Tra le isole e la vita a bordo</h2>
-    </div>
-    <div class="voyage-photo-grid">
-        @foreach (var photo in photos)
-        {
-            <img src="@Url.Content($"~/img/{photo.File}")" alt="@photo.Alt" loading="lazy" decoding="async" />
-        }
-    </div>
-</section>
+        <section class="greece-practical section-pad" aria-labelledby="greece-practical-title">
+            <div class="wrap greece-practical-inner">
+                <h2 id="greece-practical-title">Prima di partire.</h2>
+                <div class="greece-practical-content">
+                    <div class="greece-practical-grid">
+                        <article><h3>Partenza</h3><p>Dal Porto Turistico di Santa Maria di Leuca, a orario concordato.</p></article>
+                        <article><h3>Documenti</h3><p>È necessario un documento valido per l’espatrio.</p></article>
+                        <article><h3>Condizioni del mare</h3><p>Il programma può variare in caso di condizioni meteo avverse.</p></article>
+                    </div>
+                    <a class="greece-charter-link" href="@whatsApp" target="_blank" rel="noopener noreferrer">Hai una domanda? Scrivici su WhatsApp <span aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
