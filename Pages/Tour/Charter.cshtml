@@ -13,6 +13,8 @@
     var invariant = System.Globalization.CultureInfo.InvariantCulture;
     var steps = new[] { "Yacht", "Data e orario", "Extra", "Verifica e prenota" };
     var hasErrors = !ViewData.ModelState.IsValid || !string.IsNullOrEmpty(Model.ErrorMessage);
+    var availabilityMessage = Uri.EscapeDataString("Buongiorno, vorrei verificare la disponibilità per un charter a Santa Maria di Leuca.");
+    var whatsApp = $"https://wa.me/393287451542?text={availabilityMessage}";
     string Amount(int price) => $"{price.ToString("N0", culture)} €";
 }
 
@@ -51,10 +53,28 @@
     }
     else if (!Model.Enabled)
     {
-        <div class="inner-panel" role="status">
-            <h3>Calendario online al momento chiuso</h3>
-            <p>Per informazioni sul charter puoi contattare l’equipaggio.</p>
-            <a class="inner-button inner-button-secondary" asp-page="/Contatti">Contatti</a>
+        <div class="charter-offline" role="status">
+            <div class="charter-offline-intro">
+                <h3>La tua uscita comincia dalla barca giusta.</h3>
+                <p>Il calendario online è in aggiornamento. Intanto puoi confrontare la flotta e chiedere all’equipaggio la disponibilità per la data che hai in mente.</p>
+                <div class="charter-offline-actions">
+                    <a class="inner-button" href="@whatsApp" target="_blank" rel="noopener noreferrer">Verifica su WhatsApp <span aria-hidden="true">↗</span></a>
+                    <a href="tel:+393287451542">Oppure chiamaci · +39 328 745 1542</a>
+                </div>
+            </div>
+            <div class="charter-offline-fleet" aria-label="Yacht disponibili per il charter">
+                @foreach (var yacht in yachts)
+                {
+                    <article class="charter-offline-yacht">
+                        <div class="charter-offline-photo"><img src="@Url.Content($"~/img/barche/{yacht.Photo}")" alt="@yacht.Name" loading="lazy" decoding="async" /></div>
+                        <div class="charter-offline-yacht-copy">
+                            <h4>@yacht.Name</h4>
+                            <p>@yacht.Length <span aria-hidden="true">·</span> Fino a @yacht.Guests ospiti</p>
+                            <strong>Da @Amount(yacht.Morning) <small>mezza giornata</small></strong>
+                        </div>
+                    </article>
+                }
+            </div>
         </div>
     }
     else

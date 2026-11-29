@@ -651,6 +651,50 @@
 .charter-slot-state { color: #61554e; }
 .charter-step-status { margin: 15px 0 0; }
 
+.charter-offline {
+    padding: clamp(22px, 4vw, 42px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 18px 45px rgb(9 47 57 / .07);
+}
+.charter-offline-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr); align-items: end; gap: 10px clamp(22px, 5vw, 66px); padding-block-end: 27px; }
+.charter-offline-intro h3 { max-width: 16ch; margin: 0; color: var(--ink); font: 500 clamp(1.8rem, 3.5vw, 2.8rem)/1.08 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
+.charter-offline-intro > p { max-width: 43ch; margin: 0; color: var(--muted); line-height: 1.6; }
+.charter-offline-actions { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-block-start: 12px; }
+.charter-offline-actions > a:last-child { color: var(--greece-deep); font-size: .86rem; font-weight: 700; text-underline-offset: 4px; }
+.charter-offline-actions > a:last-child:hover { color: var(--greece-teal); }
+.charter-offline-fleet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 2vw, 22px); padding-block-start: 25px; border-top: 1px solid var(--line); }
+.charter-offline-yacht { min-width: 0; }
+.charter-offline-photo { overflow: hidden; aspect-ratio: 1.28; background: #e3efee; }
+.charter-offline-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
+.charter-offline-yacht:hover .charter-offline-photo img { transform: scale(1.035); }
+.charter-offline-yacht-copy { padding-block-start: 13px; }
+.charter-offline-yacht h4 { margin: 0; color: var(--ink); font-size: .96rem; line-height: 1.3; }
+.charter-offline-yacht p { margin: 6px 0 8px; color: var(--muted); font-size: .8rem; }
+.charter-offline-yacht strong { color: var(--ink); font-size: .9rem; }
+.charter-offline-yacht small { color: var(--muted); font-size: .78rem; font-weight: 500; }
+
+@media (max-width: 850px) {
+    .charter-offline-intro { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .charter-offline-intro h3 { max-width: 22ch; }
+    .charter-offline-actions { grid-column: auto; margin-block-start: 10px; }
+    .charter-offline-fleet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+    .charter-offline { padding: 20px; }
+    .charter-offline-actions { align-items: stretch; flex-direction: column; }
+    .charter-offline-actions .inner-button { justify-content: center; }
+    .charter-offline-actions > a:last-child { align-self: center; }
+    .charter-offline-fleet { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .charter-offline-photo { aspect-ratio: 1.55; }
+    .charter-offline-yacht-copy { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: 4px 12px; }
+    .charter-offline-yacht p { grid-column: 1; margin: 0; }
+    .charter-offline-yacht strong { grid-column: 2; grid-row: 1 / 3; text-align: end; }
+    .charter-offline-yacht small { display: block; text-align: end; }
+}
+
 .charter-extras, .charter-contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-block-end: 18px; }
 .charter-extra { padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
 .charter-extra > span > span { display: block; margin-block-start: 5px; color: var(--muted); font-size: .87rem; }
