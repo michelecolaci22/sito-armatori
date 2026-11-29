@@ -15,9 +15,9 @@
         new { File = "gallery-09.jpg", Alt = "Aperitivo a bordo al tramonto", Position = "50% 50%" }
     };
     var recensioni = new[] {
-        new { Autore = "Antonio P.", Data = "Agosto 2024", Testo = "Un'uscita in famiglia lungo la costa e tra le grotte, con soste per il bagno e un'accoglienza apprezzata durante tutta la giornata." },
-        new { Autore = "Omar Corsini", Data = "Luglio 2025", Testo = "La recensione descrive un tour organizzato secondo i desideri del gruppo, un aperitivo a bordo e un equipaggio cordiale e disponibile." },
-        new { Autore = "Catalina Schiopu", Data = "Agosto 2024", Testo = "Un tour privato tra grotte, bagno e aperitivo; la recensione sottolinea la professionalità e la cordialità del team." }
+        new { Autore = "MariDG", Titolo = "Che giornata!", Testo = "L’ospitalità del capitano Paolo e la bontà della sua cucina: vorrei sempre giocare così." },
+        new { Autore = "Cinzia R", Titolo = "Esperienza fantastica", Testo = "Complimenti a Paolo, il capitano, persona con grande esperienza e professionalità." },
+        new { Autore = "Carlo F", Titolo = "Giornata splendida", Testo = "Cibo di prima qualità, spiegazione dei luoghi e disponibilità molto gradita." }
     };
 }
 
@@ -91,18 +91,26 @@
                 <img src="~/img/tripadvisor.svg" alt="Tripadvisor" width="156" height="24" loading="lazy" decoding="async" />
             </a>
             <h2 id="hs-reviews-title">Dicono di noi.</h2>
-            <a class="hs-link" href="@tripUrl" target="_blank" rel="noopener noreferrer">Leggi tutte le recensioni<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></a>
+            <p class="hs-review-source">RECENSIONI DEGLI OSPITI SU TRIPADVISOR</p>
+            <div class="hs-rating-lockup" aria-label="Valutazione 4,9 su 5 su Tripadvisor">
+                <strong>4,9</strong><span class="hs-rating-out-of">/ 5</span>
+                <span class="hs-rating-stars" aria-label="5 stelle su 5">★★★★★</span>
+            </div>
+            <a class="hs-review-cta" href="@tripUrl" target="_blank" rel="noopener noreferrer">Apri il profilo TripAdvisor<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></a>
         </div>
         <div class="hs-review-content">
             <div class="hs-review-stage review-stage" aria-live="polite" aria-atomic="true">
                 @for (var i = 0; i < recensioni.Length; i++)
                 {
                     <article class="hs-review @(i == 0 ? "is-active" : "")" data-review="@i" aria-hidden="@(i == 0 ? "false" : "true")">
-                        <p>@recensioni[i].Testo</p><div class="hs-review-author"><strong>@recensioni[i].Autore</strong><span>@recensioni[i].Data</span></div>
+                        <div class="hs-review-stars" aria-label="Valutazione 5 su 5">★★★★★</div>
+                        <h3>@recensioni[i].Titolo</h3>
+                        <blockquote>@recensioni[i].Testo</blockquote>
+                        <div class="hs-review-author"><strong>@recensioni[i].Autore</strong><span>Recensione su Tripadvisor</span></div>
                     </article>
                 }
             </div>
-            <div class="hs-review-bottom"><span>Sintesi delle recensioni su Tripadvisor</span><div class="hs-review-dots" role="group" aria-label="Scegli una recensione">@for (var i = 0; i < recensioni.Length; i++) { <button type="button" class="@(i == 0 ? "is-active" : "")" data-review-to="@i" aria-label="Leggi recensione @(i + 1)" aria-pressed="@(i == 0 ? "true" : "false")"><span></span></button> }</div></div>
+            <div class="hs-review-bottom"><span><span class="hs-review-bottom-brand">Tripadvisor</span> · Recensioni degli ospiti</span><div class="hs-review-dots" role="group" aria-label="Scegli una recensione">@for (var i = 0; i < recensioni.Length; i++) { <button type="button" class="@(i == 0 ? "is-active" : "")" data-review-to="@i" aria-label="Leggi recensione @(i + 1)" aria-pressed="@(i == 0 ? "true" : "false")"><span></span></button> }</div></div>
         </div>
     </div>
 </section>

@@ -36,6 +36,7 @@
 .hx-grid.is-enhanced {
     grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr);
     grid-template-rows: repeat(2, minmax(clamp(150px, 16vw, 214px), 1fr));
+    transition: grid-template-columns .72s cubic-bezier(.22, 1, .36, 1), grid-template-rows .72s cubic-bezier(.22, 1, .36, 1);
 }
 
 .hx-experience {
@@ -50,7 +51,17 @@
     border-radius: 14px;
     color: #fff;
     background: #124450;
+    transition: min-height .55s cubic-bezier(.22, 1, .36, 1), border-radius .35s ease, filter .35s ease;
 }
+
+.hx-grid.is-enhanced .hx-experience { view-transition-name: var(--hx-panel-name); }
+.hx-grid.is-enhanced .hx-copy { transition: padding .5s cubic-bezier(.22, 1, .36, 1); }
+.hx-grid.is-enhanced .hx-detail,
+.hx-grid.is-enhanced .hx-copy h3,
+.hx-grid.is-enhanced .hx-expanded { animation: hx-copy-in .5s cubic-bezier(.22, 1, .36, 1) both; }
+
+::view-transition-group(*) { animation-duration: .68s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: .34s; }
 
 .hx-grid.is-enhanced .hx-experience {
     grid-column: 2;
@@ -187,4 +198,17 @@
 @keyframes home-reveal {
     from { opacity: .55; transform: translateY(11px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hx-copy-in {
+    from { opacity: .35; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hx-grid.is-enhanced, .hx-grid.is-enhanced .hx-experience, .hx-grid.is-enhanced .hx-copy,
+    .hx-grid.is-enhanced .hx-detail, .hx-grid.is-enhanced .hx-copy h3, .hx-grid.is-enhanced .hx-expanded {
+        transition: none !important;
+        animation: none !important;
+    }
 }

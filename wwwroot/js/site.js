@@ -48,7 +48,7 @@
   const experiences = document.querySelector("[data-experiences]");
   if (experiences) {
     const cards = [...experiences.querySelectorAll(".hx-experience")];
-    const selectExperience = (index) => {
+    const updateExperience = (index) => {
       cards.forEach((card, i) => {
         const selected = i === index;
         card.classList.toggle("is-featured", selected);
@@ -58,14 +58,16 @@
     };
 
     cards.forEach((card, index) => {
+      card.style.setProperty("--hx-panel-name", `hx-experience-${index + 1}`);
       card.querySelector("[data-experience-select]").addEventListener("click", () => {
-        selectExperience(index);
+        if (document.startViewTransition) document.startViewTransition(() => updateExperience(index));
+        else updateExperience(index);
         card.querySelector("h3").focus({
           preventScroll: window.matchMedia("(min-width: 761px)").matches
         });
       });
     });
-    selectExperience(0);
+    updateExperience(0);
     experiences.classList.add("is-enhanced");
   }
 
@@ -110,10 +112,10 @@
 
   const reviewSlides = [...document.querySelectorAll("[data-review]")];
   const reviewDots = [...document.querySelectorAll("[data-review-to]")];
-  const reviewPrev = document.querySelector("[data-review-prev]");
-  const reviewNext = document.querySelector("[data-review-next]");
   if (reviewSlides.length > 1 && reviewDots.length === reviewSlides.length) {
     let active = 0;
+    let timer;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const showReview = (index) => {
       active = (index + reviewSlides.length) % reviewSlides.length;
       reviewSlides.forEach((slide, i) => {
@@ -127,8 +129,24 @@
         dot.setAttribute("aria-pressed", String(selected));
       });
     };
-    reviewDots.forEach((dot, i) => dot.addEventListener("click", () => showReview(i)));
-    reviewPrev?.addEventListener("click", () => showReview(active - 1));
-    reviewNext?.addEventListener("click", () => showReview(active + 1));
+    const startRotation = () => {
+      window.clearInterval(timer);
+      if (prefersReducedMotion) return;
+      timer = window.setInterval(() => {
+        if (document.visibilityState === "visible") showReview(active + 1);
+      }, 6500);
+    };
+    reviewDots.forEach((dot, i) => dot.addEventListener("click", () => {
+      showReview(i);
+      startRotation();
+    }));
+    const reviewContent = document.querySelector(".hs-review-content");
+    reviewContent?.addEventListener("mouseenter", () => window.clearInterval(timer));
+    reviewContent?.addEventListener("mouseleave", startRotation);
+    reviewContent?.addEventListener("focusin", () => window.clearInterval(timer));
+    reviewContent?.addEventListener("focusout", (event) => {
+      if (!reviewContent.contains(event.relatedTarget)) startRotation();
+    });
+    startRotation();
   }
 })();
