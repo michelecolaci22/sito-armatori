@@ -155,55 +155,6 @@
     color: #073a46;
 }
 
-.hs-gallery-dialog {
-    width: min(95vw, 1100px);
-    max-width: unset;
-    max-height: min(95vh, 95dvh);
-    padding: 0;
-    border: 1px solid #65878d;
-    border-radius: 12px;
-    background: #072b34;
-    color: #f4faf9;
-}
-
-.hs-gallery-dialog::backdrop { background: rgb(3 18 25 / .82); }
-html:has(.hs-gallery-dialog[open]) { overflow: hidden; }
-
-.hs-lightbox { padding: clamp(10px, 2.5vw, 22px); }
-.hs-lightbox-header, .hs-lightbox-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.hs-lightbox-header h2 { margin: 0; color: inherit; font-size: 1.35rem; }
-.hs-lightbox-image {
-    display: block;
-    width: 100%;
-    height: min(66vh, 66dvh);
-    margin-block: 10px;
-    object-fit: contain;
-}
-
-.hs-lightbox-footer > p { margin: 0; color: inherit; text-align: center; font-size: .9rem; }
-.hs-lightbox button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    flex-shrink: 0;
-    border: 1px solid #8dbbc1;
-    border-radius: 50%;
-    background: transparent;
-    color: inherit;
-    font-size: 1.35rem;
-    cursor: pointer;
-}
-
-.hs-lightbox button:hover { background: #1a525f; }
-
 .hs-review-layout {
     display: grid;
     grid-template-columns: .85fr 1.3fr;

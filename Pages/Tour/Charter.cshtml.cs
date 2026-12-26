@@ -24,8 +24,6 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
 
     public async Task<IActionResult> OnGetAvailabilityAsync(string? yacht, string? month, CancellationToken ct)
     {
-        if (!Enabled)
-            return StatusCode(StatusCodes.Status503ServiceUnavailable);
         if (!CharterFleet.Yachts.Any(option => option.Id == yacht)
             || !DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var from))
             return BadRequest();
@@ -39,10 +37,13 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
             var days = dates.Select(date => new
             {
                 date,
+                inWindow = CharterFleet.Slots.Any(slot => calendar.CanBook(date, slot)),
                 openSlots = CharterFleet.Slots.Where(slot => calendar.CanBook(date, slot)
                     && !CharterCalendar.IsOccupied(entries, yacht!, date, slot)).Select(slot => slot.Id).ToArray()
             }).ToArray();
-            return new JsonResult(new { days, minDate = MinDate, maxDate = MaxDate });
+            var rates = await calendar.RatesAsync(yacht!, from, ct);
+            var prices = rates == null ? null : CharterFleet.Slots.ToDictionary(slot => slot.Id, slot => rates.PriceFor(slot.Id));
+            return new JsonResult(new { days, prices, online = Enabled });
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -79,7 +80,7 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
         }
 
         var booking = new CharterEntry(Guid.NewGuid(), yacht.Id, Input.Date.Value, slot.Id, Input.Guests,
-            Input.Name.Trim(), Input.Email.Trim(), Input.Phone.Trim(), Input.Catering, Input.Champagne, yacht.PriceFor(slot));
+            Input.Name.Trim(), Input.Email.Trim(), Input.Phone.Trim(), Input.Catering, Input.Champagne, Input.QuotedPrice);
 
         try
         {
@@ -88,7 +89,7 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
                 Confirmation = booking.Id.ToString("N")[..12].ToUpperInvariant();
                 return RedirectToPage("/Tour/Charter", pageHandler: null, routeValues: null, fragment: "flotta");
             }
-            ErrorMessage = "Questa fascia non è più disponibile. Torna al calendario e scegli un altro orario.";
+            ErrorMessage = "Disponibilità o tariffa aggiornate. Torna al calendario e controlla la nuova proposta.";
             ModelState.AddModelError("Input.Slot", ErrorMessage);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -122,6 +123,9 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
 
         [Required(ErrorMessage = "Inserisci un numero di telefono."), Phone(ErrorMessage = "Il numero di telefono non è valido."), StringLength(30)]
         public string Phone { get; set; } = "";
+
+        [Range(1, int.MaxValue)]
+        public int QuotedPrice { get; set; }
 
         public bool Catering { get; set; }
         public bool Champagne { get; set; }

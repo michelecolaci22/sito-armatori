@@ -16,8 +16,35 @@ public class CharterModel(CharterCalendar calendar) : PageModel
     [BindProperty(SupportsGet = true)]
     public string? Month { get; set; }
 
-    [BindProperty]
-    public BlockInput Block { get; set; } = new();
+    [BindProperty(SupportsGet = true)]
+    public string Yacht { get; set; } = CharterFleet.Yachts[0].Id;
+    public MonthlyRates? Rates { get; private set; }
+
+    public async Task<IActionResult> OnPostRatesAsync(int morning, int afternoon, int fullDay, bool clear, CancellationToken ct)
+    {
+        if (!CharterFleet.Yachts.Any(y => y.Id == Yacht) ||
+            !DateOnly.TryParseExact(Month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month)
+            || month > MaxDate || month.AddMonths(1) <= MinDate)
+            return BadRequest();
+
+        if (!clear && (!ModelState.IsValid || morning <= 0 || afternoon <= 0 || fullDay <= 0))
+            ErrorMessage = "Inserisci tre importi interi positivi in euro.";
+        else
+        {
+            try
+            {
+                await calendar.SetRatesAsync(Yacht, month, clear ? null : new MonthlyRates(morning, afternoon, fullDay), ct);
+                Notice = clear ? "Tariffe su richiesta." : "Listino mensile aggiornato.";
+                return RedirectToPage(new { Month, Yacht });
+            }
+            catch (Exception error) when (IsStorageError(error))
+            {
+                ErrorMessage = "Salvataggio del listino non riuscito.";
+            }
+        }
+        await LoadCalendarAsync(ct);
+        return Page();
+    }
 
     [TempData]
     public string? Notice { get; set; }
@@ -33,12 +60,12 @@ public class CharterModel(CharterCalendar calendar) : PageModel
     public async Task OnGetAsync(CancellationToken cancellationToken) =>
         await LoadCalendarAsync(cancellationToken);
 
-    public async Task<IActionResult> OnPostBlockAsync(CancellationToken cancellationToken)
+    public async Task<IActionResult> OnPostBlockAsync(BlockInput block, CancellationToken cancellationToken)
     {
-        if (ModelState.IsValid && Block.Date is { } date)
+        if (ModelState.IsValid && block.Date is { } date)
         {
-            if (!CharterFleet.Yachts.Any(yacht => yacht.Id == Block.Yacht) ||
-                !CharterFleet.Slots.Any(slot => slot.Id == Block.Slot) ||
+            if (!CharterFleet.Yachts.Any(yacht => yacht.Id == Yacht) ||
+                !CharterFleet.Slots.Any(slot => slot.Id == block.Slot) ||
                 date < MinDate || date > MaxDate)
             {
                 ErrorMessage = "Scegli uno yacht, una fascia e una data valida.";
@@ -47,10 +74,10 @@ public class CharterModel(CharterCalendar calendar) : PageModel
             {
                 try
                 {
-                    if (await calendar.TryBlockAsync(Block.Yacht, date, Block.Slot, cancellationToken))
+                    if (await calendar.TryBlockAsync(Yacht, date, block.Slot, cancellationToken))
                     {
                         Notice = "Fascia bloccata.";
-                        return RedirectToPage(new { month = date.ToString("yyyy-MM", CultureInfo.InvariantCulture) });
+                        return RedirectToPage(new { Yacht, month = date.ToString("yyyy-MM", CultureInfo.InvariantCulture) });
                     }
                     ErrorMessage = "La fascia si sovrappone a una prenotazione o a un blocco esistente.";
                 }
@@ -61,6 +88,7 @@ public class CharterModel(CharterCalendar calendar) : PageModel
             }
         }
 
+        ErrorMessage ??= "Scegli una data e una fascia valida.";
         await LoadCalendarAsync(cancellationToken);
         return Page();
     }
@@ -74,7 +102,7 @@ public class CharterModel(CharterCalendar calendar) : PageModel
                 if (await calendar.RemoveAsync(entryId, cancellationToken))
                 {
                     Notice = "Voce rimossa dal calendario.";
-                    return RedirectToPage(new { month = Month });
+                    return RedirectToPage(new { Yacht, Month });
                 }
                 ErrorMessage = "La voce non è più presente nel calendario.";
             }
@@ -96,6 +124,7 @@ public class CharterModel(CharterCalendar calendar) : PageModel
 
     private async Task LoadCalendarAsync(CancellationToken cancellationToken)
     {
+        if (!CharterFleet.Yachts.Any(y => y.Id == Yacht)) Yacht = CharterFleet.Yachts[0].Id;
         SelectedMonth = DateOnly.TryParseExact(
             Month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month)
             ? month
@@ -105,7 +134,9 @@ public class CharterModel(CharterCalendar calendar) : PageModel
 
         try
         {
+            Rates = await calendar.RatesAsync(Yacht, SelectedMonth, cancellationToken);
             Entries = (await calendar.ListAsync(SelectedMonth, finalDay, cancellationToken))
+                .Where(entry => entry.Yacht == Yacht)
                 .OrderBy(entry => entry.Date)
                 .ThenBy(entry => entry.Yacht)
                 .ThenBy(entry => entry.Slot, StringComparer.Ordinal)
@@ -122,8 +153,6 @@ public class CharterModel(CharterCalendar calendar) : PageModel
 
     public class BlockInput
     {
-        [Required(ErrorMessage = "Scegli uno yacht.")]
-        public string Yacht { get; set; } = "";
 
         [Required(ErrorMessage = "Scegli una data.")]
         public DateOnly? Date { get; set; }

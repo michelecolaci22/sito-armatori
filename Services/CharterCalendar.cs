@@ -5,6 +5,17 @@ namespace WebAppColax.Services;
 public sealed record CharterEntry(Guid Id, string Yacht, DateOnly Date, string Slot, int Guests,
     string? Name, string? Email, string? Phone, bool Catering, bool Champagne, int BasePrice = 0);
 
+public sealed record MonthlyRates(int Morning, int Afternoon, int FullDay)
+{
+    public int PriceFor(string slot) => slot switch
+    {
+        "mattina" => Morning,
+        "pomeriggio" => Afternoon,
+        "fullday" => FullDay,
+        _ => throw new ArgumentOutOfRangeException(nameof(slot))
+    };
+}
+
 public sealed class CharterCalendar
 {
     private static readonly TimeZoneInfo LeucaTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Rome");
@@ -41,11 +52,45 @@ public sealed class CharterCalendar
         return (await ReadAsync(ct)).Where(entry => entry.Date >= from && entry.Date <= through).ToArray();
     }
 
+    private string RatesPath(string yacht, DateOnly month)
+    {
+        if (!CharterFleet.Yachts.Any(option => option.Id == yacht))
+            throw new ArgumentException("Yacht sconosciuto.", nameof(yacht));
+        return $"{_path}.{yacht}.{month:yyyy-MM}.rates.json";
+    }
+
+    public async Task<MonthlyRates?> RatesAsync(string yacht, DateOnly month, CancellationToken ct)
+    {
+        try
+        {
+            await using var stream = File.Open(RatesPath(yacht, month), FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            return await JsonSerializer.DeserializeAsync<MonthlyRates>(stream, cancellationToken: ct);
+        }
+        catch (IOException error) when (error is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return null;
+        }
+        catch (JsonException error)
+        {
+            throw new IOException("Listino illeggibile.", error);
+        }
+    }
+
+    public async Task SetRatesAsync(string yacht, DateOnly month, MonthlyRates? rates, CancellationToken ct)
+    {
+        if (rates != null && CharterFleet.Slots.Any(slot => rates.PriceFor(slot.Id) <= 0))
+            throw new ArgumentOutOfRangeException(nameof(rates));
+        await using var guard = await LockAsync(ct);
+        await WriteAsync(RatesPath(yacht, month), rates, ct);
+    }
+
     public async Task<bool> TryReserveAsync(CharterEntry booking, CancellationToken ct)
     {
         var slot = CharterFleet.Slots.Single(option => option.Id == booking.Slot);
         await using var guard = await LockAsync(ct);
-        return Enabled && CanBook(booking.Date, slot) && await AddIfFreeAsync(booking, slot, ct);
+        var rates = await RatesAsync(booking.Yacht, booking.Date, ct);
+        return Enabled && rates?.PriceFor(slot.Id) == booking.BasePrice
+            && CanBook(booking.Date, slot) && await AddIfFreeAsync(booking, slot, ct);
     }
 
     public async Task<bool> TryBlockAsync(string yacht, DateOnly date, string slot, CancellationToken ct)
@@ -65,7 +110,7 @@ public sealed class CharterCalendar
         if (entries.RemoveAll(entry => entry.Id == id) == 0)
             return false;
 
-        await WriteAsync(entries, ct);
+        await WriteAsync(_path, entries, ct);
         return true;
     }
 
@@ -82,7 +127,7 @@ public sealed class CharterCalendar
             return false;
 
         entries.Add(entry);
-        await WriteAsync(entries, ct);
+        await WriteAsync(_path, entries, ct);
         return true;
     }
 
@@ -122,9 +167,9 @@ public sealed class CharterCalendar
         }
     }
 
-    private async Task WriteAsync(List<CharterEntry> entries, CancellationToken ct)
+    private static async Task WriteAsync<T>(string path, T entries, CancellationToken ct)
     {
-        var temporary = _path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -132,7 +177,7 @@ public sealed class CharterCalendar
                 await JsonSerializer.SerializeAsync(stream, entries, cancellationToken: ct);
                 stream.Flush(flushToDisk: true);
             }
-            File.Move(temporary, _path, overwrite: true);
+            File.Move(temporary, path, overwrite: true);
         }
         finally
         {

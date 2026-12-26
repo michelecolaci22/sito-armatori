@@ -20,6 +20,9 @@
         return option;
     }
 
+    let request;
+    let monthKey;
+    let rates;
     function update() {
         const experience = selected(experienceOptions);
         const yacht = selected(yachtOptions);
@@ -30,7 +33,28 @@
         const capacity = Number(isCharter ? yacht.dataset.capacity : experience.dataset.capacity);
         const guests = guestInput.valueAsNumber;
         const validGuests = Number.isInteger(guests) && guests >= 1 && guests <= capacity;
-        const price = isCharter ? Number(yacht.dataset[slot.value]) : guests * Number(experience.dataset.perGuest);
+        const month = dateInput.value.slice(0, 7);
+        const key = isCharter && month ? yacht.value + month : "";
+        if (key !== monthKey) {
+            request?.abort();
+            monthKey = key;
+            rates = null;
+            if (key) {
+                request = new AbortController();
+                const url = new URL(form.dataset.calendar, location.href);
+                url.searchParams.set("month", month);
+                url.searchParams.set("yacht", yacht.value);
+                fetch(url, { signal: request.signal, cache: "no-store" })
+                    .then(response => response.ok ? response.json() : null)
+                    .then(data => {
+                        if (key !== monthKey) return;
+                        rates = data?.prices;
+                        update();
+                    })
+                    .catch(() => {});
+            }
+        }
+        const charterPrice = id => rates ? currency.format(rates[id]) : month ? "Su richiesta" : "Seleziona la data";
 
         yachtSection.hidden = !isCharter;
         summary("yacht-row").hidden = !isCharter;
@@ -43,10 +67,9 @@
             option.disabled = !hours;
             if (!hours) continue;
             row.querySelector("[data-slot-hours]").textContent = hours;
-            const amount = currency.format(isCharter ? Number(yacht.dataset[option.value]) : Number(experience.dataset.perGuest));
             row.querySelector("[data-slot-rate]").textContent = isCharter
-                ? amount
-                : `${experience.value === "grotte" ? "Da " : ""}${amount} a persona`;
+                ? charterPrice(option.value)
+                : experience.dataset.rate;
         }
 
         const date = dateInput.value && dateInput.validity.valid
@@ -56,7 +79,7 @@
         summary("yacht").textContent = yacht.dataset.name;
         summary("slot").textContent = hoursFor(slot);
         summary("date").textContent = date || "Da scegliere";
-        const priceText = validGuests ? currency.format(price) : "—";
+        const priceText = isCharter ? charterPrice(slot.value) : validGuests ? currency.format(guests * Number(experience.dataset.perGuest)) : "—";
         if (summary("price").textContent !== priceText) summary("price").textContent = priceText;
         summary("note").textContent = experience.dataset.estimateNote;
 

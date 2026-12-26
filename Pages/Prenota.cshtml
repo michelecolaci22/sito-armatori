@@ -8,22 +8,16 @@
     var euro = System.Globalization.CultureInfo.GetCultureInfo("it-IT");
     var experiences = new[]
     {
-        new { Id = "charter", Name = "Charter privato", Photo = "charter.jpg", Detail = "Yacht e skipper riservati al tuo gruppo.", Rate = "Da 500 € a gruppo", Max = 10, PerGuest = 0, EstimateNote = "Tariffa per l’intero yacht" },
+        new { Id = "charter", Name = "Charter privato", Photo = "charter.jpg", Detail = "Yacht e skipper riservati al tuo gruppo.", Rate = "Tariffe mensili", Max = 10, PerGuest = 0, EstimateNote = "Tariffa per l’intero yacht in base al mese scelto" },
         new { Id = "grotte", Name = "Grotte di Leuca", Photo = "grotte.jpg", Detail = "Costa di Leuca, soste bagno e aperitivo a bordo.", Rate = "Da 20 € a persona", Max = 20, PerGuest = 20, EstimateNote = "Da 20 € a persona, aperitivo a bordo incluso" },
-        new { Id = "grecia", Name = "Tour in Grecia", Photo = "grecia.jpg", Detail = "Una giornata tra Othonoi e Mathraki.", Rate = "180 € a persona", Max = 12, PerGuest = 180, EstimateNote = "180 € a persona, carburante, aperitivo e skipper inclusi" },
+        new { Id = "grecia", Name = "Tour in Grecia", Photo = "grecia.jpg", Detail = "Una giornata a Othonoi da Santa Maria di Leuca.", Rate = "200 € adulti · 180 € bambini 3–10 anni", Max = 12, PerGuest = 200, EstimateNote = "Stima a tariffa adulti (200 €). Per i bambini da 3 a 10 anni la quota è di 180 €. Carburante, aperitivo e skipper inclusi." },
     };
-    var yachts = new[]
-    {
-        new { Id = "awave", Name = "Awave 48 Luxury Open", Photo = "barca-01.jpg", Length = "15 m", Max = 10, Morning = 900, Afternoon = 950, Day = 1500 },
-        new { Id = "baia", Name = "Baia 44 Sport Cruiser", Photo = "barca-02.jpg", Length = "14 m", Max = 10, Morning = 750, Afternoon = 800, Day = 1300 },
-        new { Id = "cayman", Name = "Cayman 400 Walkaround", Photo = "barca-04.jpg", Length = "12,5 m", Max = 8, Morning = 600, Afternoon = 650, Day = 1050 },
-        new { Id = "dc11", Name = "DC 11 Flybridge Classic", Photo = "barca-03.jpg", Length = "12 m", Max = 10, Morning = 500, Afternoon = 550, Day = 850 },
-    };
+    var yachts = WebAppColax.Services.CharterFleet.Yachts;
     var slots = new[]
     {
         new { Id = "mattina", Name = "Mattina", CharterHours = "10:00 – 14:00", CavesHours = "10:00 – 13:30", GreeceHours = "" },
         new { Id = "pomeriggio", Name = "Pomeriggio", CharterHours = "14:30 – 18:30", CavesHours = "14:30 – 18:00", GreeceHours = "" },
-        new { Id = "fullday", Name = "Giornata intera", CharterHours = "10:00 – 18:00", CavesHours = "", GreeceHours = "08:30 – 19:30" },
+        new { Id = "fullday", Name = "Giornata intera", CharterHours = "10:00 – 18:00", CavesHours = "", GreeceHours = "09:00 da Leuca · 18:00 da Fanò" },
     };
     var selection = experiences.FirstOrDefault(item => item.Id == Model.Input.TipoEsperienza) ?? experiences[0];
     var yachtSelection = yachts.FirstOrDefault(item => item.Id == Model.Input.YachtSelezionato) ?? yachts[0];
@@ -42,18 +36,11 @@
         };
     }
 
-    int CharterPrice(string slotId) => slotId switch
-    {
-        "pomeriggio" => yachtSelection.Afternoon,
-        "fullday" => yachtSelection.Day,
-        _ => yachtSelection.Morning
-    };
-
     var guests = Model.Input.Persone;
     var charter = selection.Id == "charter";
-    var capacity = charter ? yachtSelection.Max : selection.Max;
+    var capacity = charter ? yachtSelection.Guests : selection.Max;
     var validGuests = guests >= 1 && guests <= capacity;
-    var estimate = charter ? CharterPrice(slotSelection.Id) : guests * selection.PerGuest;
+    var estimate = guests * selection.PerGuest;
     var minDate = DateTime.Today.ToString("yyyy-MM-dd");
     var maxDate = DateTime.Today.AddMonths(12).ToString("yyyy-MM-dd");
 }
@@ -67,7 +54,7 @@
 </header>
 
 <div class="wrap inner-section booking-page">
-    <form method="post" asp-page="/Prenota" asp-fragment="form-prenota" id="form-prenota" class="booking-form">
+    <form method="post" asp-page="/Prenota" asp-fragment="form-prenota" id="form-prenota" data-calendar="@Url.Page("/Tour/Charter", "Availability")" class="booking-form">
         @if (Model.Esito == "ok")
         {
             <div class="inner-status booking-feedback" role="status">
@@ -98,7 +85,7 @@
                             {
                                 <label class="booking-choice booking-choice-photo">
                                     <input asp-for="Input.TipoEsperienza" id="booking-exp-@item.Id" type="radio" value="@item.Id" required
-                                           data-name="@item.Name" data-capacity="@item.Max" data-per-guest="@item.PerGuest" data-estimate-note="@item.EstimateNote" />
+                                           data-name="@item.Name" data-capacity="@item.Max" data-per-guest="@item.PerGuest" data-rate="@item.Rate" data-estimate-note="@item.EstimateNote" />
                                     <img src="@Url.Content($"~/img/servizi/{item.Photo}")" alt="" loading="lazy" decoding="async" />
                                     <span class="booking-choice-text">
                                         <strong>@item.Name</strong>
@@ -124,12 +111,11 @@
                             {
                                 <label class="booking-choice booking-choice-yacht">
                                     <input asp-for="Input.YachtSelezionato" id="booking-yacht-@item.Id" type="radio" value="@item.Id" required
-                                           data-name="@item.Name" data-capacity="@item.Max" data-mattina="@item.Morning" data-pomeriggio="@item.Afternoon" data-fullday="@item.Day" />
+                                           data-name="@item.Name" data-capacity="@item.Guests" />
                                     <img src="@Url.Content($"~/img/barche/{item.Photo}")" alt="" loading="lazy" decoding="async" />
                                     <span class="booking-choice-text">
                                         <strong>@item.Name</strong>
-                                        <span>@item.Length · @item.Max ospiti</span>
-                                        <b>Da @item.Morning.ToString("C0", euro)</b>
+                                        <span>@item.Length · @item.Guests ospiti</span>
                                     </span>
                                 </label>
                             }
@@ -149,7 +135,7 @@
                                     <input asp-for="Input.FasciaOraria" id="booking-slot-@slot.Id" type="radio" value="@slot.Id" required
                                            data-hours-charter="@slot.CharterHours" data-hours-grotte="@slot.CavesHours" data-hours-grecia="@slot.GreeceHours" />
                                     <span class="booking-choice-text"><strong>@slot.Name</strong><span data-slot-hours>@hours</span></span>
-                                    <b class="booking-slot-rate" data-slot-rate>@(charter ? CharterPrice(slot.Id).ToString("C0", euro) : selection.Rate)</b>
+                                    <b class="booking-slot-rate" data-slot-rate>@selection.Rate</b>
                                 </label>
                             }
                         </div>
@@ -210,7 +196,7 @@
                     <h2 id="booking-summary-title">La tua richiesta</h2>
                     <div class="booking-estimate" aria-live="polite" aria-atomic="true">
                         <span>Totale indicativo</span>
-                        <strong data-summary="price">@(validGuests ? estimate.ToString("C0", euro) : "—")</strong>
+                        <strong data-summary="price">@(charter ? "Seleziona la data" : validGuests ? estimate.ToString("C0", euro) : "—")</strong>
                     </div>
                     <p data-summary="note">@selection.EstimateNote</p>
                 </div>

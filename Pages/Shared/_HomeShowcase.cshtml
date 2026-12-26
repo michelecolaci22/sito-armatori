@@ -68,20 +68,7 @@
             }
         </div>
     </div>
-    <dialog class="hs-gallery-dialog" aria-labelledby="hs-lightbox-title">
-        <div class="hs-lightbox">
-            <header class="hs-lightbox-header">
-                <h2 id="hs-lightbox-title">Foto da bordo</h2>
-                <button type="button" aria-label="Chiudi la foto" data-gallery-close autofocus>×</button>
-            </header>
-            <img class="hs-lightbox-image" alt="" />
-            <div class="hs-lightbox-footer">
-                <button type="button" aria-label="Foto precedente" data-gallery-prev>←</button>
-                <p data-gallery-caption aria-live="polite"></p>
-                <button type="button" aria-label="Foto successiva" data-gallery-next>→</button>
-            </div>
-        </div>
-    </dialog>
+    <partial name="_PhotoDialog" model="@("Foto da bordo")" />
 </section>
 
 <section class="hs-reviews" id="recensioni" aria-labelledby="hs-reviews-title">

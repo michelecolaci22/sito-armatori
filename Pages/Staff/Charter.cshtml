@@ -35,52 +35,78 @@
         <p class="inner-status inner-status-error" role="alert">@error</p>
     }
 
-    <section class="inner-panel" aria-labelledby="staff-block-title">
-        <h2 id="staff-block-title">Blocca una fascia</h2>
-        <form method="post" asp-page-handler="Block" class="staff-form">
-            <input type="hidden" name="Month" value="@Model.MonthValue" />
-            <label class="inner-field">
-                <span>Yacht</span>
-                <select asp-for="Block.Yacht" required>
-                    <option value="">Scegli lo yacht</option>
-                    @foreach (var yacht in CharterFleet.Yachts)
+    <form method="get" class="staff-controls">
+        <label class="inner-field">Yacht
+            <select name="Yacht">
+                @foreach (var boat in CharterFleet.Yachts)
+                {
+                    <option value="@boat.Id" selected="@(boat.Id == Model.Yacht)">@boat.Name</option>
+                }
+            </select>
+        </label>
+        <label class="inner-field">Mese<input name="Month" type="month" value="@Model.MonthValue" required /></label>
+        <button class="inner-button" type="submit">Mostra calendario</button>
+    </form>
+    <section class="inner-panel staff-board">
+        <h2>@CharterFleet.Yachts.First(y => y.Id == Model.Yacht).Name · @Model.SelectedMonth.ToString("MMMM yyyy", locale)</h2>
+        <div class="staff-days">
+            @foreach (var day in new[] { "Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom" })
+            {
+                <strong>@day</strong>
+            }
+            @for (var i = 0; i < ((int)Model.SelectedMonth.DayOfWeek + 6) % 7; i++)
+            {
+                <span></span>
+            }
+            @for (var i = 0; i < DateTime.DaysInMonth(Model.SelectedMonth.Year, Model.SelectedMonth.Month); i++)
+            {
+                var date = Model.SelectedMonth.AddDays(i);
+                var busy = Model.Entries.Where(e => e.Date == date).ToArray();
+                var occupiedCount = CharterFleet.Slots.Take(2).Count(slot => CharterCalendar.IsOccupied(busy, Model.Yacht, date, slot));
+                var state = occupiedCount switch { 2 => "booked", 1 => "partial", _ => "available" };
+                <button type="button" class="@state" data-day="@date.ToString("yyyy-MM-dd")" disabled="@(date < Model.MinDate || date > Model.MaxDate)">
+                    @date.Day
+                    @foreach (var slot in CharterFleet.Slots.Take(2))
                     {
-                        <option value="@yacht.Id">@yacht.Name</option>
+                        var occupied = CharterCalendar.IsOccupied(busy, Model.Yacht, date, slot);
+                        <i class="@(occupied ? "busy" : "")" aria-label="@slot.Label @(occupied ? "occupata" : "libera")"></i>
                     }
-                </select>
-                <span asp-validation-for="Block.Yacht" class="inner-error"></span>
-            </label>
-            <label class="inner-field">
-                <span>Giorno</span>
-                <input asp-for="Block.Date" asp-format="{0:yyyy-MM-dd}" type="date" min="@Model.MinDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" max="@Model.MaxDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" required />
-                <span asp-validation-for="Block.Date" class="inner-error"></span>
-            </label>
-            <label class="inner-field">
-                <span>Fascia oraria</span>
-                <select asp-for="Block.Slot" required>
-                    <option value="">Scegli l’orario</option>
+                </button>
+            }
+        </div>
+        <p>Verde: disponibile · Arancione: solo mezza giornata · Rosso: prenotato o bloccato. Le due barre indicano mattina e pomeriggio. Seleziona un giorno per bloccare una fascia.</p>
+        <form method="post" asp-page-handler="Block" class="staff-controls">
+            <input type="hidden" name="Month" value="@Model.MonthValue" />
+            <input type="hidden" name="Yacht" value="@Model.Yacht" />
+            <label class="inner-field">Giorno<input name="block.Date" type="date" min="@Model.MinDate.ToString("yyyy-MM-dd")" max="@Model.MaxDate.ToString("yyyy-MM-dd")" required /></label>
+            <label class="inner-field">Fascia
+                <select name="block.Slot" required>
                     @foreach (var slot in CharterFleet.Slots)
                     {
                         <option value="@slot.Id">@slot.Label · @slot.Time</option>
                     }
                 </select>
-                <span asp-validation-for="Block.Slot" class="inner-error"></span>
             </label>
-            <button class="inner-button" type="submit">Blocca fascia</button>
+            <button type="submit" class="inner-button">Blocca fascia</button>
         </form>
     </section>
-
-    <section aria-labelledby="staff-month-title">
-        <div class="staff-heading staff-month-heading">
-            <h2 class="inner-heading" id="staff-month-title">Impegni di @Model.SelectedMonth.ToString("MMMM yyyy", locale)</h2>
-            <form method="get" class="staff-month">
-                <label class="inner-field">
-                    <span>Mese</span>
-                    <input name="Month" type="month" value="@Model.MonthValue" required />
-                </label>
-                <button class="inner-button inner-button-secondary" type="submit">Mostra mese</button>
+    @if (Model.SelectedMonth <= Model.MaxDate && Model.SelectedMonth.AddMonths(1) > Model.MinDate)
+    {
+        <section class="inner-panel">
+            <h2>Tariffe di @Model.SelectedMonth.ToString("MMMM yyyy", locale) · @CharterFleet.Yachts.First(y => y.Id == Model.Yacht).Name</h2>
+            <form method="post" asp-page-handler="Rates" class="staff-controls">
+                <input type="hidden" name="Month" value="@Model.MonthValue" />
+                <input type="hidden" name="Yacht" value="@Model.Yacht" />
+                <label class="inner-field">Mattina (€)<input type="number" min="1" name="morning" value="@Model.Rates?.Morning" required /></label>
+                <label class="inner-field">Pomeriggio (€)<input type="number" min="1" name="afternoon" value="@Model.Rates?.Afternoon" required /></label>
+                <label class="inner-field">Giornata (€)<input type="number" min="1" name="fullDay" value="@Model.Rates?.FullDay" required /></label>
+                <button class="inner-button">Salva tariffe</button>
+                <button class="inner-button inner-button-secondary" name="clear" value="true" formnovalidate>Imposta su richiesta</button>
             </form>
-        </div>
+        </section>
+    }
+    <section aria-labelledby="staff-month-title">
+        <h2 class="inner-heading" id="staff-month-title">Prenotazioni e blocchi</h2>
         @if (Model.Entries.Count == 0 && Model.ErrorMessage == null)
         {
             <p>Nessuna prenotazione o fascia bloccata in questo mese.</p>
@@ -102,6 +128,7 @@
                         @if (entry.Name is { } name)
                         {
                             <div>
+                                <p>@(entry.BasePrice > 0 ? $"{entry.BasePrice} €" : "Tariffa non registrata")</p>
                                 <p><strong>@name</strong> · @entry.Guests ospiti</p>
                                 <ul class="staff-contacts">
                                     @if (!string.IsNullOrEmpty(entry.Email))
@@ -125,6 +152,7 @@
                             <p>Con la conferma, la fascia torna disponibile nel calendario.</p>
                             <form method="post" asp-page-handler="Remove">
                                 <input type="hidden" name="Month" value="@Model.MonthValue" />
+                                <input type="hidden" name="Yacht" value="@Model.Yacht" />
                                 <input type="hidden" name="entryId" value="@entry.Id" />
                                 <button class="inner-button" type="submit">@(entry.Name == null ? "Conferma rimozione" : "Conferma annullamento")</button>
                             </form>
@@ -135,3 +163,13 @@
         }
     </section>
 </div>
+
+@section Scripts {
+    <script>
+        const dateField = document.querySelector('[name="block.Date"]');
+        document.querySelectorAll('[data-day]').forEach(button => button.addEventListener('click', () => {
+            dateField.value = button.dataset.day;
+            dateField.focus();
+        }));
+    </script>
+}

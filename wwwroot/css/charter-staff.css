@@ -57,3 +57,22 @@
     .staff-form { grid-template-columns: minmax(0, 1fr); }
     .staff-form .inner-button { margin-top: 0; }
 }
+
+.staff-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; }
+.staff-controls label { flex: 1 1 135px; min-width: 0; }
+.staff-days { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 5px; text-align: center; }
+.staff-days button { border: 1px solid var(--line); background: white; border-radius: 6px; padding: 6px 0; color: var(--ink); cursor: pointer; }
+.staff-days button:disabled { opacity: .48; }
+.staff-days button:hover:enabled { background: #dcebea; }
+.staff-days i { display: inline-block; width: 22%; height: 5px; margin-left: 4px; background: #087b78; border-radius: 4px; }
+.staff-days i.busy { background: #b94126; height: 9px; }
+.staff-board p { margin: 14px 0; }
+@media(max-width:650px) {
+    .staff-days { font-size: .8rem; }
+    .staff-days i { display: block; width: 65%; margin: 3px auto; }
+}
+
+.staff-days button.available { background: #e3f5ef; color: #095847; }
+.staff-days button.partial { background: #ffebcf; color: #853b00; }
+.staff-days button.booked { background: #ffe1e1; color: #9c2025; }
+.staff-days button:hover:enabled { outline: 2px solid var(--ink); }

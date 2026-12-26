@@ -166,7 +166,7 @@ public class PrenotaModel : PageModel
 
         var fasciaTesto = Input.TipoEsperienza switch
         {
-            "grecia" => "Giornata intera (08:30 – 19:30)",
+            "grecia" => "Giornata intera (09:00 da Leuca · 18:00 da Fanò)",
             "grotte" when Input.FasciaOraria == "pomeriggio" => "Pomeriggio (14:30 – 18:00)",
             "grotte" => "Mattina (10:00 – 13:30)",
             _ => Input.FasciaOraria switch

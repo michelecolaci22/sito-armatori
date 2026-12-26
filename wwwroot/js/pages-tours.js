@@ -1,9 +1,23 @@
 (() => {
   const wizard = document.querySelector("[data-charter]");
   if (!wizard) return;
+  wizard.querySelectorAll("[data-profile]").forEach(profile => {
+    const main = profile.querySelector("[data-boat-main]");
+    const thumbs = profile.querySelectorAll(".charter-thumbs button");
+    thumbs.forEach(button => button.addEventListener("click", () => {
+      const photo = button.querySelector("img");
+      main.src = photo.src;
+      main.alt = photo.alt;
+      thumbs.forEach(thumb => thumb.setAttribute("aria-pressed", String(thumb === button)));
+    }));
+  });
 
+  const quote = wizard.elements.namedItem("Input.QuotedPrice");
+  const inquiry = wizard.querySelector("[data-inquiry]");
+  const proceed = wizard.querySelector("[data-charter-next]");
+  let prices;
+  let online = false;
   const steps = [...wizard.querySelectorAll("[data-charter-step]")];
-  const indicators = [...wizard.querySelectorAll("[data-charter-indicator]")];
   const yachts = [...wizard.querySelectorAll('input[name="Input.Yacht"]')];
   const slots = [...wizard.querySelectorAll('input[name="Input.Slot"]')];
   const dateInput = wizard.elements.namedItem("Input.Date");
@@ -48,14 +62,8 @@
   function showStep(index, focus = true) {
     activeStep = index;
     steps.forEach((step, position) => { step.hidden = position !== index; });
-    indicators.forEach((indicator, position) => {
-      if (position === index) indicator.setAttribute("aria-current", "step");
-      else indicator.removeAttribute("aria-current");
-      indicator.classList.toggle("is-complete", position < index);
-    });
-
-    if (index === 1) loadMonth();
-    if (index === 3) updateReview();
+    if (index === 0) loadMonth();
+    if (index === 2) updateReview();
     if (focus) steps[index].querySelector("h3").focus();
   }
 
@@ -65,19 +73,30 @@
     print("yacht-description", yacht.dataset.description);
     guests.max = yacht.dataset.guests;
     print("guest-limit", `Fino a ${yacht.dataset.guests} ospiti a bordo.`);
-    wizard.querySelectorAll("[data-price-for]").forEach(price => {
-      price.textContent = currency.format(Number(yacht.dataset[price.dataset.priceFor]));
+    wizard.querySelectorAll("[data-profile]").forEach(profile => {
+      profile.hidden = profile.dataset.profile !== yacht.value;
     });
   }
 
   function updateSlots() {
     const day = availability.get(dateInput.value);
+    wizard.querySelectorAll("[data-price-for]").forEach(price => {
+      price.textContent = prices ? currency.format(prices[price.dataset.priceFor]) : "Su richiesta";
+    });
     slots.forEach(slot => {
       const open = day?.includes(slot.value);
       slot.disabled = !open;
       if (day && !open) slot.checked = false;
       slot.closest("label").querySelector("[data-slot-state]").textContent = day && !open ? "Non prenotabile" : "";
     });
+    const slot = selectedSlot();
+    quote.value = slot && prices ? prices[slot.value] : "";
+    const direct = online && !!prices;
+    inquiry.hidden = direct;
+    proceed.hidden = !direct;
+    const when = dateInput.value ? formattedDay.format(localDate(dateInput.value)) : formattedMonth.format(localDate(month));
+    const message = `Buongiorno, vorrei chiedere disponibilità e prezzo per ${selectedYacht().dataset.name}, ${when}${slot ? ", " + slot.dataset.label : ""}.`;
+    inquiry.href = "https://wa.me/393287451542?text=" + encodeURIComponent(message);
     print("slot-date", dateInput.value ? formattedDay.format(localDate(dateInput.value)) : "Seleziona un giorno per visualizzare gli orari.");
   }
 
@@ -94,7 +113,7 @@
     const [year, number] = month.split("-").map(Number);
     const offset = (first.getDay() + 6) % 7;
     const length = new Date(year, number, 0).getDate();
-    const dayByDate = new Map(days.map(day => [day.date, day.openSlots]));
+    const dayByDate = new Map(days.map(day => [day.date, day]));
     const fragment = document.createDocumentFragment();
 
     for (let blank = 0; blank < offset; blank++) {
@@ -104,13 +123,29 @@
     }
     for (let day = 1; day <= length; day++) {
       const iso = `${month}-${pad(day)}`;
-      const open = iso >= wizard.dataset.minDate && iso <= wizard.dataset.maxDate && dayByDate.get(iso)?.length > 0;
+      const info = dayByDate.get(iso);
+      const open = info?.openSlots.length > 0;
+      const halfDay = open && !info.openSlots.includes("fullday");
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = day;
       button.disabled = !open;
       button.setAttribute("aria-pressed", String(dateInput.value === iso));
-      button.setAttribute("aria-label", `${formattedDay.format(localDate(iso))}${open ? "" : ", non prenotabile"}`);
+      let status = "non prenotabile";
+      if (info?.inWindow) {
+        if (!open) {
+          button.className = "booked";
+          status = "prenotato";
+        } else if (halfDay) {
+          button.className = "partial";
+          status = info.openSlots.includes("mattina") ? "solo mattina" : "solo pomeriggio";
+        } else {
+          button.className = "available";
+          status = "disponibile";
+        }
+      }
+      button.setAttribute("aria-label", formattedDay.format(localDate(iso)) + ", " + status);
+      button.title = status;
       if (open) button.addEventListener("click", () => selectDay(iso, button));
       fragment.append(button);
     }
@@ -132,6 +167,9 @@
     retry.hidden = true;
     daysGrid.setAttribute("aria-busy", "true");
     calendarStatus.textContent = "Caricamento del calendario…";
+    availability.clear();
+    prices = null;
+    updateSlots();
     renderMonth([]);
 
     try {
@@ -139,13 +177,15 @@
       if (!response.ok) throw new Error("Calendario non disponibile");
       const data = await response.json();
       if (currentRequest.signal.aborted) return;
+      prices = data.prices;
+      online = data.online;
       data.days.forEach(day => availability.set(day.date, day.openSlots));
       renderMonth(data.days);
       updateSlots();
       calendarStatus.textContent = data.days.some(day => day.openSlots.length)
-        ? "I giorni barrati non sono prenotabili."
+        ? ""
         : "Nessuna fascia prenotabile in questo mese.";
-      if (activeStep === 3) updateReview();
+      if (activeStep === 2) updateReview();
     } catch {
       if (currentRequest.signal.aborted) return;
       calendarStatus.textContent = "Non è stato possibile caricare il calendario.";
@@ -158,13 +198,15 @@
   function changeMonth(direction) {
     const date = localDate(month);
     date.setMonth(date.getMonth() + direction);
+    dateInput.value = "";
+    slots.forEach(slot => slot.checked = false);
     month = dateValue(date).slice(0, 7);
     loadMonth();
   }
 
   function hasBookableSelection() {
     const slot = selectedSlot();
-    return Boolean(slot && !slot.disabled && availability.get(dateInput.value)?.includes(slot.value));
+    return Boolean(prices && online && slot && !slot.disabled && availability.get(dateInput.value)?.includes(slot.value));
   }
 
   function updateReview() {
@@ -178,7 +220,7 @@
     print("review-date", dateInput.value ? formattedDay.format(localDate(dateInput.value)) : "Da scegliere");
     print("review-slot", slot ? `${slot.dataset.label} · ${slot.dataset.time}` : "Da scegliere");
     print("review-extras", extras.join(", ") || "Nessuna preferenza");
-    print("review-price", slot ? currency.format(Number(yacht.dataset[slot.value])) : "Da scegliere");
+    print("review-price", slot && prices ? currency.format(prices[slot.value]) : "Da verificare");
   }
 
   prev.addEventListener("click", () => changeMonth(-1));
@@ -191,14 +233,14 @@
       dateInput.value = "";
       slots.forEach(slot => { slot.checked = false; });
       updateYachtDetails();
-      updateSlots();
+      loadMonth();
     });
   });
-  slots.forEach(slot => slot.addEventListener("change", () => showError(dateError, "")));
+  slots.forEach(slot => slot.addEventListener("change", () => { updateSlots(); showError(dateError, ""); }));
 
   wizard.querySelectorAll("[data-charter-next]").forEach(button => {
     button.addEventListener("click", () => {
-      if (activeStep === 1 && !hasBookableSelection()) {
+      if (activeStep === 0 && !hasBookableSelection()) {
         showError(dateError, "Scegli un giorno e una fascia prenotabile.");
         return;
       }
@@ -209,7 +251,7 @@
     button.addEventListener("click", () => showStep(activeStep - 1));
   });
   wizard.addEventListener("submit", event => {
-    if (activeStep !== 3) {
+    if (activeStep !== 2) {
       event.preventDefault();
       return;
     }
@@ -226,10 +268,10 @@
   });
 
   updateYachtDetails();
-  const initialStep = wizard.dataset.initialStep === "4" ? 3 : 0;
+  const initialStep = wizard.dataset.initialStep === "3" ? 2 : 0;
   wizard.hidden = false;
   showStep(initialStep, false);
-  if (initialStep === 3) {
+  if (initialStep === 2) {
     wizard.querySelector("[data-server-error]")?.focus();
     if (dateInput.value) loadMonth();
   }
