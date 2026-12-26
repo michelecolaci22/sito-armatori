@@ -1,8 +1,21 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using WebAppColax.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// The managed preview environment may not allow writes to the Windows user
+// profile. Keep local antiforgery/authentication keys in a writable temp folder.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Logging.ClearProviders();
+    builder.Logging.AddConsole();
+    var dataProtectionPath = Path.Combine(builder.Environment.ContentRootPath, ".local-data-protection-keys");
+    Directory.CreateDirectory(dataProtectionPath);
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionPath));
+}
 
 // Add services to the container.
 builder.Services.AddRazorPages();

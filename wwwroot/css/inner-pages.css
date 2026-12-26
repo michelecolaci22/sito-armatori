@@ -187,3 +187,29 @@ body:not(.has-cover) main { min-height: 60vh; }
     .contact-form { grid-template-columns: 1fr; }
     .contact-map { min-height: 215px; }
 }
+
+.page-heading {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: end;
+    gap: clamp(24px, 5vw, 80px);
+    padding-block: clamp(32px, 5vw, 68px) clamp(24px, 3vw, 40px);
+    border-bottom: 1px solid var(--line);
+}
+.page-heading h1 {
+    margin: 0;
+    color: var(--ink);
+    font: 500 clamp(2.45rem, 5vw, 4.5rem)/1.02 var(--serif);
+    letter-spacing: -.045em;
+    text-wrap: balance;
+}
+.page-heading-copy p {
+    max-width: 52ch;
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+.page-heading-copy .inner-button { margin-top: 14px; }
+@media (max-width: 760px) {
+    .page-heading { grid-template-columns: 1fr; gap: 14px; }
+}

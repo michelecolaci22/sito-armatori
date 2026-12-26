@@ -343,17 +343,6 @@
     color: var(--ink);
 }
 
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) {
-    background: rgb(6 44 54 / .94);
-    color: #fff;
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-}
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav { background: transparent; }
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav a { color: #fff; }
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav .nav-contact { border-color: rgb(255 255 255 / .66); }
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav .nav-contact:hover { background: rgb(255 255 255 / .14); }
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) .burger span { background: #fff; }
 
 .greece-hero {
     position: relative;
@@ -615,9 +604,6 @@ body.has-cover:has(.greece-page) .site-header:not(.scrolled) .burger span { back
 .greece-charter-link:hover { gap: 18px; border-color: #fff; color: #fff; }
 .greece-charter-link:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
 
-@media (max-width: 960px) {
-    body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav { background: rgb(6 44 54 / .98); }
-}
 
 @media (max-width: 850px) {
     .greece-day-layout { grid-template-columns: minmax(0, 1fr) minmax(250px, .74fr); gap: 30px; }
@@ -672,25 +658,6 @@ body.has-cover:has(.greece-page) .site-header:not(.scrolled) .burger span { back
 .charter-offline-yacht small { color: var(--muted); font-size: .78rem; font-weight: 500; }
 
 /* Greece page refinements */
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) {
-    background: transparent;
-    color: #fff;
-    border-bottom-color: transparent;
-    box-shadow: none;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-}
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav { background: transparent; }
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) .burger span { background: #fff; }
-@media (min-width: 961px) {
-    body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav a { color: #fff; }
-    body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav .nav-contact { border-color: rgb(255 255 255 / .66); }
-    body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav .nav-contact:hover { background: rgb(255 255 255 / .14); }
-}
-@media (max-width: 960px) {
-    body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav { background: #f5f8f7; }
-    body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav a { color: var(--ink); }
-}
 
 .greece-hero-route { width: min(100%, 1280px); margin-inline: auto; padding-inline: 0; }
 .greece-route-stops h3 {
@@ -713,12 +680,6 @@ body.has-cover:has(.greece-page) .site-header:not(.scrolled) .burger span { back
     background: linear-gradient(180deg, rgb(4 35 43 / .42) 0%, transparent 26%),
         linear-gradient(90deg, rgb(4 35 43 / .88) 0%, rgb(4 35 43 / .64) 46%, rgb(4 35 43 / .05) 100%),
         linear-gradient(0deg, rgb(4 35 43 / .55), transparent 30%);
-}
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) { background: rgb(6 44 54 / .18); }
-body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav { background: transparent; }
-main:has(> .greece-page) { padding-top: 0; }
-@media (max-width: 960px) {
-    body.has-cover:has(.greece-page) .site-header:not(.scrolled) nav { background: #f5f8f7; }
 }
 
 @media (max-width: 850px) {

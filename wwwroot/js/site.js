@@ -19,16 +19,34 @@
   }
 
   const hero = document.querySelector(".cover");
+  const headerCover = hero ?? document.querySelector("#main .inner-hero");
   if (header) {
     const updateHeader = () => {
-      const pastHero = hero
-        ? hero.getBoundingClientRect().bottom <= header.offsetHeight
+      const pastHero = headerCover
+        ? headerCover.getBoundingClientRect().bottom <= header.offsetHeight
         : window.scrollY > 12;
       header.classList.toggle("scrolled", pastHero);
     };
     updateHeader();
     window.addEventListener("scroll", updateHeader, { passive: true });
     window.addEventListener("resize", updateHeader);
+  }
+
+  if ("IntersectionObserver" in window &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("section-enter");
+        revealObserver.unobserve(entry.target);
+      }
+    }, { rootMargin: "0px 0px -24px 0px" });
+
+    const sections = document.querySelectorAll(
+      "#main section:not(.cover):not(form section):not(section section), " +
+      "#main .cover-inner, #main .inner-hero-content, #main .booking-step"
+    );
+    sections.forEach((section) => revealObserver.observe(section));
   }
 
   if (hero) {

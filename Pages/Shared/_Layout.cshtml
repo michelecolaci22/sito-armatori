@@ -45,7 +45,7 @@
     </script>
     <script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
 </head>
-<body class="@(ViewData["Cover"] != null ? "has-cover" : "")">
+<body class="@(ViewData["Cover"] != null || ViewData["InnerCover"] != null ? "has-cover" : "")">
     <a class="skip" href="#main">Vai al contenuto</a>
     <header class="site-header">
         <a class="logo" asp-page="/Index" aria-label="Armatori Salentini – Home"><img src="~/img/logo.png" alt="Armatori Salentini" width="186" height="44" /></a>

@@ -364,3 +364,4 @@ FodyWeavers.xsd
 
 # Private charter calendar and lock files
 /.charter-data/
+/.local-data-protection-keys/

@@ -2,26 +2,17 @@
 @model WebAppColax.Pages.Tour.GreciaModel
 @{
     ViewData["PageStyles"] = "~/css/pages-tours.css";
-    ViewData["Cover"] = true;
     ViewData["Title"] = "Tour in Grecia da Leuca · Othonoi | Armatori Salentini";
     ViewData["Description"] = "Una giornata in barca da Santa Maria di Leuca a Othonoi, con soste per il bagno a Calypso e Fanò. Oppure un charter esclusivo in Grecia, progettato su misura.";
-    const string othoniAerial = "https://visit.corfu.gr/web-assets/uploads/2020/12/DJI_0866-scaled.jpg";
     const string othoniCove = "https://visit.corfu.gr/web-assets/uploads/2020/12/OU164457b-scaled.jpg";
     const string othoniBeach = "https://visit.corfu.gr/web-assets/uploads/2021/03/IMG_1554.jpg";
 }
 
 <div class="greece-page">
-    <header class="greece-hero" aria-labelledby="greece-title">
-        <img class="greece-hero-image" src="@othoniAerial" alt="Vista aerea del mare turchese e della costa verde di Othonoi" fetchpriority="high" />
-        <div class="wrap greece-hero-content">
-            <h1 id="greece-title">Othonoi.<br />Dall’altra parte del blu.</h1>
-            <p>Da Santa Maria di Leuca alle isole Diapontie: una giornata in mare, una baia dopo l’altra, fino a Fanò.</p>
-            <div class="greece-hero-actions">
-                <a class="inner-button" href="#tour-giornaliero">Scopri il tour <span aria-hidden="true">↓</span></a>
-            </div>
-        </div>
-        <div class="greece-hero-route" aria-label="Rotta da Santa Maria di Leuca a Othonoi, isole Diapontie">
-            <span>Santa Maria di Leuca</span><span class="greece-route-line" aria-hidden="true"></span><span>Othonoi · Grecia</span>
+    <header class="wrap page-heading">
+        <h1>Tour in Grecia da Leuca</h1>
+        <div class="page-heading-copy">
+            <p>Una giornata in barca fino a Othonoi, tra le isole Diapontie.</p>
         </div>
     </header>
 
