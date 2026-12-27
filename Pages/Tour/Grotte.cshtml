@@ -1,0 +1,84 @@
+@page "/tour-grotte"
+@using WebAppColax.Services
+
+@inject IConfiguration Config
+@{
+    ViewData["PageStyles"] = "~/css/grotte.css";
+    ViewData["Title"] = "Tour in barca alle grotte di Santa Maria di Leuca";
+    ViewData["Description"] = "Da Leuca alla Grotta del Soffio o alle Tre Porte in 1 ora e 30 minuti. In 3 ore visita entrambi i versanti con due soste bagno e aperitivo a bordo.";
+    ViewData["CharterBooking"] = true;
+    var active = Array.IndexOf(CalendarResources.Caves, Request.Query["tour"].ToString());
+    if (active < 0) active = 0;
+    var adriatico = "Da Punta Meliso costeggiamo le grotte di Terradico, Purraru, Verdusella, Vora e Orto Cupo fino alla Grotta del Soffio.";
+    var ionio = "Dalla Porcinara e dalla Grotta del Diavolo passiamo Punta Ristola e seguiamo la costa tra le grotte del Fiume e del Presepe fino alle Tre Porte.";
+    var photos = new[] {
+        new[] { ("soffio3","Grotta del Soffio"), ("vora4","Grotta della Vora"), ("cazzafri2","Grotte Cazzafri"), ("soffio2","Grotta del Soffio") },
+        new[] { ("treporte1","Grotta delle Tre Porte"), ("fiume1","Grotta del Fiume"), ("presepe2","Grotta del Presepe"), ("treporte2","Grotta delle Tre Porte") }
+    };
+    var tours = new[] {
+        (Name:"Adriatico", Duration:"1 h 30 min", Title:"Fino alla Grotta del Soffio", Stops:new[] {
+            ("Le grotte di Levante", adriatico),
+            ("Bagno a Punta Meliso", "Al Soffio invertiamo la rotta. A Punta Meliso ci fermiamo per un tuffo e un aperitivo a bordo.")
+        }),
+        (Name:"Ionio", Duration:"1 h 30 min", Title:"Fino alle Tre Porte", Stops:new[] {
+            ("Le grotte di Ponente", ionio),
+            ("Bagno alle Tre Porte", "Raggiunte le tre aperture nella scogliera, ci fermiamo per il bagno e serviamo l’aperitivo a bordo.")
+        }),
+        (Name:"Due versanti", Duration:"3 ore", Title:"Dal Soffio alle Tre Porte", Stops:new[] {
+            ("Adriatico · Punta Meliso", adriatico + " Al ritorno ci fermiamo a Punta Meliso per il primo bagno."),
+            ("Ionio · Tre Porte", ionio + " Qui ci aspetta il secondo bagno."),
+            ("Aperitivo a bordo", "Durante una delle due soste serviamo l’aperitivo in barca.")
+        })
+    };
+}
+<div class="wrap caves">
+    <h1>Le grotte di Leuca</h1>
+    <p>Un’ora e mezza su una costa o tre ore tra i due mari. Aperitivo a bordo incluso.</p>
+    <fieldset>
+        <legend>Scegli il percorso</legend>
+        @for (int i = 0; i < tours.Length; i++)
+        {
+            var tour = tours[i];
+            var slides = i == 2 ? photos.SelectMany(group => group).ToArray() : photos[i];
+            var message = Uri.EscapeDataString($"Ciao Armatori Salentini! Vorrei conoscere la disponibilità per il tour delle grotte di Leuca – {tour.Name} ({tour.Duration}).");
+            <input type="radio" name="percorso" id="coast-@i" checked="@(i == active)" aria-controls="route-@i" />
+            <label for="coast-@i">@tour.Name <span>@tour.Duration</span></label>
+            <article id="route-@i" aria-labelledby="heading-@i">
+                <figure data-slides aria-label="Fotografie delle grotte">
+                    @foreach (var (file, title) in slides)
+                    {
+                        <div class="cave-slide">
+                            <img src="~/img/servizi/@(file).jpg" alt="" loading="lazy" />
+                            <span>@title</span>
+                        </div>
+                    }
+                    <div class="cave-controls" hidden>
+                        <button type="button" aria-label="Foto precedente">←</button>
+                        <button type="button" aria-label="Pausa">Ⅱ</button>
+                        <button type="button" aria-label="Foto successiva">→</button>
+                    </div>
+                </figure>
+                <div>
+                    <h2 id="heading-@i">@tour.Title</h2>
+                    <ol>
+                        <li><h3>Porto turistico di Leuca</h3></li>
+                        @foreach (var (place, description) in tour.Stops)
+                        {
+                            <li><h3>@place</h3><p>@description</p></li>
+                        }
+                        <li><h3>Rientro al porto di Leuca</h3></li>
+                    </ol>
+                    @if (Config.GetValue<bool>("Caves:ShowCalendar"))
+                    {
+                        <partial name="_CaveCalendar" model="CalendarResources.Caves[i]" />
+                    }
+                    <a href="https://wa.me/393287451542?text=@message" target="_blank" rel="noopener">Richiedi disponibilità su WhatsApp <span aria-hidden="true">↗</span></a>
+                </div>
+            </article>
+        }
+    </fieldset>
+</div>
+
+@section Scripts {
+    <script src="~/js/grotte.js" asp-append-version="true" defer></script>
+}

@@ -1,7 +1,7 @@
 @page "/charter-yacht"
 @model WebAppColax.Pages.Tour.CharterModel
 @using WebAppColax.Services
-@inject BarcheService Catalog
+
 @{
     ViewData["PageStyles"] = "~/css/pages-tours.css";
     ViewData["CharterBooking"] = true;
@@ -16,8 +16,8 @@
 
 <div class="wrap charter-booking" id="flotta">
     <header>
-        <h1>Charter privato a Leuca</h1>
-        <p>Partenza da Santa Maria di Leuca con skipper e aperitivo inclusi. Catering e champagne su richiesta.</p>
+        <h1>Charter privato</h1>
+        <p>Da Santa Maria di Leuca o Gallipoli, con skipper e aperitivo inclusi. Scegli lo yacht e il mese per vedere le tariffe.</p>
     </header>
     @if (!string.IsNullOrEmpty(Model.Confirmation))
     {
@@ -64,8 +64,7 @@
                     <div class="charter-boat">
                         @foreach (var boat in yachts)
                         {
-                            var catalogBoat = Catalog.Dati.Barche.FirstOrDefault(b => b.Slug == boat.CatalogSlug);
-                            var photos = new[] { $"~/img/barche/{boat.Photo}" }.Concat(catalogBoat?.Foto ?? []).Distinct().ToArray();
+                            var photos = boat.Photos.Select(file => $"~/img/barche/{file}").ToArray();
                             <figure data-profile="@boat.Id" hidden>
                                 <img data-boat-main src="@Url.Content(photos[0])" alt="@boat.Name" />
                                 @if (photos.Length > 1)
@@ -73,14 +72,14 @@
                                     <div class="charter-thumbs" role="group" aria-label="Foto di @boat.Name e dell’esperienza">
                                         @for (var index = 0; index < photos.Length; index++)
                                         {
-                                            var caption = index == 0 ? boat.Name : $"In navigazione · {index}";
+                                            var caption = index == 0 ? boat.Name : $"{boat.Name} · Foto {index + 1}";
                                             <button type="button" aria-label="Mostra foto: @caption" aria-pressed="@(index == 0 ? "true" : "false")">
                                                 <img src="@Url.Content(photos[index])" alt="@caption" loading="lazy" />
                                             </button>
                                         }
                                     </div>
                                 }
-                                <figcaption>@boat.Length · Fino a @boat.Guests ospiti · @boat.Feature</figcaption>
+                                <figcaption>@boat.Port · Fino a @boat.Guests ospiti</figcaption>
                             </figure>
                         }
                         <h2 data-yacht-name></h2>
@@ -202,6 +201,19 @@
                 </div>
             </section>
         </form>
+        <section class="charter-specials">
+            <h2>Esperienze su richiesta</h2>
+            <details>
+                <summary>Mormora &amp; Mare · 4 ore</summary>
+                <p>Due soste bagno, crudi di mare, prodotti salentini e vino Mormora delle Cantine Paololeo. Alla tariffa di mezza giornata si aggiungono <strong>150 € per la versione Lite</strong> o <strong>450 € con l’enologo</strong>.</p>
+                <p>Partenza alle 10:00 o alle 15:30. Fino a 10 ospiti, secondo la capienza dello yacht.</p>
+            </details>
+            <details>
+                <summary>Cena romantica · Su preventivo</summary>
+                <p>Partenza alle 16:30 per il tour con bagno e cena, oppure alle 18:30 per la navigazione al tramonto con cena a bordo. Fino a 4 ospiti.</p>
+            </details>
+            <a class="inner-button" href="https://wa.me/393287451542?text=Vorrei%20un%20preventivo%20per%20un%20charter%20personalizzato">Richiedi un preventivo ↗</a>
+        </section>
     }
 </div>
 

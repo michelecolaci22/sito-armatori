@@ -491,7 +491,7 @@
 .charter-desk .charter-step-actions { justify-content: flex-end; margin-top: 14px; }
 .charter-picker {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     margin: 0;
     padding: 0;
     border: 0;
@@ -592,3 +592,11 @@
 .charter-thumbs button { width: 22%; max-width: 100px; padding: 2px; border: 2px solid transparent; background: transparent; border-radius: 9px; cursor: pointer; }
 .charter-thumbs button[aria-pressed="true"] { border-color: #087b87; }
 .charter-thumbs img { display: block; width: 100%; aspect-ratio: 1.6; border-radius: 5px; }
+
+.charter-specials { margin-block: 36px 64px; max-width: 860px; }
+.charter-specials h2 { margin-bottom: 16px; }
+.charter-specials details { border-top: 1px solid var(--line); padding-block: 16px; }
+.charter-specials summary { cursor: pointer; font-weight: 700; }
+.charter-specials a { margin-top: 12px; }
+.charter-thumbs { flex-wrap: wrap; }
+@media(max-width: 760px) { .charter-picker label:last-child { grid-column:1/-1; } }

@@ -8,16 +8,16 @@
     var euro = System.Globalization.CultureInfo.GetCultureInfo("it-IT");
     var experiences = new[]
     {
-        new { Id = "charter", Name = "Charter privato", Photo = "charter.jpg", Detail = "Yacht e skipper riservati al tuo gruppo.", Rate = "Tariffe mensili", Max = 10, PerGuest = 0, EstimateNote = "Tariffa per l’intero yacht in base al mese scelto" },
+        new { Id = "charter", Name = "Charter privato", Photo = "charter.jpg", Detail = "Yacht e skipper riservati al tuo gruppo.", Rate = "Tariffe mensili", Max = 12, PerGuest = 0, EstimateNote = "Tariffa per l’intero yacht in base al mese scelto" },
         new { Id = "grotte", Name = "Grotte di Leuca", Photo = "grotte.jpg", Detail = "Costa di Leuca, soste bagno e aperitivo a bordo.", Rate = "Da 20 € a persona", Max = 20, PerGuest = 20, EstimateNote = "Da 20 € a persona, aperitivo a bordo incluso" },
-        new { Id = "grecia", Name = "Tour in Grecia", Photo = "grecia.jpg", Detail = "Una giornata a Othonoi da Santa Maria di Leuca.", Rate = "200 € adulti · 180 € bambini 3–10 anni", Max = 12, PerGuest = 200, EstimateNote = "Stima a tariffa adulti (200 €). Per i bambini da 3 a 10 anni la quota è di 180 €. Carburante, aperitivo e skipper inclusi." },
+        new { Id = "grecia", Name = "Tour in Grecia", Photo = "grecia.jpg", Detail = "Una giornata a Othonoi da Santa Maria di Leuca.", Rate = "250 € adulti · 180 € bambini 4–12 anni", Max = 10, PerGuest = 250, EstimateNote = "250 € adulti · 180 € dai 4 ai 12 anni. Pranzo e aperitivo inclusi. Visita guidata facoltativa +5 € a persona. Per i minori di 4 anni chiedi conferma." },
     };
     var yachts = WebAppColax.Services.CharterFleet.Yachts;
     var slots = new[]
     {
-        new { Id = "mattina", Name = "Mattina", CharterHours = "10:00 – 14:00", CavesHours = "10:00 – 13:30", GreeceHours = "" },
-        new { Id = "pomeriggio", Name = "Pomeriggio", CharterHours = "14:30 – 18:30", CavesHours = "14:30 – 18:00", GreeceHours = "" },
-        new { Id = "fullday", Name = "Giornata intera", CharterHours = "10:00 – 18:00", CavesHours = "", GreeceHours = "09:00 da Leuca · 18:00 da Fanò" },
+        new { Id = "mattina", Name = "Mattina", CharterHours = "10:00 – 14:00", CavesHours = "Orario da concordare", GreeceHours = "" },
+        new { Id = "pomeriggio", Name = "Pomeriggio", CharterHours = "14:30 – 18:30", CavesHours = "Orario da concordare", GreeceHours = "" },
+        new { Id = "fullday", Name = "Giornata intera", CharterHours = "10:00 – 18:00", CavesHours = "", GreeceHours = "09:00 da Leuca · rientro a Leuca alle 19:00 circa" },
     };
     var selection = experiences.FirstOrDefault(item => item.Id == Model.Input.TipoEsperienza) ?? experiences[0];
     var yachtSelection = yachts.FirstOrDefault(item => item.Id == Model.Input.YachtSelezionato) ?? yachts[0];
@@ -40,19 +40,17 @@
     var charter = selection.Id == "charter";
     var capacity = charter ? yachtSelection.Guests : selection.Max;
     var validGuests = guests >= 1 && guests <= capacity;
-    var estimate = guests * selection.PerGuest;
-    var minDate = DateTime.Today.ToString("yyyy-MM-dd");
-    var maxDate = DateTime.Today.AddMonths(12).ToString("yyyy-MM-dd");
+    var reduced = selection.Id == "grecia" ? Model.Input.Ridotti : 0;
+    validGuests = validGuests && reduced >= 0 && reduced <= guests;
+    var estimate = (guests - reduced) * selection.PerGuest + reduced * 180;
+    var minDate = Model.Today.ToString("yyyy-MM-dd");
+    var maxDate = Model.LastDay.ToString("yyyy-MM-dd");
 }
 
-<header class="wrap page-heading">
+<header class="wrap booking-head">
     <h1>Prenota la tua uscita</h1>
-    <div class="page-heading-copy">
-        <p>Scegli l’esperienza, indica data e ospiti e inviaci una richiesta. Ti ricontatteremo per verificare la disponibilità.</p>
-        <a class="inner-button" href="#form-prenota">Scegli la tua esperienza <span aria-hidden="true">↓</span></a>
-    </div>
+    <p>Scegli come vivere il mare. Ti confermeremo la disponibilità prima della partenza.</p>
 </header>
-
 <div class="wrap inner-section booking-page">
     <form method="post" asp-page="/Prenota" asp-fragment="form-prenota" id="form-prenota" data-calendar="@Url.Page("/Tour/Charter", "Availability")" class="booking-form">
         @if (Model.Esito == "ok")
@@ -99,23 +97,24 @@
                     </fieldset>
                     <div class="booking-related">
                         <a asp-page="/Tour/Charter">Scopri la flotta charter</a>
+                        <a asp-page="/Tour/Grotte">Esplora le grotte</a>
                         <a asp-page="/Tour/Grecia">Leggi l’itinerario in Grecia</a>
                     </div>
                 </section>
 
                 <section class="booking-step" data-booking-yachts aria-labelledby="booking-yacht-title">
-                    <h2 id="booking-yacht-title">La flotta charter</h2>
+                    <h2 id="booking-yacht-title">Scegli lo yacht</h2>
                     <fieldset class="booking-options" aria-label="Yacht">
                         <div class="booking-yachts">
                             @foreach (var item in yachts)
                             {
                                 <label class="booking-choice booking-choice-yacht">
                                     <input asp-for="Input.YachtSelezionato" id="booking-yacht-@item.Id" type="radio" value="@item.Id" required
-                                           data-name="@item.Name" data-capacity="@item.Guests" />
-                                    <img src="@Url.Content($"~/img/barche/{item.Photo}")" alt="" loading="lazy" decoding="async" />
+                                           data-name="@item.Name" data-port="@item.Port" data-capacity="@item.Guests" />
+                                    <img src="@Url.Content($"~/img/barche/{item.Photos[0]}")" alt="" loading="lazy" decoding="async" />
                                     <span class="booking-choice-text">
                                         <strong>@item.Name</strong>
-                                        <span>@item.Length · @item.Guests ospiti</span>
+                                        <span>@item.Port · @item.Guests ospiti</span>
                                     </span>
                                 </label>
                             }
@@ -125,7 +124,28 @@
                 </section>
 
                 <section class="booking-step" aria-labelledby="booking-trip-title">
-                    <h2 id="booking-trip-title">Data, orario e ospiti</h2>
+                    <h2 id="booking-trip-title">Quando vuoi partire?</h2>
+                    <label class="inner-field" data-cave-choice hidden>
+                        <span>Percorso</span>
+                        <select asp-for="Input.Percorso">
+                            @foreach (var id in WebAppColax.Services.CalendarResources.Caves)
+                            {
+                                <option value="@id">@WebAppColax.Services.CalendarResources.Names[id]</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.Percorso" class="booking-validation"></span>
+                    </label>
+                    <div class="trip-calendar" hidden>
+                        <div class="trip-month">
+                            <button type="button" aria-label="Mese precedente" data-shift="-1">←</button>
+                            <strong aria-live="polite"></strong>
+                            <button type="button" aria-label="Mese successivo" data-shift="1">→</button>
+                        </div>
+                        <div class="trip-days"></div>
+                        <div class="trip-key"><span>Disponibile</span><span>Una sola fascia</span><span>Prenotato</span></div>
+                        <p role="status"></p>
+                        <button type="button" data-retry hidden>Riprova</button>
+                    </div>
                     <fieldset class="booking-options" aria-label="Fascia oraria">
                         <div class="booking-slots">
                             @foreach (var slot in slots)
@@ -152,6 +172,11 @@
                             <input asp-for="Input.Persone" type="number" min="1" max="20" required aria-describedby="booking-pax-limit" />
                             <small id="booking-pax-limit">Fino a @capacity ospiti</small>
                             <span asp-validation-for="Input.Persone" class="booking-validation"></span>
+                        </label>
+                        <label class="inner-field" data-reduced hidden="@(selection.Id != "grecia")">
+                            <span>Di cui bambini da 4 a 12 anni</span>
+                            <input asp-for="Input.Ridotti" type="number" min="0" max="10" data-price="180" />
+                            <span asp-validation-for="Input.Ridotti" class="booking-validation"></span>
                         </label>
                     </div>
                 </section>
@@ -204,9 +229,10 @@
                     <dl class="booking-facts">
                         <div><dt>Esperienza</dt><dd data-summary="experience">@selection.Name</dd></div>
                         <div data-summary="yacht-row" hidden="@(!charter)"><dt>Yacht</dt><dd data-summary="yacht">@yachtSelection.Name</dd></div>
+                        <div><dt>Ospiti</dt><dd data-summary="guests">@guests</dd></div>
                         <div><dt>Orario</dt><dd data-summary="slot">@HoursFor(selection.Id, slotSelection.Id)</dd></div>
                         <div><dt>Data</dt><dd data-summary="date">@(Model.Input.Data?.ToString("d MMMM yyyy", euro) ?? "Da scegliere")</dd></div>
-                        <div><dt>Partenza</dt><dd>Porto Turistico di Santa Maria di Leuca</dd></div>
+                        <div><dt>Partenza</dt><dd data-summary="port">@(charter ? yachtSelection.Port : "Santa Maria di Leuca")</dd></div>
                     </dl>
                     <button type="submit" class="inner-button">Invia la richiesta <span aria-hidden="true">→</span></button>
                     <a class="inner-button inner-button-secondary" data-booking-whatsapp href="https://wa.me/393287451542" target="_blank" rel="noopener">Chiedi su WhatsApp <span aria-hidden="true">↗</span></a>

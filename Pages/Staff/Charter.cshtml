@@ -3,7 +3,7 @@
 @using System.Globalization
 @using WebAppColax.Services
 @{
-    ViewData["Title"] = "Gestione calendario charter";
+    ViewData["Title"] = "Gestione calendari";
     ViewData["Robots"] = "noindex, nofollow";
     ViewData["PageStyles"] = "~/css/charter-staff.css";
     var locale = CultureInfo.GetCultureInfo("it-IT");
@@ -12,7 +12,7 @@
 <header class="inner-intro">
     <div class="wrap staff-heading">
         <div>
-            <h1>Calendario charter</h1>
+            <h1>Calendari yacht e grotte</h1>
             <p>Consulta le prenotazioni e blocca le fasce già impegnate.</p>
         </div>
         <form method="post" asp-page-handler="Esci">
@@ -24,7 +24,7 @@
 <div class="inner-section wrap staff-calendar">
     @if (!Model.Enabled)
     {
-        <p class="inner-status">Le prenotazioni online sono disattivate. Puoi preparare il calendario registrando gli impegni della flotta.</p>
+        <p class="inner-status">Le prenotazioni online sono disattivate. Puoi preparare il calendario registrando gli impegni dei servizi.</p>
     }
     @if (Model.Notice is { } notice)
     {
@@ -36,11 +36,11 @@
     }
 
     <form method="get" class="staff-controls">
-        <label class="inner-field">Yacht
+        <label class="inner-field">Yacht o escursione
             <select name="Yacht">
-                @foreach (var boat in CharterFleet.Yachts)
+                @foreach (var boat in CalendarResources.Names)
                 {
-                    <option value="@boat.Id" selected="@(boat.Id == Model.Yacht)">@boat.Name</option>
+                    <option value="@boat.Key" selected="@(boat.Key == Model.Yacht)">@boat.Value</option>
                 }
             </select>
         </label>
@@ -48,7 +48,7 @@
         <button class="inner-button" type="submit">Mostra calendario</button>
     </form>
     <section class="inner-panel staff-board">
-        <h2>@CharterFleet.Yachts.First(y => y.Id == Model.Yacht).Name · @Model.SelectedMonth.ToString("MMMM yyyy", locale)</h2>
+        <h2>@CalendarResources.Names[Model.Yacht] · @Model.SelectedMonth.ToString("MMMM yyyy", locale)</h2>
         <div class="staff-days">
             @foreach (var day in new[] { "Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom" })
             {
@@ -74,7 +74,7 @@
                 </button>
             }
         </div>
-        <p>Verde: disponibile · Arancione: solo mezza giornata · Rosso: prenotato o bloccato. Le due barre indicano mattina e pomeriggio. Seleziona un giorno per bloccare una fascia.</p>
+        <p>Verde: disponibile · Arancione: una sola fascia libera · Rosso: prenotato o bloccato. Le due barre indicano mattina e pomeriggio. Seleziona un giorno per bloccare una fascia.</p>
         <form method="post" asp-page-handler="Block" class="staff-controls">
             <input type="hidden" name="Month" value="@Model.MonthValue" />
             <input type="hidden" name="Yacht" value="@Model.Yacht" />
@@ -83,7 +83,7 @@
                 <select name="block.Slot" required>
                     @foreach (var slot in CharterFleet.Slots)
                     {
-                        <option value="@slot.Id">@slot.Label · @slot.Time</option>
+                        <option value="@slot.Id">@slot.Label @(Model.IsCave ? "" : "· " + slot.Time)</option>
                     }
                 </select>
             </label>
@@ -93,13 +93,15 @@
     @if (Model.SelectedMonth <= Model.MaxDate && Model.SelectedMonth.AddMonths(1) > Model.MinDate)
     {
         <section class="inner-panel">
-            <h2>Tariffe di @Model.SelectedMonth.ToString("MMMM yyyy", locale) · @CharterFleet.Yachts.First(y => y.Id == Model.Yacht).Name</h2>
+            <h2>Tariffe di @Model.SelectedMonth.ToString("MMMM yyyy", locale) · @CalendarResources.Names[Model.Yacht]</h2>
             <form method="post" asp-page-handler="Rates" class="staff-controls">
                 <input type="hidden" name="Month" value="@Model.MonthValue" />
                 <input type="hidden" name="Yacht" value="@Model.Yacht" />
                 <label class="inner-field">Mattina (€)<input type="number" min="1" name="morning" value="@Model.Rates?.Morning" required /></label>
                 <label class="inner-field">Pomeriggio (€)<input type="number" min="1" name="afternoon" value="@Model.Rates?.Afternoon" required /></label>
+                @if (!Model.IsCave) {
                 <label class="inner-field">Giornata (€)<input type="number" min="1" name="fullDay" value="@Model.Rates?.FullDay" required /></label>
+                }
                 <button class="inner-button">Salva tariffe</button>
                 <button class="inner-button inner-button-secondary" name="clear" value="true" formnovalidate>Imposta su richiesta</button>
             </form>
@@ -116,14 +118,14 @@
             <div class="staff-entries">
                 @foreach (var entry in Model.Entries)
                 {
-                    var yachtName = CharterFleet.Yachts.FirstOrDefault(yacht => yacht.Id == entry.Yacht)?.Name ?? entry.Yacht;
+                    var yachtName = CalendarResources.Names[entry.Yacht];
                     var slotLabel = CharterFleet.Slots.FirstOrDefault(slot => slot.Id == entry.Slot);
                     var reference = entry.Id.ToString("N")[..12].ToUpperInvariant();
                     <article class="inner-panel staff-entry">
                         <div>
                             <p class="inner-kicker">@(entry.Name == null ? "Blocco manuale" : "Prenotazione")</p>
                             <h3>@yachtName</h3>
-                            <p><time datetime="@entry.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@entry.Date.ToString("dddd d MMMM", locale)</time><br />@(slotLabel?.Time ?? entry.Slot)</p>
+                            <p><time datetime="@entry.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@entry.Date.ToString("dddd d MMMM", locale)</time><br />@(Model.IsCave ? slotLabel?.Label : slotLabel?.Time ?? entry.Slot)</p>
                         </div>
                         @if (entry.Name is { } name)
                         {

@@ -22,7 +22,7 @@
 
 .fleet-controls {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.5fr) repeat(3,minmax(0, 1fr)) auto;
     align-items: end;
     gap: 14px;
     padding: clamp(14px, 2.6vw, 26px);
@@ -359,10 +359,6 @@
     border-radius: 12px;
 }
 
-.boat-photo-count {
-    inset: auto 12px 12px auto;
-}
-
 .boat-thumbs {
     display: flex;
     gap: 10px;
@@ -473,3 +469,11 @@
 @media (prefers-reduced-motion: reduce) {
     .fleet-card:is(:hover, :focus-within) .fleet-card-photo img { transform: none; }
 }
+
+.boat-arrows:not([hidden]) { display:flex; position:absolute; bottom:12px; right:12px; gap:8px; }
+.boat-arrows button { width:44px; height:44px; border:1px solid #ffffff99; background:#073c48d9; color:white; border-radius:50%; font-size:1.2rem; cursor:pointer; }
+.boat-arrows button:hover { background:#087b87; }
+.boat-spec-grid .boat-unknown { font-weight:400; color:var(--muted); font-size:.94rem; }
+.boat-price small,.boat-note { font:400 .92rem/1.5 var(--sans, sans-serif); letter-spacing:0; }
+.boat-price small { display:block; }
+.boat-gallery-main img { object-fit:contain; background:#092e39; }

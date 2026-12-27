@@ -54,8 +54,8 @@ public sealed class CharterCalendar
 
     private string RatesPath(string yacht, DateOnly month)
     {
-        if (!CharterFleet.Yachts.Any(option => option.Id == yacht))
-            throw new ArgumentException("Yacht sconosciuto.", nameof(yacht));
+        if (!CalendarResources.Names.ContainsKey(yacht))
+            throw new ArgumentException("Calendario sconosciuto.", nameof(yacht));
         return $"{_path}.{yacht}.{month:yyyy-MM}.rates.json";
     }
 
@@ -68,7 +68,7 @@ public sealed class CharterCalendar
         }
         catch (IOException error) when (error is FileNotFoundException or DirectoryNotFoundException)
         {
-            return null;
+            return CharterFleet.SeasonalRates(yacht, month.Month);
         }
         catch (JsonException error)
         {
@@ -86,6 +86,7 @@ public sealed class CharterCalendar
 
     public async Task<bool> TryReserveAsync(CharterEntry booking, CancellationToken ct)
     {
+        if (!CharterFleet.Yachts.Any(y => y.Id == booking.Yacht)) return false;
         var slot = CharterFleet.Slots.Single(option => option.Id == booking.Slot);
         await using var guard = await LockAsync(ct);
         var rates = await RatesAsync(booking.Yacht, booking.Date, ct);
@@ -96,7 +97,7 @@ public sealed class CharterCalendar
     public async Task<bool> TryBlockAsync(string yacht, DateOnly date, string slot, CancellationToken ct)
     {
         var selected = CharterFleet.Slots.FirstOrDefault(option => option.Id == slot);
-        if (selected is null || !CharterFleet.Yachts.Any(option => option.Id == yacht) || date < MinDate || date > MaxDate)
+        if (selected is null || !CalendarResources.Names.ContainsKey(yacht) || date < MinDate || date > MaxDate)
             return false;
 
         await using var guard = await LockAsync(ct);

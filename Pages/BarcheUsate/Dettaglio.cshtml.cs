@@ -25,6 +25,8 @@ public class DettaglioModel : PageModel
 
     public IActionResult OnGet(string slug)
     {
+        if (slug == "baia-acqua-44")
+            return RedirectToPagePermanent("/BarcheUsate/Dettaglio", new { slug = "baia-aqua-54" });
         var b = _svc.Trova(slug);
         if (b is null || !b.InVendita) return NotFound();
 
@@ -43,7 +45,11 @@ public class DettaglioModel : PageModel
         Aggiungi("Anno", b.Anno);
         Aggiungi("Lunghezza", b.Lunghezza);
         foreach (var campo in d.CampiScheda)
+        {
             if (b.Scheda.TryGetValue(campo, out var v)) Aggiungi(campo, v);
+            else if (campo is "Motori" or "Ore motore" or "Cabine" or "Bagni")
+                Aggiungi(campo, "Da confermare");
+        }
         foreach (var kv in b.Scheda)
             if (!d.CampiScheda.Contains(kv.Key)) Aggiungi(kv.Key, kv.Value);
 
@@ -62,7 +68,10 @@ public class DettaglioModel : PageModel
 
         TelefonoTesto = d.Contatti.Telefono;
         TelefonoLink = new string(d.Contatti.Telefono.Where(c => char.IsDigit(c) || c == '+').ToArray());
-        AltreBarche = _svc.InVendita.Where(x => x.Slug != b.Slug).Take(3).ToList();
+        AltreBarche = _svc.InVendita.Where(x => x.Slug != b.Slug)
+            .OrderByDescending(x => x.Scheda.GetValueOrDefault("Cantiere") == b.Scheda.GetValueOrDefault("Cantiere"))
+            .ThenByDescending(x => x.Scheda.GetValueOrDefault("Tipologia") == b.Scheda.GetValueOrDefault("Tipologia"))
+            .Take(3).ToList();
         return Page();
     }
 }

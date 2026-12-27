@@ -18,17 +18,19 @@ public class CharterModel(CharterCalendar calendar) : PageModel
 
     [BindProperty(SupportsGet = true)]
     public string Yacht { get; set; } = CharterFleet.Yachts[0].Id;
+    public bool IsCave => CalendarResources.Caves.Contains(Yacht);
     public MonthlyRates? Rates { get; private set; }
 
     public async Task<IActionResult> OnPostRatesAsync(int morning, int afternoon, int fullDay, bool clear, CancellationToken ct)
     {
-        if (!CharterFleet.Yachts.Any(y => y.Id == Yacht) ||
+        if (!CalendarResources.Names.ContainsKey(Yacht) ||
             !DateOnly.TryParseExact(Month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month)
             || month > MaxDate || month.AddMonths(1) <= MinDate)
             return BadRequest();
 
+        if (IsCave) fullDay = morning;
         if (!clear && (!ModelState.IsValid || morning <= 0 || afternoon <= 0 || fullDay <= 0))
-            ErrorMessage = "Inserisci tre importi interi positivi in euro.";
+            ErrorMessage = "Inserisci importi interi positivi in euro.";
         else
         {
             try
@@ -64,11 +66,11 @@ public class CharterModel(CharterCalendar calendar) : PageModel
     {
         if (ModelState.IsValid && block.Date is { } date)
         {
-            if (!CharterFleet.Yachts.Any(yacht => yacht.Id == Yacht) ||
+            if (!CalendarResources.Names.ContainsKey(Yacht) ||
                 !CharterFleet.Slots.Any(slot => slot.Id == block.Slot) ||
                 date < MinDate || date > MaxDate)
             {
-                ErrorMessage = "Scegli uno yacht, una fascia e una data valida.";
+                ErrorMessage = "Scegli un servizio, una fascia e una data valida.";
             }
             else
             {
@@ -124,7 +126,7 @@ public class CharterModel(CharterCalendar calendar) : PageModel
 
     private async Task LoadCalendarAsync(CancellationToken cancellationToken)
     {
-        if (!CharterFleet.Yachts.Any(y => y.Id == Yacht)) Yacht = CharterFleet.Yachts[0].Id;
+        if (!CalendarResources.Names.ContainsKey(Yacht)) Yacht = CharterFleet.Yachts[0].Id;
         SelectedMonth = DateOnly.TryParseExact(
             Month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month)
             ? month

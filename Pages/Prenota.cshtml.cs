@@ -7,11 +7,15 @@ namespace WebAppColax.Pages;
 
 public class PrenotaModel : PageModel
 {
+    private readonly CharterCalendar _calendar;
+    public DateOnly Today => _calendar.MinDate;
+    public DateOnly LastDay => _calendar.MaxDate;
     private readonly EmailSender _emailSender;
 
-    public PrenotaModel(EmailSender emailSender)
+    public PrenotaModel(EmailSender emailSender, CharterCalendar calendar)
     {
         _emailSender = emailSender;
+        _calendar = calendar;
     }
 
     [BindProperty]
@@ -33,8 +37,9 @@ public class PrenotaModel : PageModel
         public string TipoEsperienza { get; set; } = "charter"; // charter, grecia, grotte
 
         [Required(ErrorMessage = "Seleziona uno yacht.")]
-        [RegularExpression("^(awave|baia|cayman|dc11)$", ErrorMessage = "Seleziona uno yacht valido.")]
-        public string? YachtSelezionato { get; set; } = "awave"; // awave, baia, cayman, dc11
+        public string? YachtSelezionato { get; set; } = CharterFleet.Yachts[0].Id;
+
+        public string? Percorso { get; set; } = CalendarResources.Caves[0];
 
         [Required(ErrorMessage = "Seleziona la fascia oraria.")]
         [RegularExpression("^(mattina|pomeriggio|fullday)$", ErrorMessage = "Seleziona una fascia oraria valida.")]
@@ -47,6 +52,9 @@ public class PrenotaModel : PageModel
         [Required(ErrorMessage = "Specifica il numero di persone.")]
         [Range(1, 20, ErrorMessage = "Il numero di ospiti deve essere compreso tra 1 e 20.")]
         public int Persone { get; set; } = 2;
+
+        [Range(0, 10, ErrorMessage = "Indica da 0 a 10 ridotti.")]
+        public int Ridotti { get; set; }
 
         [Required(ErrorMessage = "Inserisci nome e cognome.")]
         [StringLength(100)]
@@ -81,6 +89,7 @@ public class PrenotaModel : PageModel
             else if (tour.Contains("grotte", StringComparison.OrdinalIgnoreCase))
             {
                 Input.TipoEsperienza = "grotte";
+                if (CalendarResources.Caves.Contains(tour)) Input.Percorso = tour;
             }
             else
             {
@@ -115,12 +124,12 @@ public class PrenotaModel : PageModel
             return RedirectToPage();
         }
 
-        if (Input.Data.HasValue && Input.Data.Value.Date < DateTime.Today)
+        if (Input.Data.HasValue && DateOnly.FromDateTime(Input.Data.Value) < Today)
         {
             ModelState.AddModelError("Input.Data", "La data non può essere nel passato.");
         }
 
-        if (Input.Data.HasValue && Input.Data.Value.Date > DateTime.Today.AddMonths(12))
+        if (Input.Data.HasValue && DateOnly.FromDateTime(Input.Data.Value) > LastDay)
         {
             ModelState.AddModelError("Input.Data", "Scegli una data entro i prossimi 12 mesi.");
         }
@@ -135,15 +144,16 @@ public class PrenotaModel : PageModel
             ModelState.AddModelError("Input.FasciaOraria", "Per il tour delle grotte scegli la mattina o il pomeriggio.");
         }
 
+        var yacht = CharterFleet.Yachts.FirstOrDefault(y => y.Id == Input.YachtSelezionato);
+        if (Input.TipoEsperienza == "charter" && yacht == null)
+            ModelState.AddModelError("Input.YachtSelezionato", "Seleziona uno yacht della flotta.");
+        if (Input.TipoEsperienza == "grecia" && Input.Ridotti > Input.Persone)
+            ModelState.AddModelError("Input.Ridotti", "I ridotti non possono superare il totale degli ospiti.");
+
         var capienzaMassima = Input.TipoEsperienza switch
         {
-            "charter" => Input.YachtSelezionato switch
-            {
-                "cayman" => 8,
-                "awave" or "baia" or "dc11" => 10,
-                _ => 0
-            },
-            "grecia" => 12,
+            "charter" => yacht?.Guests ?? 0,
+            "grecia" => 10,
             _ => 20
         };
 
@@ -152,6 +162,25 @@ public class PrenotaModel : PageModel
             ModelState.AddModelError("Input.Persone", $"Per questa esperienza il numero massimo è {capienzaMassima} ospiti.");
         }
 
+        if (Input.TipoEsperienza == "grotte" && !CalendarResources.Caves.Contains(Input.Percorso))
+            ModelState.AddModelError("Input.Percorso", "Scegli un percorso valido.");
+
+        if (ModelState.IsValid && Input.TipoEsperienza != "grecia" && Input.Data is DateTime selected)
+        {
+            var id = Input.TipoEsperienza == "charter" ? yacht!.Id : Input.Percorso!;
+            var day = DateOnly.FromDateTime(selected);
+            var slot = CharterFleet.Slots.Single(s => s.Id == Input.FasciaOraria);
+            try
+            {
+                var entries = await _calendar.ListAsync(day, day, HttpContext.RequestAborted);
+                if (!_calendar.CanBook(day, slot) || CharterCalendar.IsOccupied(entries, id, day, slot))
+                    ModelState.AddModelError("Input.Data", "Fascia non più disponibile. Scegli un altro orario o giorno.");
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                ModelState.AddModelError("Input.Data", "Calendario non disponibile. Riprova o contattaci su WhatsApp.");
+            }
+        }
         if (!ModelState.IsValid)
         {
             return Page();
@@ -159,16 +188,16 @@ public class PrenotaModel : PageModel
 
         var nomeEsperienza = Input.TipoEsperienza switch
         {
-            "grecia" => "Tour in Grecia (Isole Diapontie)",
-            "grotte" => "Tour alle Grotte di Leuca",
-            _ => $"Charter Yacht ({Input.YachtSelezionato?.ToUpperInvariant() ?? "Non specificato"})"
+            "grecia" => $"Tour in Grecia (Isole Diapontie) · {Input.Ridotti} ridotti 4–12 anni",
+            "grotte" => CalendarResources.Names[Input.Percorso!],
+            _ => $"Charter Yacht ({yacht?.Name} · {yacht?.Port})"
         };
 
         var fasciaTesto = Input.TipoEsperienza switch
         {
-            "grecia" => "Giornata intera (09:00 da Leuca · 18:00 da Fanò)",
-            "grotte" when Input.FasciaOraria == "pomeriggio" => "Pomeriggio (14:30 – 18:00)",
-            "grotte" => "Mattina (10:00 – 13:30)",
+            "grecia" => "Giornata intera (09:00 da Leuca · rientro a Leuca alle 19:00 circa)",
+            "grotte" when Input.FasciaOraria == "pomeriggio" => "Pomeriggio, orario da concordare",
+            "grotte" => "Mattina, orario da concordare",
             _ => Input.FasciaOraria switch
             {
                 "pomeriggio" => "Mezza Giornata Pomeriggio (14:30 – 18:30)",

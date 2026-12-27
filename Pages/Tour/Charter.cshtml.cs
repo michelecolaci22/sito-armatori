@@ -24,10 +24,11 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
 
     public async Task<IActionResult> OnGetAvailabilityAsync(string? yacht, string? month, CancellationToken ct)
     {
-        if (!CharterFleet.Yachts.Any(option => option.Id == yacht)
+        if (yacht is null || !CalendarResources.Names.ContainsKey(yacht)
             || !DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var from))
             return BadRequest();
 
+        var slots = CharterFleet.Slots.Where(s => !CalendarResources.Caves.Contains(yacht) || s.Id != "fullday").ToArray();
         var dates = Enumerable.Range(1, DateTime.DaysInMonth(from.Year, from.Month))
             .Select(day => new DateOnly(from.Year, from.Month, day)).ToArray();
 
@@ -37,8 +38,8 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
             var days = dates.Select(date => new
             {
                 date,
-                inWindow = CharterFleet.Slots.Any(slot => calendar.CanBook(date, slot)),
-                openSlots = CharterFleet.Slots.Where(slot => calendar.CanBook(date, slot)
+                inWindow = slots.Any(slot => calendar.CanBook(date, slot)),
+                openSlots = slots.Where(slot => calendar.CanBook(date, slot)
                     && !CharterCalendar.IsOccupied(entries, yacht!, date, slot)).Select(slot => slot.Id).ToArray()
             }).ToArray();
             var rates = await calendar.RatesAsync(yacht!, from, ct);
@@ -112,7 +113,7 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
         [Required]
         public string Slot { get; set; } = "";
 
-        [Range(1, 10, ErrorMessage = "Indica un numero valido di ospiti.")]
+        [Range(1, 12, ErrorMessage = "Indica un numero valido di ospiti.")]
         public int Guests { get; set; } = 2;
 
         [Required(ErrorMessage = "Inserisci il tuo nome."), StringLength(100)]

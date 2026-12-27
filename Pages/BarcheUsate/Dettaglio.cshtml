@@ -5,6 +5,7 @@
     ViewData["PageStyles"] = "~/css/pages-boats.css";
     ViewData["Title"] = $"{barca.Nome} – Barca usata in vendita a Santa Maria di Leuca";
     ViewData["Description"] = $"{barca.Nome}, anno {barca.Anno}, lunghezza {barca.Lunghezza}. Prezzo: {barca.Prezzo}. Consulta la scheda e concorda una visita a Santa Maria di Leuca.";
+    var tipo = barca.Scheda.GetValueOrDefault("Tipologia");
     var copertina = Model.Foto.FirstOrDefault();
 }
 
@@ -19,13 +20,13 @@
 
     <header class="boat-lead">
         <div class="boat-lead-copy">
-            <p class="inner-kicker">In vendita a Santa Maria di Leuca</p>
+            <p class="inner-kicker">@tipo · Usato</p>
             <h1>@barca.Nome</h1>
             <dl class="boat-facts">
                 <div><dt>Anno</dt><dd>@barca.Anno</dd></div>
                 <div><dt>Lunghezza</dt><dd>@barca.Lunghezza</dd></div>
             </dl>
-            <p class="boat-price">@barca.Prezzo</p>
+            <p class="boat-price">@barca.Prezzo @if (barca.Trattabile) { <small>Trattabile</small> }</p>
             <a class="inner-button" href="@Model.WhatsAppUrl" target="_blank" rel="noopener">Chiedi una visita a bordo</a>
         </div>
 
@@ -41,6 +42,10 @@
                 }
                 @if (Model.Foto.Count > 1)
                 {
+                    <div class="boat-arrows" hidden>
+                        <button type="button" aria-label="Foto precedente">←</button>
+                        <button type="button" aria-label="Foto successiva">→</button>
+                    </div>
                     <span class="boat-photo-count" role="status" data-boat-photo-count>1 di @Model.Foto.Count</span>
                 }
             </div>
@@ -77,9 +82,13 @@
                     <dl class="boat-spec-grid">
                         @foreach (var (etichetta, valore) in Model.Scheda)
                         {
-                            <div><dt>@etichetta</dt><dd>@valore</dd></div>
+                            <div><dt>@etichetta</dt><dd class="@(valore == "Da confermare" ? "boat-unknown" : null)">@valore</dd></div>
                         }
                     </dl>
+                    @if (Model.Scheda.Any(item => item.Valore.StartsWith("≈")))
+                    {
+                        <p class="boat-note">≈ Misura indicativa del modello. Per l’ingombro preciso verifica i documenti dell’imbarcazione.</p>
+                    }
                 </section>
             }
 
@@ -110,9 +119,9 @@
             }
         </div>
         <aside class="inner-panel boat-enquiry" aria-labelledby="boat-enquiry-title">
-            <p class="inner-kicker">Porto di Santa Maria di Leuca</p>
+            <p class="inner-kicker">Armatori Salentini</p>
             <h2 id="boat-enquiry-title">Vieni a vederla.</h2>
-            <p>Contattaci per concordare una visita a bordo e una prova in mare. La documentazione è consultabile durante la visita.</p>
+            <p>Chiedi conferma del porto, della disponibilità e dei documenti della barca.</p>
             <a class="inner-button" href="@Model.WhatsAppUrl" target="_blank" rel="noopener">Scrivici su WhatsApp</a>
             <a class="inner-button inner-button-secondary" href="@Model.MailtoUrl">Invia una email</a>
             <a class="fleet-text-link" href="tel:@Model.TelefonoLink">Chiama @Model.TelefonoTesto</a>
@@ -140,7 +149,7 @@
                             {
                                 <span class="fleet-no-photo">Foto su richiesta</span>
                             }
-                            <span class="fleet-card-year">@altra.Anno</span>
+                            @if (altra.Anno != "Da confermare") { <span class="fleet-card-year">@altra.Anno</span> }
                         </div>
                         <div class="fleet-card-body">
                             <h3><a asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@altra.Slug">@altra.Nome</a></h3>

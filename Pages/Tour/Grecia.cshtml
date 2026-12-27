@@ -13,10 +13,10 @@
     var stops = new[] {
         (When: "09:00", Title: "Partenza da Leuca", Copy: "Ci troviamo al Porto Turistico di Santa Maria di Leuca e salpiamo verso la Grecia."),
         (When: "La traversata", Title: "Il Canale d’Otranto", Copy: "La costa del Salento si allontana e all’orizzonte compaiono le isole Diapontie."),
-        (When: "Prima sosta", Title: "La spiaggia di Calypso", Copy: "Gettiamo l’ancora davanti alle scogliere bianche di Othonoi per il primo bagno della giornata."),
-        (When: "A terra", Title: "Pranzo a Fanò", Copy: "Sbarchiamo nel porticciolo per pranzare in uno dei ristoranti dell’isola."),
+        (When: "Prima sosta", Title: "La spiaggia di Calypso", Copy: "Gettiamo l’ancora davanti alle scogliere bianche di Othonoi per un bagno e un aperitivo a bordo."),
+        (When: "A terra", Title: "Pranzo a Fanò", Copy: "Alle 13:30 pranziamo in un ristorante dell’isola. Il pranzo è incluso. La visita guidata facoltativa nell’entroterra costa 5 € a persona."),
         (When: "Pomeriggio", Title: "Un ultimo tuffo", Copy: "Dopo pranzo ci fermiamo per un secondo bagno nelle acque di Fanò."),
-        (When: "18:00", Title: "Rotta verso Leuca", Copy: "Lasciamo il porto di Fanò e attraversiamo di nuovo il canale verso il Salento.")
+        (When: "19:00 circa", Title: "Rientro a Leuca", Copy: "Rientriamo al porto turistico. L’orario può variare in base alle condizioni del mare.")
     };
     const string othoniBeach = "https://visit.corfu.gr/web-assets/uploads/2021/03/IMG_1554.jpg";
 }
@@ -29,8 +29,8 @@
                 <h1>Un giorno a Othonoi</h1>
             </div>
             <dl class="tour-rates" aria-label="Tariffe per persona">
-                <div><dt>Adulti</dt><dd>200 €</dd></div>
-                <div><dt>Bambini 3–10 anni</dt><dd>180 €</dd></div>
+                <div><dt>Adulti</dt><dd>250 €</dd></div>
+                <div><dt>Bambini 4–12 anni</dt><dd>180 €</dd></div>
             </dl>
         </header>
         <div class="tour-photos">
@@ -45,12 +45,12 @@
         <partial name="_PhotoDialog" model="@("Othonoi · Isole Diapontie")" />
         <dl class="island-crossing">
             <div><dt>Partenza da Leuca</dt><dd>09:00</dd></div>
-            <div><dt>Partenza da Fanò</dt><dd>18:00</dd></div>
+            <div><dt>Rientro a Leuca</dt><dd>19:00 circa</dd></div>
         </dl>
         <section class="greece-program" id="tour-giornaliero" aria-labelledby="greece-program-title">
             <div class="island-route">
                 <h2 id="greece-program-title">Da Leuca a Fanò</h2>
-                <p>Fanò è il nome italiano di Othonoi, la più occidentale delle isole Diapontie.</p>
+                <p>Fanò è il nome italiano di Othonoi, la più occidentale delle isole Diapontie. La traversata dura circa due ore. A bordo fino a 10 ospiti.</p>
                 <a class="inner-button" asp-page="/Prenota" asp-route-tour="grecia">Richiedi disponibilità <span aria-hidden="true">↗</span></a>
             </div>
             <ol class="greece-route-stops">

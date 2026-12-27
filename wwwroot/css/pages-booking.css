@@ -1,22 +1,3 @@
-.booking-intro .booking-intro-grid {
-    display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    align-items: center;
-    gap: clamp(24px, 5vw, 78px);
-}
-
-.booking-intro h1 { max-width: 11ch; }
-.booking-intro .inner-button { margin-top: 18px; }
-.booking-intro-visual {
-    width: 100%;
-    height: clamp(220px, 29vw, 375px);
-    display: block;
-    border-radius: 12px;
-    background: #155764;
-    object-fit: cover;
-    object-position: center 52%;
-}
-
 .booking-page [hidden] { display: none; }
 .booking-columns {
     display: grid;
@@ -147,7 +128,7 @@ body:has(.booking-page) .floating-booking { display: none; }
 }
 
 @media (max-width: 640px) {
-    .booking-intro .booking-intro-grid, .booking-experiences, .booking-yachts, .booking-fields { grid-template-columns: minmax(0, 1fr); }
+     .booking-experiences, .booking-yachts, .booking-fields { grid-template-columns: minmax(0, 1fr); }
     .booking-intro-visual { height: clamp(175px, 48vw, 250px); }
     .booking-step { padding-block: 24px; }
     .booking-step > h2 { margin-bottom: 14px; }
@@ -160,4 +141,57 @@ body:has(.booking-page) .floating-booking { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
     .booking-choice { transition: none; }
+}
+
+.booking-head { padding-block: clamp(32px,5vw,68px) 24px; }
+.booking-head h1 { font-size: clamp(2.5rem,5vw,5rem); line-height: 1.06; letter-spacing: -.04em; margin: 0; }
+.booking-head p { margin: 12px 0 0; color: var(--muted); line-height: 1.55; }
+.inner-section.booking-page { padding-top: 12px; }
+.booking-page .booking-summary { top: calc(var(--hh) + 10px); max-height: calc(100dvh - var(--hh) - 22px); overflow: auto; }
+.booking-page .booking-summary-top { background: linear-gradient(115deg,#073641,#076770); }
+.booking-estimate > strong { color: #fff; font-weight: 600; font-family: inherit; font-size: clamp(1.45rem,2.4vw,2.2rem); }
+.booking-page .booking-choice { border-radius: 14px; }
+.booking-choice-yacht img { height: 88px; }
+.booking-choice-text strong { font-size: 1rem; }
+.booking-choice-photo .booking-choice-text { padding: 16px; }
+.booking-page .booking-summary button:disabled { opacity: .55; cursor: not-allowed; }
+.trip-calendar {
+    --free: #d7f2e6;
+    --part: #ffdab1;
+    --full: #ffc9c6;
+    margin: 16px 0 20px;
+    padding: clamp(12px,2vw,24px);
+    border: 1px solid var(--line);
+    background: white;
+    border-radius: 18px;
+    color: var(--ink);
+}
+.trip-month, .trip-key { display: flex; align-items: center; justify-content: space-between; }
+.trip-month strong { font-size: 1.25rem; text-transform: capitalize; }
+.trip-calendar button { border: 0; cursor: pointer; color: inherit; font: inherit; font-weight: 600; }
+.trip-month button, .trip-calendar [data-retry] { padding: 0 12px; border-radius: 24px; height: 42px; background: var(--ink); color: white; }
+.trip-calendar button:disabled { cursor: default; }
+.trip-month button:disabled { opacity: .28; }
+.trip-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: clamp(4px,.6vw,9px); text-align: center; }
+.trip-days b { font-size: .86rem; padding: 14px 0 4px; color: var(--muted); }
+.trip-days button { border-radius: 9px; height: clamp(40px,4vw,49px); background: var(--free); padding: 0; }
+.trip-days [data-state="off"] { background: #f5f7f7; color: #8a979a; }
+.trip-days [data-state="part"], .trip-key span:nth-child(2)::before { background: var(--part); color: #773300; }
+.trip-days [data-state="full"], .trip-key span:nth-child(3)::before { background: var(--full); color: #8c241d; }
+.trip-days button:enabled:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.trip-days button[aria-pressed="true"]:enabled { background: var(--ink); color: white; }
+.trip-key { margin-top: 18px; gap: 6px 16px; flex-wrap: wrap; justify-content: flex-start; font-size: .83rem; }
+.trip-key span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; background: var(--free); }
+.trip-calendar p { margin: 14px 0 0; font-size: .95rem; font-weight: 600; }
+.booking-page [data-cave-choice] select { width: 100%; padding: 14px; color: var(--ink); border: 1px solid var(--line); background: white; border-radius: 12px; font: inherit; }
+@media (min-width: 641px) {
+    .booking-choice-photo { min-height: 215px; align-content: end; display:flex; align-items: end; background: var(--ink); }
+    .booking-choice-photo img { position: absolute; inset:0; height:100%; }
+    .booking-choice-photo .booking-choice-text { position: relative; width:100%; padding-top: 70px; color: white; background: linear-gradient(transparent,rgba(0,30,39,.88) 45%); }
+    .booking-choice-photo strong { font-size: clamp(1rem,1.4vw,1.3rem); }
+    .booking-choice-photo .booking-choice-text span { display:none; }
+    .booking-choice-photo:has(input:checked) { outline: 3px solid #087b87; outline-offset: 3px; }
+}
+@media (max-width: 900px) {
+    .booking-page .booking-summary { max-height: none; max-width: none; }
 }

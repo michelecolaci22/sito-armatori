@@ -16,7 +16,7 @@
 <header class="wrap page-heading">
     <h1>Barche usate in vendita</h1>
     <div class="page-heading-copy">
-        <p>Yacht a motore, flybridge e open da scoprire al porto di Leuca. Consulta il catalogo e concorda una visita a bordo.</p>
+        <p>Cerca per modello, anno o motore. Le misure con ≈ si riferiscono al modello e vanno verificate a bordo.</p>
         <a class="inner-button" href="#catalogo">Esplora il catalogo <span aria-hidden="true">↓</span></a>
     </div>
 </header>
@@ -42,15 +42,25 @@
         <div class="fleet-controls" aria-label="Filtri del catalogo" role="group" hidden data-fleet-controls>
             <label>
                 Cerca una barca
-                <input type="search" placeholder="Modello, cantiere o anno" data-fleet-search />
+                <input type="search" placeholder="Modello, cantiere, motore o anno" data-fleet-search />
+            </label>
+            <label>
+                Tipologia
+                <select data-fleet-type>
+                    <option value="">Tutte le tipologie</option>
+                    @foreach (var tipo in barche.Select(b => b.Scheda.GetValueOrDefault("Tipologia")).Where(t => !string.IsNullOrEmpty(t)).Distinct().Order())
+                    {
+                        <option>@tipo</option>
+                    }
+                </select>
             </label>
             <label>
                 Prezzo
                 <select data-fleet-price>
                     <option value="all">Tutti i prezzi</option>
                     <option value="under100">Fino a € 100.000</option>
-                    <option value="100to500">Da € 100.000 a € 500.000</option>
-                    <option value="over500">Oltre € 500.000</option>
+                    <option value="100to250">Oltre € 100.000 fino a € 250.000</option>
+                    <option value="over250">Oltre € 250.000</option>
                     <option value="private">Trattativa riservata</option>
                 </select>
             </label>
@@ -73,12 +83,13 @@
                 barca.Scheda.TryGetValue("Motori", out var motori);
                 barca.Scheda.TryGetValue("Cabine", out var cabine);
                 barca.Scheda.TryGetValue("Cantiere", out var cantiere);
+                var tipologia = barca.Scheda.GetValueOrDefault("Tipologia");
                 var prezzo = decimal.TryParse(barca.Prezzo, NumberStyles.Currency, italiano, out var importo)
                     ? importo.ToString(CultureInfo.InvariantCulture)
                     : null;
-                var messaggioWa = Uri.EscapeDataString($"Buongiorno, vorrei informazioni sulla barca {barca.Nome} in vendita.");
+                var messaggioWa = Uri.EscapeDataString($"Buongiorno, vorrei informazioni sulla barca {barca.Nome} in vendita. {Url.PageLink("/BarcheUsate/Dettaglio", values: new { slug = barca.Slug })}");
 
-                <article class="fleet-card" data-fleet-boat data-search="@($"{barca.Nome} {cantiere} {barca.Anno}")" data-year="@barca.Anno" data-price="@prezzo">
+                <article class="fleet-card" data-fleet-boat data-type="@tipologia" data-search="@($"{barca.Nome} {cantiere} {barca.Anno} {motori} {tipologia}")" data-year="@barca.Anno" data-price="@prezzo">
                     <div class="fleet-card-photo">
                         @if (foto is not null)
                         {
@@ -88,15 +99,15 @@
                         {
                             <span class="fleet-no-photo">Foto su richiesta</span>
                         }
-                        <span class="fleet-card-year">@barca.Anno</span>
+                        <span class="fleet-card-year">@tipologia@(barca.Anno == "Da confermare" ? "" : $" · {barca.Anno}")</span>
                     </div>
                     <div class="fleet-card-body">
                         <h3><a asp-page="/BarcheUsate/Dettaglio" asp-route-slug="@barca.Slug">@barca.Nome</a></h3>
                         <p class="fleet-card-meta">
-                            <span>@barca.Lunghezza</span>
+                            <span>@(barca.Lunghezza == "Da confermare" ? "Misure su richiesta" : barca.Lunghezza)</span>
                             @if (!string.IsNullOrWhiteSpace(cabine))
                             {
-                                <span>@cabine @(cabine == "1" ? "cabina" : "cabine")</span>
+                                <span>@(cabine.Contains("+") ? cabine.Replace(" +", " cabine +") : cabine + (cabine == "1" ? " cabina" : " cabine"))</span>
                             }
                         </p>
                         @if (!string.IsNullOrWhiteSpace(motori))

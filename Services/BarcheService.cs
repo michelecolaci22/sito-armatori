@@ -28,6 +28,7 @@ public class Barca
     public string Anno { get; set; } = "";
     public string Lunghezza { get; set; } = "";
     public string Prezzo { get; set; } = "Trattativa riservata";
+    public bool Trattabile { get; set; }
     public bool InVendita { get; set; } = true;
     public List<string> Foto { get; set; } = new();   // la prima è la copertina
     public string? Descrizione { get; set; }          // vuota = testo predefinito

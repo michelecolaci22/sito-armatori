@@ -1,0 +1,54 @@
+.caves { padding-block:clamp(34px,4vw,70px) 72px; color:#073c48 }
+.caves h1,.caves h2 { font:500 clamp(2.5rem,5vw,5rem)/1.08 "Playfair Display",Georgia,serif; letter-spacing:-.04em }
+.caves p { margin:10px 0 0; color:#395965; font-size:1.08rem; line-height:1.52 }
+.caves fieldset { display:grid; grid-template-columns:repeat(3,1fr); min-width:0; border:0; padding:0; margin:26px 0 0; position:relative }
+.caves legend,.caves input { position:absolute; width:1px; height:1px; clip-path:inset(50%) }
+.caves label { display:flex; gap:10px; align-items:center; justify-content:center; padding:14px 0; cursor:pointer; font-weight:700; border-bottom:2px solid #c9dedd }
+.caves label span { font-size:.88rem; font-weight:500 }
+.caves label:hover { background:#e9f4f1 }
+.caves input:checked + label { background:#def0ed; border-color:#007784; color:#005c64 }
+.caves input:focus-visible + label { outline:3px solid #e97840 }
+.caves article { display:none; grid-column:1/-1; grid-row:2; grid-template-columns:45% 1fr; gap:5%; margin-top:32px }
+.caves input:checked + label + article { display:grid }
+.caves figure { position:relative; margin:0; height:clamp(390px,39vw,550px); position:sticky; top:80px; overflow:hidden; border-radius:14px }
+.caves img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.cave-slide span { position:absolute; bottom:0; width:100%; padding:60px 24px 22px; background:linear-gradient(transparent,#022532dc); color:white; font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em }
+.caves h2 { font-size:clamp(2rem,3vw,3rem) }
+.caves ol { list-style:none; margin:26px 0; padding:0 }
+.caves li { position:relative; padding:0 0 22px 30px }
+.caves li:last-child { padding-bottom:0 }
+.caves li:not(:last-child)::before { content:""; position:absolute; left:6px; top:12px; height:100%; border-left:1px dashed #32858d }
+.caves li::after { content:""; position:absolute; top:6px; left:0; width:10px; height:10px; border:2px solid #007884; border-radius:50%; background:white }
+.caves li:first-child::after,.caves li:last-child::after { background:#007884 }
+.caves h3 { font:700 1.18rem/1.35 "DM Sans",sans-serif; letter-spacing:-.02em }
+.caves li p { margin:4px 0 0 }
+.caves article > div > a { display:inline-flex; align-items:center; gap:12px; background:#fa854b; color:#062f39; text-decoration:none; padding:14px 22px; border-radius:40px; font-size:.96rem; font-weight:700 }
+.caves article > div > a:hover { background:#ff9867 }
+@media(max-width:800px){
+    .caves label { flex-direction:column; gap:2px; font-size:.92rem; padding:10px 0 }
+    .caves label span { font-size:.8rem }
+    .caves article { grid-template-columns:1fr; gap:24px; margin-top:20px }
+    .caves figure { position:relative; top:auto; min-height:0; height:clamp(155px,46vw,300px) }
+    .cave-slide span { font-size:.68rem; padding:40px 16px 14px }
+    .caves article > div > a { width:100%; justify-content:center; padding-inline:10px; font-size:.9rem }
+}
+@media(prefers-reduced-motion:no-preference){
+    .caves article { animation:coast-in .38s ease-out }
+    @keyframes coast-in { from { opacity:0; transform:translateY(8px) } }
+}
+.cave-slide { position:absolute; inset:0; opacity:0 }
+.cave-slide.current,.cave-slide:first-child:not([aria-hidden]) { opacity:1 }
+@media(prefers-reduced-motion:no-preference){.cave-slide { transition:opacity .7s ease }}
+.cave-controls:not([hidden]) { position:absolute; display:flex; gap:6px; top:14px; right:14px }
+.cave-controls button { border:1px solid #ffffff99; border-radius:50%; width:40px; height:40px; background:#042c39b8; color:white; cursor:pointer; font:600 1rem system-ui }
+.cave-controls button:hover { background:#073c48 }
+.cave-calendar { margin:24px 0; scroll-margin-top:85px; border-block:1px solid #bcd4d2; padding-block:16px }
+.cave-month { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; text-transform:capitalize }
+.cave-month a { padding:5px 12px; border-radius:20px; background:#def0ed; text-decoration:none }
+.cave-days { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; text-align:center; font-size:.9rem; margin-bottom:10px }
+.cave-days button { border:none; border-radius:6px; min-height:38px; font:inherit; font-weight:700; color:#075746; background:#d2f0df; cursor:pointer }
+.cave-days button:disabled { background:#edf0ef; color:#798989; cursor:default }
+.cave-days [data-free="1"]:enabled { background:#ffd2a3; color:#733508 }
+.cave-days [data-free="0"]:disabled { background:#ffd5d1; color:#852822 }
+.cave-days [aria-pressed=true] { outline:2px solid #073c48 }
+.cave-calendar small { display:block; font-size:.86rem }

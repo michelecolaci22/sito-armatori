@@ -3,6 +3,7 @@ const fleetControls = fleet?.querySelector("[data-fleet-controls]");
 
 if (fleetControls) {
     const search = fleet.querySelector("[data-fleet-search]");
+    const typeFilter = fleet.querySelector("[data-fleet-type]");
     const priceFilter = fleet.querySelector("[data-fleet-price]");
     const order = fleet.querySelector("[data-fleet-order]");
     const grid = fleet.querySelector("[data-fleet-grid]");
@@ -19,8 +20,8 @@ if (fleetControls) {
     function matchesPrice(price, range) {
         switch (range) {
             case "under100": return price !== null && price <= 100000;
-            case "100to500": return price !== null && price > 100000 && price <= 500000;
-            case "over500": return price !== null && price > 500000;
+            case "100to250": return price !== null && price > 100000 && price <= 250000;
+            case "over250": return price !== null && price > 250000;
             case "private": return price === null;
             default: return true;
         }
@@ -50,6 +51,7 @@ if (fleetControls) {
 
         for (const listing of getOrder()) {
             const matches = terms.every((term) => listing.search.includes(term))
+                && (!typeFilter.value || listing.card.dataset.type === typeFilter.value)
                 && matchesPrice(listing.price, priceFilter.value);
             listing.card.hidden = !matches;
             visible += Number(matches);
@@ -62,10 +64,12 @@ if (fleetControls) {
 
     fleetControls.hidden = false;
     search.addEventListener("input", update);
+    typeFilter.addEventListener("change", update);
     priceFilter.addEventListener("change", update);
     order.addEventListener("change", update);
     for (const reset of fleet.querySelectorAll("[data-fleet-reset]")) {
         reset.addEventListener("click", () => {
+            typeFilter.value = "";
             search.value = "";
             priceFilter.value = "all";
             order.value = "catalogue";
@@ -83,6 +87,16 @@ const thumbnails = [...(gallery?.querySelectorAll("[data-boat-thumb]") ?? [])];
 if (galleryPhoto && thumbnails.length) {
     const count = gallery.querySelector("[data-boat-photo-count]");
 
+    const arrows = gallery.querySelector(".boat-arrows");
+    arrows.hidden = false;
+    arrows.querySelectorAll("button").forEach((button, direction) => {
+        button.onclick = () => {
+            const current = thumbnails.findIndex(t => t.hasAttribute("aria-current"));
+            const next = thumbnails[(current + (direction ? 1 : -1) + thumbnails.length) % thumbnails.length];
+            next.click();
+            next.scrollIntoView({block: "nearest", inline: "nearest"});
+        };
+    });
     for (const thumbnail of thumbnails) {
         thumbnail.addEventListener("click", (event) => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;

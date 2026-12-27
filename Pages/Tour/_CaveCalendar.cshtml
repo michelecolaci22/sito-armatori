@@ -1,0 +1,57 @@
+@model string
+@using WebAppColax.Services
+@using System.Globalization
+@inject CharterCalendar Calendar
+@{
+    var today = Calendar.MinDate;
+    var start = today.AddDays(1 - today.Day);
+    var month = DateOnly.TryParseExact(Context.Request.Query["month"] + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture,
+        DateTimeStyles.None, out var requested) && requested >= start && requested <= Calendar.MaxDate ? requested : start;
+    var end = month.AddMonths(1).AddDays(-1);
+    var locale = CultureInfo.GetCultureInfo("it-IT");
+    IReadOnlyList<CharterEntry>? entries = null;
+    MonthlyRates? rates = null;
+    try
+    {
+        rates = await Calendar.RatesAsync(Model, month, Context.RequestAborted);
+        entries = await Calendar.ListAsync(month, end, Context.RequestAborted);
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+}
+<div id="@Model" class="cave-calendar">
+    @if (entries == null)
+    {
+        <p>Calendario non disponibile. Chiedi conferma su WhatsApp.</p>
+    }
+    else
+    {
+        <div class="cave-month">
+            @foreach (var offset in new[] {-1, 0, 1})
+            {
+                var target = month.AddMonths(offset);
+                if (offset == 0) { <strong>@month.ToString("MMMM yyyy", locale)</strong> }
+                else if (target >= start && target <= Calendar.MaxDate)
+                {
+                    <a asp-page="/Tour/Grotte" asp-route-month="@target.ToString("yyyy-MM")" asp-route-tour="@Model" asp-fragment="@Model"
+                       aria-label="Vai a @target.ToString("MMMM yyyy", locale)">@(offset < 0 ? "←" : "→")</a>
+                }
+                else { <span></span> }
+            }
+        </div>
+        <div class="cave-days">
+            @foreach (var day in new[]{"Lu","Ma","Me","Gi","Ve","Sa","Do"}) { <b>@day</b> }
+            @for (int i=0; i<((int)month.DayOfWeek+6)%7; i++) { <span></span> }
+            @for (var date=month; date<=end; date=date.AddDays(1))
+            {
+                var free = CharterFleet.Slots.Take(2).Where(slot => !CharterCalendar.IsOccupied(entries, Model, date, slot)).ToArray();
+                var label = free.Length == 0 ? "Completo" : string.Join(" o ", free.Select(s => s.Label));
+                <button type="button" disabled="@(date<today || date>Calendar.MaxDate || free.Length==0)"
+                    data-free="@free.Length" data-date="@date.ToString("dd/MM/yyyy")" data-period="@label"
+                    aria-label="@date.ToString("d MMMM", locale) · @label" aria-pressed="false">@date.Day</button>
+            }
+        </div>
+        <small>Verde · entrambe le fasce / Arancione · una fascia / Rosso · completo</small>
+        <p aria-live="polite">Scegli una data per la richiesta.</p>
+        @if (rates != null) { <small>Mattina @rates.Morning € · Pomeriggio @rates.Afternoon €</small> }
+    }
+</div>
