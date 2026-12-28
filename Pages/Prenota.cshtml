@@ -8,8 +8,8 @@
     var euro = System.Globalization.CultureInfo.GetCultureInfo("it-IT");
     var experiences = new[]
     {
-        new { Id = "charter", Name = "Charter privato", Photo = "charter.jpg", Detail = "Yacht e skipper riservati al tuo gruppo.", Rate = "Tariffe mensili", Max = 12, PerGuest = 0, EstimateNote = "Tariffa per l’intero yacht in base al mese scelto" },
-        new { Id = "grotte", Name = "Grotte di Leuca", Photo = "grotte.jpg", Detail = "Costa di Leuca, soste bagno e aperitivo a bordo.", Rate = "Da 20 € a persona", Max = 20, PerGuest = 20, EstimateNote = "Da 20 € a persona, aperitivo a bordo incluso" },
+        new { Id = "charter", Name = "Charter privato", Photo = "charter2.jpg|charter1.jpg|charter.jpg", Detail = "Yacht e skipper riservati al tuo gruppo.", Rate = "Tariffe mensili", Max = 12, PerGuest = 0, EstimateNote = "Tariffa per l’intero yacht in base al mese scelto" },
+        new { Id = "grotte", Name = "Grotte di Leuca", Photo = "grotte.jpg|vora4.jpg|treporte2.jpg|soffio3.jpg", Detail = "Costa di Leuca, soste bagno e aperitivo a bordo.", Rate = "Da 20 € a persona", Max = 20, PerGuest = 20, EstimateNote = "Da 20 € a persona, aperitivo a bordo incluso" },
         new { Id = "grecia", Name = "Tour in Grecia", Photo = "grecia.jpg", Detail = "Una giornata a Othonoi da Santa Maria di Leuca.", Rate = "250 € adulti · 180 € bambini 4–12 anni", Max = 10, PerGuest = 250, EstimateNote = "250 € adulti · 180 € dai 4 ai 12 anni. Pranzo e aperitivo inclusi. Visita guidata facoltativa +5 € a persona. Per i minori di 4 anni chiedi conferma." },
     };
     var yachts = WebAppColax.Services.CharterFleet.Yachts;
@@ -49,10 +49,10 @@
 
 <header class="wrap booking-head">
     <h1>Prenota la tua uscita</h1>
-    <p>Scegli come vivere il mare. Ti confermeremo la disponibilità prima della partenza.</p>
+    <p>Dalla scelta della barca alla data, prepara la tua richiesta. La conferma arriva dall’equipaggio.</p>
 </header>
 <div class="wrap inner-section booking-page">
-    <form method="post" asp-page="/Prenota" asp-fragment="form-prenota" id="form-prenota" data-calendar="@Url.Page("/Tour/Charter", "Availability")" class="booking-form">
+    <form data-posted="@(Request.Method == "POST" ? "yes" : "no")" method="post" asp-page="/Prenota" asp-fragment="form-prenota" id="form-prenota" data-calendar="@Url.Page("/Tour/Charter", "Availability")" class="booking-form">
         @if (Model.Esito == "ok")
         {
             <div class="inner-status booking-feedback" role="status">
@@ -74,17 +74,38 @@
         <div asp-validation-summary="ModelOnly" class="booking-validation" role="alert"></div>
         <noscript><p class="booking-validation">Per un preventivo aggiornato, contattaci al <a href="tel:+393287451542">+39 328 745 1542</a> o su <a href="https://wa.me/393287451542">WhatsApp</a>.</p></noscript>
         <div class="booking-columns">
+                    <div class="yacht-viewer" hidden role="region" aria-label="Galleria fotografica">
+                        <div class="yacht-frames"></div>
+                        <div class="yacht-toolbar">
+                            <strong class="yacht-caption"></strong>
+                        <button class="yacht-expand" type="button" aria-label="Ingrandisci foto">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+                        </button>
+                        <button type="button" data-photo-step="-1" aria-label="Foto precedente">←</button>
+                        <button type="button" data-photo-step="1" aria-label="Foto successiva">→</button>
+                        <span class="yacht-counter" role="status"></span>
+                            </div>
+                    </div>
+                    <dialog class="yacht-lightbox" aria-label="Galleria a schermo intero">
+                        <button type="button" aria-label="Chiudi galleria">×</button>
+                    </dialog>
             <div class="booking-flow">
+                <div class="journey-progress" hidden>
+                    <button type="button" data-back>← Indietro</button>
+                    <span aria-live="polite"></span>
+                    <progress aria-label="Avanzamento"></progress>
+                </div>
+                <div class="journey-photo" hidden><img alt="" /><span></span></div>
                 <section class="booking-step" aria-labelledby="booking-experience-title">
                     <h2 id="booking-experience-title">Scegli l’esperienza</h2>
                     <fieldset class="booking-options" aria-label="Tipo di esperienza">
                         <div class="booking-experiences">
                             @foreach (var item in experiences)
                             {
-                                <label class="booking-choice booking-choice-photo">
+                                <label class="voyage-option">
                                     <input asp-for="Input.TipoEsperienza" id="booking-exp-@item.Id" type="radio" value="@item.Id" required
-                                           data-name="@item.Name" data-capacity="@item.Max" data-per-guest="@item.PerGuest" data-rate="@item.Rate" data-estimate-note="@item.EstimateNote" />
-                                    <img src="@Url.Content($"~/img/servizi/{item.Photo}")" alt="" loading="lazy" decoding="async" />
+                                           data-photos="@string.Join("|", item.Photo.Split('|').Select(photo => Url.Content($"~/img/servizi/{photo}")))" data-name="@item.Name" data-capacity="@item.Max" data-per-guest="@item.PerGuest" data-rate="@item.Rate" data-estimate-note="@item.EstimateNote" />
+
                                     <span class="booking-choice-text">
                                         <strong>@item.Name</strong>
                                         <span>@item.Detail</span>
@@ -96,26 +117,33 @@
                         <span asp-validation-for="Input.TipoEsperienza" class="booking-validation"></span>
                     </fieldset>
                     <div class="booking-related">
-                        <a asp-page="/Tour/Charter">Scopri la flotta charter</a>
-                        <a asp-page="/Tour/Grotte">Esplora le grotte</a>
-                        <a asp-page="/Tour/Grecia">Leggi l’itinerario in Grecia</a>
+                        <a data-for="charter" asp-page="/Tour/Charter">Scopri la flotta ↗</a>
+                        <a data-for="grotte" asp-page="/Tour/Grotte">Esplora le grotte ↗</a>
+                        <a data-for="grecia" asp-page="/Tour/Grecia">Itinerario in Grecia ↗</a>
                     </div>
                 </section>
 
                 <section class="booking-step" data-booking-yachts aria-labelledby="booking-yacht-title">
+                    <p class="fleet-label">Charter privato</p>
                     <h2 id="booking-yacht-title">Scegli lo yacht</h2>
+                    <dl class="fleet-spec">
+                        <div><dt>Porto di partenza</dt><dd data-spec="port"></dd></div>
+                        <div><dt>Ospiti a bordo</dt><dd data-spec="capacity"></dd></div>
+                        <div><dt>Cabine</dt><dd data-spec="cabins"></dd></div>
+                        <div><dt>Posti letto</dt><dd data-spec="berths"></dd></div>
+                    </dl>
+                    <p class="fleet-rate"></p>
                     <fieldset class="booking-options" aria-label="Yacht">
                         <div class="booking-yachts">
                             @foreach (var item in yachts)
                             {
-                                <label class="booking-choice booking-choice-yacht">
+                                <label class="voyage-option">
                                     <input asp-for="Input.YachtSelezionato" id="booking-yacht-@item.Id" type="radio" value="@item.Id" required
-                                           data-name="@item.Name" data-port="@item.Port" data-capacity="@item.Guests" />
-                                    <img src="@Url.Content($"~/img/barche/{item.Photos[0]}")" alt="" loading="lazy" decoding="async" />
-                                    <span class="booking-choice-text">
-                                        <strong>@item.Name</strong>
-                                        <span>@item.Port · @item.Guests ospiti</span>
-                                    </span>
+                                           data-name="@item.Name" data-port="@item.Port" data-capacity="@item.Guests"
+                                           data-berths="@item.Berths" data-cabins="@item.Cabins" data-photos="@string.Join("|", item.Photos.OrderBy(photo => photo == "rizzardi1.jpg" || photo == "aprea1.jpg" || photo == "mano1.jpg" ? 0 : 1).Select(photo => Url.Content($"~/img/barche/{photo}")))" />
+
+                                    <img alt="" loading="lazy" src="~/img/barche/@item.Photos[0]" />
+                                    <span class="booking-choice-text"><strong>@item.Name</strong><span>@item.Guests ospiti</span></span>
                                 </label>
                             }
                         </div>
@@ -123,18 +151,31 @@
                     </fieldset>
                 </section>
 
+                <section class="booking-step" aria-labelledby="booking-route-title" hidden>
+                    <h2 id="booking-route-title">Quale costa vuoi esplorare?</h2>
+                    <fieldset class="booking-options" aria-label="Percorso">
+                        <div class="booking-experiences">
+                            @{ var routePhotos = new[] { "soffio3.jpg|vora4.jpg|cazzafri2.jpg", "treporte2.jpg|fiume1.jpg|presepe2.jpg", "grotte.jpg|soffio3.jpg|treporte2.jpg|vora4.jpg" }; }
+                            @for (var i = 0; i < routePhotos.Length; i++)
+                            {
+                                var id = WebAppColax.Services.CalendarResources.Caves[i];
+                                var name = WebAppColax.Services.CalendarResources.Names[id];
+                                <label class="voyage-option">
+                                    <input asp-for="Input.Percorso" type="radio" id="route-@id" value="@id" data-name="@name" data-photos="@string.Join("|", routePhotos[i].Split('|').Select(photo => Url.Content($"~/img/servizi/{photo}")))" />
+
+                                    <span class="booking-choice-text">
+                                        <strong>@name.Split(" · ")[1].Split(" (")[0]</strong>
+                                        <b>@(i == 2 ? "3 ore · Due soste bagno" : "1 h 30 min · Una sosta bagno")</b>
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                        <span asp-validation-for="Input.Percorso" class="booking-validation"></span>
+                    </fieldset>
+                </section>
+
                 <section class="booking-step" aria-labelledby="booking-trip-title">
                     <h2 id="booking-trip-title">Quando vuoi partire?</h2>
-                    <label class="inner-field" data-cave-choice hidden>
-                        <span>Percorso</span>
-                        <select asp-for="Input.Percorso">
-                            @foreach (var id in WebAppColax.Services.CalendarResources.Caves)
-                            {
-                                <option value="@id">@WebAppColax.Services.CalendarResources.Names[id]</option>
-                            }
-                        </select>
-                        <span asp-validation-for="Input.Percorso" class="booking-validation"></span>
-                    </label>
                     <div class="trip-calendar" hidden>
                         <div class="trip-month">
                             <button type="button" aria-label="Mese precedente" data-shift="-1">←</button>
@@ -146,6 +187,15 @@
                         <p role="status"></p>
                         <button type="button" data-retry hidden>Riprova</button>
                     </div>
+                        <label class="inner-field">
+                            <span>Data preferita *</span>
+                            <input asp-for="Input.Data" type="date" min="@minDate" max="@maxDate" required />
+                            <span asp-validation-for="Input.Data" class="booking-validation"></span>
+                        </label>
+                </section>
+
+                <section class="booking-step" aria-labelledby="booking-guests-title">
+                    <h2 id="booking-guests-title">Orario e ospiti</h2>
                     <fieldset class="booking-options" aria-label="Fascia oraria">
                         <div class="booking-slots">
                             @foreach (var slot in slots)
@@ -162,11 +212,6 @@
                         <span asp-validation-for="Input.FasciaOraria" class="booking-validation"></span>
                     </fieldset>
                     <div class="booking-fields">
-                        <label class="inner-field">
-                            <span>Data preferita *</span>
-                            <input asp-for="Input.Data" type="date" min="@minDate" max="@maxDate" required />
-                            <span asp-validation-for="Input.Data" class="booking-validation"></span>
-                        </label>
                         <label class="inner-field">
                             <span>Numero di ospiti *</span>
                             <input asp-for="Input.Persone" type="number" min="1" max="20" required aria-describedby="booking-pax-limit" />
@@ -239,6 +284,14 @@
                     <p class="booking-policy">Data e orario sono soggetti a disponibilità. Consulta le <a asp-page="/Termini">condizioni del servizio</a> per rinvii e rimborsi.</p>
                 </div>
             </aside>
+        </div>
+        <div class="journey-actions" hidden>
+            <div class="wrap booking-dock">
+                <div><small>La tua scelta</small><strong data-selection></strong></div>
+                <div class="dock-date"><small>Data</small><strong data-day></strong></div>
+                <div><small data-price-label>Tariffa</small><strong data-cost></strong></div>
+                <button type="button" class="inner-button" data-next>Continua →</button>
+            </div>
         </div>
     </form>
 </div>

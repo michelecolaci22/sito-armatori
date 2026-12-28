@@ -1,47 +1,126 @@
-.caves { padding-block:clamp(34px,4vw,70px) 72px; color:#073c48 }
-.caves h1,.caves h2 { font:500 clamp(2.5rem,5vw,5rem)/1.08 "Playfair Display",Georgia,serif; letter-spacing:-.04em }
-.caves p { margin:10px 0 0; color:#395965; font-size:1.08rem; line-height:1.52 }
-.caves fieldset { display:grid; grid-template-columns:repeat(3,1fr); min-width:0; border:0; padding:0; margin:26px 0 0; position:relative }
-.caves legend,.caves input { position:absolute; width:1px; height:1px; clip-path:inset(50%) }
-.caves label { display:flex; gap:10px; align-items:center; justify-content:center; padding:14px 0; cursor:pointer; font-weight:700; border-bottom:2px solid #c9dedd }
-.caves label span { font-size:.88rem; font-weight:500 }
-.caves label:hover { background:#e9f4f1 }
-.caves input:checked + label { background:#def0ed; border-color:#007784; color:#005c64 }
-.caves input:focus-visible + label { outline:3px solid #e97840 }
-.caves article { display:none; grid-column:1/-1; grid-row:2; grid-template-columns:45% 1fr; gap:5%; margin-top:32px }
-.caves input:checked + label + article { display:grid }
-.caves figure { position:relative; margin:0; height:clamp(390px,39vw,550px); position:sticky; top:80px; overflow:hidden; border-radius:14px }
-.caves img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
-.cave-slide span { position:absolute; bottom:0; width:100%; padding:60px 24px 22px; background:linear-gradient(transparent,#022532dc); color:white; font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.12em }
-.caves h2 { font-size:clamp(2rem,3vw,3rem) }
-.caves ol { list-style:none; margin:26px 0; padding:0 }
-.caves li { position:relative; padding:0 0 22px 30px }
-.caves li:last-child { padding-bottom:0 }
-.caves li:not(:last-child)::before { content:""; position:absolute; left:6px; top:12px; height:100%; border-left:1px dashed #32858d }
-.caves li::after { content:""; position:absolute; top:6px; left:0; width:10px; height:10px; border:2px solid #007884; border-radius:50%; background:white }
-.caves li:first-child::after,.caves li:last-child::after { background:#007884 }
-.caves h3 { font:700 1.18rem/1.35 "DM Sans",sans-serif; letter-spacing:-.02em }
-.caves li p { margin:4px 0 0 }
-.caves article > div > a { display:inline-flex; align-items:center; gap:12px; background:#fa854b; color:#062f39; text-decoration:none; padding:14px 22px; border-radius:40px; font-size:.96rem; font-weight:700 }
-.caves article > div > a:hover { background:#ff9867 }
-@media(max-width:800px){
-    .caves label { flex-direction:column; gap:2px; font-size:.92rem; padding:10px 0 }
-    .caves label span { font-size:.8rem }
-    .caves article { grid-template-columns:1fr; gap:24px; margin-top:20px }
-    .caves figure { position:relative; top:auto; min-height:0; height:clamp(155px,46vw,300px) }
-    .cave-slide span { font-size:.68rem; padding:40px 16px 14px }
-    .caves article > div > a { width:100%; justify-content:center; padding-inline:10px; font-size:.9rem }
+.caves {padding-block:clamp(22px,4vh,50px) 60px;color:var(--ink)}
+.caves [hidden]{display:none!important}
+.cave-intro,.cave-plan-head {display:flex;align-items:center;justify-content:space-between;gap:20px}
+.caves h1,.caves h2 {margin:0;font:500 clamp(3rem,5vw,5.4rem)/1.1 "Playfair Display",Georgia,serif;letter-spacing:-.045em}
+.caves h1 em {color:#00777d}
+.caves p {margin:0;color:var(--muted);font-size:clamp(1rem,1.3vw,1.16rem);line-height:1.55}
+.caves fieldset {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;border:0;padding:0;margin:clamp(20px,3vh,36px) 0 0;position:relative}
+.caves legend,.caves input {position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+.caves label {display:flex;gap:12px;align-items:center;justify-content:center;padding:12px 0;cursor:pointer;font-size:1.12rem;font-weight:700;border-bottom:2px solid #c9dedd}
+.caves label span {font-size:.94rem;font-weight:500}
+.caves label:hover {background:#e5efee}
+.caves input:checked + label {border-color:#00878b;color:#00656c;background:#e1f2f0}
+.caves input:focus-visible + label {outline:3px solid #e97840}
+.caves article {display:none;grid-column:1/-1;grid-row:2;min-width:0}
+.caves input:checked + label + article {
+    display:grid;
+    grid-template-columns:minmax(0, 1.18fr) minmax(0, 1fr);
+    gap:clamp(28px,4vw,70px);
+    align-items:start;
+    padding-top:28px;
+}
+.caves figure {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    grid-template-rows:auto auto auto;
+    gap:14px 8px;
+    margin:0;
+    min-width:0;
+    touch-action:pan-y pinch-zoom;
+}
+.caves article>figure {position:sticky;top:calc(var(--hh) + 16px)}
+.cave-slide {display:contents}
+.cave-slide img {
+    grid-area:1/1/2/-1;
+    width:100%;
+    height:100%;
+    min-height:0;
+    object-fit:contain;
+    border-radius:12px;
+}
+.caves article>figure::before {
+    content:"";
+    grid-area:1/1/2/-1;
+    aspect-ratio:4/3;
+    width:100%;
+}
+.caves article>figure .cave-slide img {height:0;min-height:100%;object-fit:scale-down}
+.cave-slide span {
+    grid-area:2/1;
+    align-self:center;
+    font:500 clamp(1.35rem,2vw,2rem)/1.15 "Playfair Display",Georgia,serif;
+    letter-spacing:-.025em;
+}
+.cave-slide>* {opacity:0;pointer-events:none}
+.cave-slide.current>*,.cave-slide:first-child:not([aria-hidden])>* {opacity:1}
+.cave-controls {grid-area:2/2;display:flex;gap:8px}
+.cave-expand {grid-area:2/3}
+.cave-expand svg {width:20px}
+.cave-controls button,.cave-expand {
+    width:42px;height:42px;border-radius:50%;border:1px solid #aac5c8;
+    color:inherit;background:transparent;cursor:pointer;display:grid;place-items:center;
+    font:500 1.25rem system-ui;padding:0;
+}
+.cave-controls button:nth-child(2) {font-size:.94rem}
+.cave-controls button:hover,.cave-expand:hover {background:#075561;color:white}
+.cave-thumbs {grid-area:3/1/4/-1;display:flex;gap:10px;padding:4px}
+.cave-thumbs button {
+    display:block;flex:0 1 105px;min-width:0;padding:0;border:0;
+    border-radius:6px;overflow:hidden;background:none;cursor:pointer;
+}
+.cave-thumbs img {display:block;width:100%;aspect-ratio:1.3;object-fit:cover}
+.cave-thumbs button:is([aria-pressed=true],:hover) {outline:2px solid #00878b;outline-offset:2px}
+.cave-zoom {width:100%;height:100dvh;max-width:none;max-height:none;background:#031921;color:white;padding:12px;border:none}
+.cave-zoom figure {height:100%;grid-template-rows:minmax(0,1fr) auto}
+.cave-zoom .cave-thumbs {display:none}
+body:has(.cave-zoom[open]) {overflow:hidden}
+.cave-plan-head {display:block}
+.cave-book {margin-top:16px}
+.caves h2 {font-size:clamp(2rem,3vw,3rem)}
+.cave-book {display:inline-flex;align-items:center;justify-content:center;gap:18px;background:var(--ink);color:white;text-decoration:none;padding:14px 24px;border-radius:40px;font-weight:700;white-space:nowrap}
+.cave-book:hover {background:#006c76}
+.caves ol {list-style:none;padding:0;margin:24px 0}
+.caves li {position:relative;padding:0 0 20px 30px}
+.caves li:last-child {padding-bottom:0}
+.caves li:last-child {padding-right:0}
+.caves li:not(:last-child)::before {content:"";position:absolute;left:7px;top:7px;height:100%;border-left:1px dashed #32858d}
+.caves li::after {content:"";position:absolute;top:5px;left:0;width:14px;height:14px;box-sizing:border-box;border:2px solid #007884;border-radius:50%;background:white;box-shadow:0 0 0 4px var(--bg)}
+.caves li:first-child::after,.caves li:last-child::after {background:#007884}
+.caves h3 {margin:0 0 8px;font:700 1.2rem/1.3 "DM Sans",sans-serif;letter-spacing:-.02em}
+.caves li p {font-size:1rem}
+.cave-chat {font-weight:650;text-underline-offset:5px}
+.cave-calendar {max-width:580px}
+@media(max-width:1050px){
+    .cave-intro {display:block}
+    .cave-intro p {margin-top:10px}
+    .cave-intro br {display:none}
+    .caves input:checked + label + article {grid-template-columns:100%;padding-top:18px}
+    .caves article>figure {position:static;width:min(100%,640px);margin-inline:auto}
+}
+@media(min-width:1051px) {
+    .caves input:checked + label + article {grid-template-columns:min(53%,640px, max(470px, 98svh - 260px)) minmax(0,1fr)}
+}
+@media(max-width:760px){
+    .caves h1 {font-size:clamp(2.15rem,8vw,3.5rem)}
+    .caves label {flex-direction:column;gap:3px;font-size:clamp(.83rem,3.6vw,1rem);padding:10px 0}
+    .caves label span {font-size:.8rem}
+    .cave-thumbs {gap:8px}
+    .cave-thumbs:has(button:nth-child(5)) {display:grid;grid-template-columns:repeat(4,1fr)}
+    .caves figure {gap:10px 6px}
+}
+@media(max-width:540px){
+    .cave-slide span {grid-column:1/-1;font-size:1.45rem}
+    .cave-controls {grid-area:3/1/4/3}
+    .cave-expand {grid-area:3/3}
+    .cave-thumbs {grid-row:4}
+    .cave-zoom figure {grid-template-rows:minmax(0,1fr) auto auto}
 }
 @media(prefers-reduced-motion:no-preference){
-    .caves article { animation:coast-in .38s ease-out }
-    @keyframes coast-in { from { opacity:0; transform:translateY(8px) } }
+    .caves article {animation:coast-in .45s ease-out}
+    @keyframes coast-in {from {opacity:0;transform:translateY(6px)}}
+    .cave-slide>* {transition:opacity .55s ease}
+    .cave-slide span {transition:none}
 }
-.cave-slide { position:absolute; inset:0; opacity:0 }
-.cave-slide.current,.cave-slide:first-child:not([aria-hidden]) { opacity:1 }
-@media(prefers-reduced-motion:no-preference){.cave-slide { transition:opacity .7s ease }}
-.cave-controls:not([hidden]) { position:absolute; display:flex; gap:6px; top:14px; right:14px }
-.cave-controls button { border:1px solid #ffffff99; border-radius:50%; width:40px; height:40px; background:#042c39b8; color:white; cursor:pointer; font:600 1rem system-ui }
-.cave-controls button:hover { background:#073c48 }
 .cave-calendar { margin:24px 0; scroll-margin-top:85px; border-block:1px solid #bcd4d2; padding-block:16px }
 .cave-month { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; text-transform:capitalize }
 .cave-month a { padding:5px 12px; border-radius:20px; background:#def0ed; text-decoration:none }

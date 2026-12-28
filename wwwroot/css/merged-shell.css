@@ -204,3 +204,13 @@ html:has(.hs-gallery-dialog[open]) { overflow: hidden; }
 }
 
 .hs-lightbox button:hover { background: #1a525f; }
+
+.site-header nav a[aria-current="page"] {text-decoration:underline;text-underline-offset:6px}
+@media(min-width:961px) and (max-width:1120px){
+    .site-header nav {gap:14px;font-size:.88rem}
+    .site-header {gap:12px}
+}
+@media(max-width:960px){
+    .site-header nav {max-height:calc(100dvh - var(--hh));overflow-y:auto;flex-wrap:nowrap}
+    .site-header nav a {flex-shrink:0}
+}
