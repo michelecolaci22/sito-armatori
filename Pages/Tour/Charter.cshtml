@@ -14,11 +14,40 @@
     var hasErrors = !ViewData.ModelState.IsValid || !string.IsNullOrEmpty(Model.ErrorMessage);
 }
 
-<div class="wrap charter-booking" id="flotta">
-    <header>
-        <h1>Charter privato</h1>
-        <p>Da Santa Maria di Leuca o Gallipoli, con skipper e aperitivo inclusi. Scegli lo yacht e il mese per vedere le tariffe.</p>
+<div class="wrap charter-booking">
+    <header class="charter-intro">
+        <h1>Charter <em>privato</em></h1>
+        @if (string.IsNullOrEmpty(Model.Confirmation))
+        {
+            <a href="#a-bordo">Esperienze su richiesta <span aria-hidden="true">↓</span></a>
+        }
     </header>
+    <section class="sea-day" aria-label="Le due uscite con skipper">
+        <div class="sea-choice">
+            <h2>Una barca tutta per voi.</h2>
+            <p>A Leuca o a Gallipoli, lo skipper vi accoglie a bordo dello yacht riservato al vostro gruppo. Scegliete quanto tempo trascorrere in mare.</p>
+            <fieldset>
+                <legend class="charter-sr-only">Durata del charter</legend>
+                <input type="radio" name="durata" id="breve" checked aria-controls="mezza" />
+                <label for="breve">4 ore <small>Mezza giornata</small></label>
+                <input type="radio" name="durata" id="lunga" aria-controls="intera" />
+                <label for="lunga">8 ore <small>Giornata intera</small></label>
+                <div id="mezza">
+                    <strong>@slots[0].Time oppure @slots[1].Time</strong>
+                    <p>Seguiamo un solo versante della costa. Ci fermiamo per un bagno e, al ritorno a bordo, vi aspetta un ricco aperitivo salentino prima del rientro in porto.</p>
+                </div>
+                <div id="intera">
+                    <strong>@slots[2].Time</strong>
+                    <p>Esploriamo entrambi i versanti, tra Ionio e Adriatico, con più soste bagno. A pranzo serviamo un aperitivo rinforzato a bordo. Nel pomeriggio rientriamo in porto.</p>
+                </div>
+            </fieldset>
+            <a class="sea-link" href="#flotta">Scegli lo yacht <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="sea-album">
+            <img src="~/img/gallery/gallery-01.jpg" alt="La scia dello yacht in navigazione al largo di Leuca" />
+        </div>
+    </section>
+    <div id="flotta"></div>
     @if (!string.IsNullOrEmpty(Model.Confirmation))
     {
         <div class="inner-panel charter-complete" role="status">
@@ -48,7 +77,8 @@
             }
             <input type="hidden" name="Input.QuotedPrice" />
             <section class="charter-workspace" data-charter-step>
-                <h3 class="charter-sr-only" tabindex="-1">Scegli yacht e data</h3>
+                <h3 class="charter-fleet-title" tabindex="-1">Scegli il tuo yacht</h3>
+                <p class="charter-fleet-info">Seleziona la barca e il mese per vedere le tariffe e le fasce disponibili.</p>
                 <fieldset class="charter-picker">
                     <legend class="charter-sr-only">Yacht</legend>
                     @foreach (var yacht in yachts)
@@ -56,7 +86,9 @@
                         <label>
                             <input asp-for="Input.Yacht" type="radio" id="boat-@yacht.Id" value="@yacht.Id"
                                    data-name="@yacht.Name" data-description="@yacht.Description" data-guests="@yacht.Guests" />
+                            <img src="~/img/barche/@yacht.Gallery[0]" alt="" loading="lazy" />
                             <span>@yacht.Name</span>
+                            <small>@yacht.Port · @yacht.Guests ospiti</small>
                         </label>
                     }
                 </fieldset>
@@ -64,7 +96,7 @@
                     <div class="charter-boat">
                         @foreach (var boat in yachts)
                         {
-                            var photos = boat.Photos.Select(file => $"~/img/barche/{file}").ToArray();
+                            var photos = boat.Gallery.Select(file => $"~/img/barche/{file}").ToArray();
                             <figure data-profile="@boat.Id" hidden>
                                 <img data-boat-main src="@Url.Content(photos[0])" alt="@boat.Name" />
                                 @if (photos.Length > 1)
@@ -201,22 +233,63 @@
                 </div>
             </section>
         </form>
-        <section class="charter-specials">
-            <h2>Esperienze su richiesta</h2>
-            <details>
-                <summary>Mormora &amp; Mare · 4 ore</summary>
-                <p>Due soste bagno, crudi di mare, prodotti salentini e vino Mormora delle Cantine Paololeo. Alla tariffa di mezza giornata si aggiungono <strong>150 € per la versione Lite</strong> o <strong>450 € con l’enologo</strong>.</p>
-                <p>Partenza alle 10:00 o alle 15:30. Fino a 10 ospiti, secondo la capienza dello yacht.</p>
-            </details>
-            <details>
-                <summary>Cena romantica · Su preventivo</summary>
-                <p>Partenza alle 16:30 per il tour con bagno e cena, oppure alle 18:30 per la navigazione al tramonto con cena a bordo. Fino a 4 ospiti.</p>
-            </details>
-            <a class="inner-button" href="https://wa.me/393287451542?text=Vorrei%20un%20preventivo%20per%20un%20charter%20personalizzato">Richiedi un preventivo ↗</a>
+        <section class="onboard" id="a-bordo" aria-label="Esperienze su richiesta">
+            <header class="onboard-intro">
+                <h2>Solo su richiesta</h2>
+                <p>Queste esperienze si organizzano a parte. Contattateci su WhatsApp per concordare data, disponibilità e preventivo.</p>
+            </header>
+            <article id="mormora">
+                <div class="wine-image">
+                    <img src="~/img/gallery/gallery-09.jpg" loading="lazy" alt="Mormora di Cantine Paololeo a bordo al tramonto" />
+                </div>
+                <div class="onboard-copy">
+                    <small>Solo su richiesta · 4 ore</small>
+                    <h2>Mormora <em>&amp; Mare</em></h2>
+                    <h3>Dodici mesi sotto il mare.</h3>
+                    <p>A trenta metri di profondità, al largo di Porto Cesareo, le correnti accompagnano l’affinamento di Mormora. Cantine Paololeo unisce due uve pugliesi, Verdeca e Maresco, in questo spumante Metodo Classico Pas Dosé.</p>
+                    <p>Lo serviamo a bordo con crudi di mare e prodotti salentini. L’uscita comprende due soste bagno, con partenza alle 10:00 o alle 15:30. Fino a 10 ospiti, secondo lo yacht.</p>
+                    <dl>
+                        <dt>Supplemento sulla mezza giornata</dt>
+                        <dd>Lite <b>+150 €</b></dd>
+                        <dd>Con l’enologo <b>+450 €</b></dd>
+                    </dl>
+                    <a class="sea-link" href="https://wa.me/393287451542?text=Vorrei%20organizzare%20Mormora%20%26%20Mare">Richiedi la degustazione ↗</a>
+                </div>
+            </article>
+            <article id="cena">
+                <div class="dinner-images">
+                    <img src="~/img/gallery/gallery-05.jpg" loading="lazy" alt="Lo chef alla fiamma durante la preparazione" />
+                    <img src="~/img/gallery/gallery-04.jpg" loading="lazy" alt="La cena di mare servita a bordo" />
+                </div>
+                <div class="onboard-copy">
+                    <small>Solo su richiesta · Fino a 4 ospiti</small>
+                    <h2>Cena <em>romantica</em></h2>
+                    <p>Il sole scende dietro la costa e lo chef prepara la cena a bordo. Scegliete se iniziare il pomeriggio con un bagno o salpare quando la luce si fa dorata.</p>
+                    <dl>
+                        <dt>Due orari di partenza</dt>
+                        <dd>Tour, bagno e cena <b>16:30</b></dd>
+                        <dd>Tramonto e cena <b>18:30</b></dd>
+                    </dl>
+                    <a class="sea-link" href="https://wa.me/393287451542?text=Vorrei%20un%20preventivo%20per%20la%20cena%20romantica%20a%20bordo">Richiedi un preventivo ↗</a>
+                </div>
+            </article>
+            <article id="massaggio">
+                <div class="massage-image">
+                    <img src="~/img/gallery/gallery-02.jpg" loading="lazy" alt="Massaggio a bordo dello yacht al tramonto" />
+                </div>
+                <div class="onboard-copy">
+                    <small>Solo su richiesta · Su preventivo</small>
+                    <h2>Tour con <em>massaggio esclusivo</em></h2>
+                    <p>Una pausa sul ponte, con il mare intorno. Abbinate alla vostra uscita privata un massaggio a bordo, in un momento della giornata scelto insieme all’equipaggio.</p>
+                    <p>Indicateci la data e il numero di ospiti per concordare il programma e ricevere una proposta personalizzata.</p>
+                    <a class="sea-link" href="https://wa.me/393287451542?text=Vorrei%20informazioni%20e%20un%20preventivo%20per%20il%20tour%20con%20massaggio%20esclusivo%20a%20bordo">Richiedi il tour con massaggio ↗</a>
+                </div>
+            </article>
         </section>
     }
 </div>
 
 @section Scripts {
+    <script src="~/js/yacht-photos.js" asp-append-version="true" defer></script>
     <script src="~/js/pages-tours.js" asp-append-version="true" defer></script>
 }

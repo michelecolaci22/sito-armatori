@@ -179,7 +179,7 @@ body:has(.booking-page) {
 .booking-page [hidden], .booking-head [hidden] {display:none!important}
 .booking-head {display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:clamp(28px,5vh,60px);scroll-margin-top:var(--hh)}
 .booking-head h1 {margin:0;color:var(--ink);font-size:clamp(2.4rem,4.4vw,4.4rem);line-height:1.09;letter-spacing:-.04em;outline:none}
-.booking-head:has(.journey-progress) p,.booking-head:has(.journey-progress) + .booking-page .booking-step:not([data-booking-yachts]) h2 {display:none}
+.booking-head:has(.journey-progress) p,.booking-head:has(.journey-progress) ~ .booking-page .booking-step:not([data-booking-yachts]) h2 {display:none}
 .booking-head .journey-progress {width:min(30%,290px);margin:0;color:var(--sea);font-size:.95rem;gap:6px}
 .inner-section.booking-page {padding-block:clamp(22px,4vh,44px) 72px}
 .booking-flow .booking-step {padding:0;border:none;opacity:1;transform:none;animation:none}
@@ -192,8 +192,8 @@ body:has(.booking-page) {
 .voyage-photo img {width:100%;height:100%;object-fit:cover;transition:transform .65s ease}
 .voyage-option .booking-choice-text {padding:0}
 .booking-experiences .booking-choice-text {padding:19px 0 14px;gap:10px;flex:1}
-.booking-experiences strong {display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px;font-size:clamp(1.25rem,2vw,2rem);letter-spacing:-.04em}
-.booking-experiences strong:after {content:"→";display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#e8f4ff;color:var(--sea);font:500 22px/1 system-ui;transition:.3s}
+.booking-experiences .booking-choice-text strong {display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px;font-size:clamp(1.25rem,2vw,2rem);letter-spacing:-.04em}
+.booking-experiences .booking-choice-text strong:after {content:"→";display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#e8f4ff;color:var(--sea);font:500 22px/1 system-ui;transition:.3s}
 .voyage-option:is(:hover,:focus-visible) strong:after {color:white;background:var(--sea)}
 .voyage-option:hover .voyage-photo img {transform:scale(1.045)}
 .booking-experiences .booking-choice-text span {font-size:1.05rem;line-height:1.45}
@@ -205,12 +205,12 @@ body:has(.booking-page) {
 .booking-yachts .voyage-option {position:relative;padding:8px;gap:14px;border:1px solid var(--line);border-radius:10px}
 .booking-yachts .voyage-option:has(:checked) {background:#eff7ff;border-color:var(--sea)}
 .booking-yachts .voyage-option:hover {border-color:var(--sea)}
-.booking-yachts img {width:32%;aspect-ratio:1.38;object-fit:cover;border-radius:6px}
+.booking-yachts .yacht-photo {width:32%;flex:none}
 .booking-yachts input {order:1;margin-left:auto;accent-color:var(--sea);width:17px;height:17px;flex:none}
 .booking-yachts strong {font-size:1.05rem}
 .booking-yachts .booking-choice-text span {font-size:.93rem}
 .yacht-frames {height:clamp(260px,46vh,570px);background:#eff5fa;border-radius:10px;overflow:hidden;cursor:zoom-in}
-.yacht-frames img {display:block;width:100%;height:100%;object-fit:contain}
+.yacht-frames .yacht-photo,.yacht-frames img {display:block;width:100%;height:100%;object-fit:contain}
 .yacht-toolbar {display:flex;align-items:center;gap:8px;padding:12px 0}
 .yacht-caption {margin-right:auto;font-size:1.35rem;letter-spacing:-.03em}
 .yacht-counter {order:-1;font-size:.95rem;color:var(--muted);margin-right:8px}
@@ -243,7 +243,7 @@ body:has(.yacht-lightbox[open]) {overflow:hidden}
 @media(max-width:900px){
     .booking-columns.is-fleet {grid-template-columns:235px minmax(0,1fr)}
     .booking-yachts .voyage-option {gap:8px}
-    .booking-experiences strong:after {width:30px;height:30px}
+    .booking-experiences .booking-choice-text strong:after {width:30px;height:30px}
 }
 @media(max-width:740px){
     .booking-head {flex-direction:column-reverse;align-items:start;gap:16px;padding-top:16px}
@@ -251,12 +251,12 @@ body:has(.yacht-lightbox[open]) {overflow:hidden}
     .booking-head h1 {font-size:clamp(2rem,7vw,2.6rem)}
     .booking-experiences,.booking-columns.is-fleet {grid-template-columns:100%;gap:24px}
     .voyage-photo {aspect-ratio:1.85}
-    .booking-experiences strong {font-size:1.5rem}
+    .booking-experiences .booking-choice-text strong {font-size:1.5rem}
     .booking-experiences .booking-choice-text {padding:12px 0;gap:6px}
     .booking-experiences a {padding-top:8px}
     .booking-yachts {display:flex;overflow-x:auto;padding-bottom:5px;scroll-snap-type:x proximity}
     .booking-yachts .voyage-option {flex:0 0 145px;flex-direction:column;align-items:start;scroll-snap-align:start}
-    .booking-yachts img {width:100%;height:72px}
+    .booking-yachts .yacht-photo {width:100%}
     .booking-yachts input {position:absolute;right:9px;top:10px}
     .yacht-frames {height:clamp(210px,64vw,355px)}
     .yacht-caption {font-size:1.05rem}
@@ -265,7 +265,7 @@ body:has(.yacht-lightbox[open]) {overflow:hidden}
     .fleet-spec {display:grid;grid-template-columns:1.6fr 1fr}
     .booking-dock .inner-button {width:100%;justify-content:center}
 }
-@media(prefers-reduced-motion:reduce){.voyage-photo img,.booking-experiences strong:after{transition:none}}
+@media(prefers-reduced-motion:reduce){.voyage-photo img,.booking-experiences .booking-choice-text strong:after{transition:none}}
 
 .yacht-counter {white-space:nowrap}
 .yacht-previews {display:none}
@@ -290,3 +290,28 @@ body:has(.yacht-lightbox[open]) {overflow:hidden}
     .is-fleet .booking-flow {display:grid;grid-template-columns:100%}
     .is-fleet .fleet-rate {font-size:.95rem}
 }
+
+.booking-experiences>div>.voyage-option {flex:none}
+.booking-experiences>div {min-width:0}
+.booking-experiences>div>a {margin-top:auto}
+.booking-experiences>div .voyage-photo {position:relative;aspect-ratio:1.28;border-radius:14px}
+.voyage-photo img+img,.voyage-photo .service-duration+img {position:absolute;inset:0;opacity:0;transition:opacity .6s,transform .75s}
+.service-duration {position:absolute;z-index:1;bottom:15px;left:15px;background:#fff;color:var(--ink);padding:7px 14px;font-weight:650;font-size:.95rem;border-radius:30px}
+@media(hover:hover) {
+    .voyage-option:hover .service-duration+img {opacity:1}
+}
+.voyage-option:focus-visible .service-duration+img {opacity:1}
+.booking-experiences>div .booking-choice-text span {min-height:3em}
+.booking-experiences>div .booking-choice-text strong:after {color:white;background:var(--sea)}
+@media(max-width:740px) {
+    .booking-experiences>div .voyage-photo {aspect-ratio:1.6}
+    .booking-experiences>div .booking-choice-text span {min-height:0}
+}
+
+.trip-days button[data-state="request"]:not([aria-pressed="true"]) {background:#e8f4ff;color:var(--ink)}
+
+.booking-flow>.yacht-viewer .yacht-frames {height:auto;aspect-ratio:4/3}
+.booking-flow>.yacht-viewer .yacht-previews {height:0;min-height:100%}
+
+.yacht-previews button .yacht-photo {width:100%;height:100%;background:#edf4fa}
+.yacht-previews .yacht-photo img {object-fit:contain}

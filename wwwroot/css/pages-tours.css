@@ -593,10 +593,92 @@
 .charter-thumbs button[aria-pressed="true"] { border-color: #087b87; }
 .charter-thumbs img { display: block; width: 100%; aspect-ratio: 1.6; border-radius: 5px; }
 
-.charter-specials { margin-block: 36px 64px; max-width: 860px; }
-.charter-specials h2 { margin-bottom: 16px; }
-.charter-specials details { border-top: 1px solid var(--line); padding-block: 16px; }
-.charter-specials summary { cursor: pointer; font-weight: 700; }
-.charter-specials a { margin-top: 12px; }
 .charter-thumbs { flex-wrap: wrap; }
 @media(max-width: 760px) { .charter-picker label:last-child { grid-column:1/-1; } }
+
+/* Charter privato */
+.charter-booking .charter-intro {align-items:end;margin-bottom:clamp(22px,3vw,42px)}
+.charter-intro h1 em {color:#007980}
+.charter-fleet-title {font:500 clamp(2rem,3vw,3.3rem)/1.14 "Playfair Display",Georgia,serif;letter-spacing:-.04em;margin:19px 0 9px;color:var(--ink)}
+.charter-fleet-info {color:var(--muted);font-size:clamp(1.02rem,1.3vw,1.16rem);line-height:1.58;margin:10px 0 0}
+.charter-booking #flotta {margin-top:clamp(32px,4vw,70px);border-top:1px solid var(--line);padding-top:25px}
+.charter-fleet-title {margin:0}
+.charter-fleet-info {margin-bottom:20px}
+.charter-booking .charter-picker {gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.charter-booking .charter-picker label {border:1px solid var(--line);border-radius:11px;padding:6px 6px 12px;gap:6px;grid-template-rows:auto 1fr auto}
+.charter-booking .charter-picker img {display:block;width:100%;aspect-ratio:1.55;object-fit:cover;border-radius:7px;margin-bottom:5px}
+.charter-picker small {color:var(--muted);font-size:.87rem;font-weight:500}
+.charter-booking .charter-picker label:has(:checked) {border-color:#08777e;background:#e6f4f2;box-shadow:0 0 0 1px #08777e}
+.charter-booking .charter-boat [data-boat-main] {object-fit:contain;aspect-ratio:1.4;background:#e6f0ef}
+
+@media(max-width:850px) {
+    .charter-booking .charter-intro {display:grid;gap:16px}
+    .charter-booking .charter-picker {display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 12px}
+    .charter-booking .charter-picker label {flex:0 0 155px;scroll-snap-align:start}
+}
+.charter-intro a {font-weight:650;text-underline-offset:5px}
+.sea-day,.onboard article {display:grid;grid-template-columns:1fr 1.16fr;gap:4vw;align-items:center;padding:0}
+.sea-day h2,.onboard h2 {margin:0 0 16px;font:500 clamp(2.1rem,3.3vw,3.8rem)/1.08 "Playfair Display",Georgia,serif;letter-spacing:-.04em}
+.sea-day p,.onboard p {font-size:clamp(1rem,1.25vw,1.15rem);line-height:1.55;margin:10px 0;color:var(--muted)}
+.sea-day fieldset {margin:20px 0;padding:0;border:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 8px;min-width:0}
+.sea-day fieldset input {position:absolute;clip-path:inset(50%);width:1px;height:1px}
+.sea-day label {cursor:pointer;padding:12px;border-bottom:2px solid #a7c7c7;font-weight:650;font-size:1.3rem;line-height:1.2}
+.sea-day label small {display:block;font-size:.95rem;margin-top:4px;font-weight:500}
+.sea-day input:checked+label {background:#e2f1ef;color:#006b71;border-color:#00777c}
+.sea-day input:focus-visible+label {outline:2px solid #006b71}
+.sea-day fieldset div {grid-column:1/-1;color:#006b71}
+.sea-day fieldset p {margin-bottom:0}
+.sea-day:has(#breve:checked) #intera,.sea-day:has(#lunga:checked) #mezza {display:none}
+.sea-link {display:inline-flex;align-items:center;gap:18px;border-radius:32px;background:var(--ink);color:white;padding:13px 22px;text-decoration:none;font-weight:650}
+.sea-link:hover {background:#00747b}
+
+.sea-album {min-width:0}
+.sea-album img,.onboard img {width:100%;height:100%;object-fit:cover;min-width:0;min-height:0;display:block}
+.sea-album img {height:clamp(410px,39vw,600px);border-radius:12px;object-position:center 57%}
+.dinner-images {height:clamp(390px,36vw,540px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:10px}
+.dinner-images img {border-radius:10px}
+.onboard-intro h2 {margin:0}
+#massaggio {margin-top:clamp(40px,6vw,90px);background:#e2f0ed;border-radius:14px;overflow:hidden}
+#massaggio em {color:#006b71}
+.massage-image {position:relative;align-self:stretch;min-height:430px}
+.massage-image img {position:absolute;inset:0;object-position:center 54%}
+
+.onboard {padding:0;margin:clamp(45px,6vw,92px) 0 10px}
+.onboard article {grid-template-columns:1fr 1fr;gap:0}
+.wine-image {align-self:stretch;position:relative;min-height:480px}
+.wine-image img {position:absolute;inset:0;border-radius:0;object-position:50% 54%}
+#mormora {background:#053643;color:white;overflow:hidden;border-radius:14px}
+.onboard-copy {padding:clamp(26px,3.6vw,62px)}
+.onboard small {display:block;font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:650;margin-bottom:16px}
+.onboard h2 {font-size:clamp(2.45rem,4vw,4.6rem);color:inherit}
+.onboard h3 {font:600 1.25rem/1.35 "DM Sans",sans-serif;color:inherit;margin:18px 0 8px}
+#mormora p {color:#ebf4f3}
+#mormora em,#mormora small {color:#f5d6a5}
+#mormora .sea-link {background:#fff;color:#053643}
+.onboard dl {margin:20px 0}
+.onboard dt {font-size:.92rem;margin-bottom:7px}
+.onboard dd {display:flex;justify-content:space-between;margin:0;padding:9px 0;border-top:1px solid #86a9ad75}
+#cena {margin-top:clamp(40px,6vw,90px)}
+#cena .onboard-copy {grid-row:1;grid-column:1;padding-left:0}
+#cena em,#cena small {color:#007177}
+@media(prefers-reduced-motion:no-preference){
+    .sea-day fieldset div {animation:charter-reveal .4s ease}
+    @keyframes charter-reveal {from {opacity:0;transform:translateY(6px)}}
+}
+@media(max-width:900px){
+    .sea-day,.onboard article {grid-template-columns:1fr;gap:22px}
+    .sea-album {grid-row:1}
+    .sea-album img,.dinner-images {height:clamp(225px,65vw,420px);gap:6px}
+    .wine-image,.massage-image {min-height:0;aspect-ratio:1.24}
+    #mormora,#massaggio {gap:0}
+    #cena .onboard-copy {grid-row:auto;padding:0}
+    .onboard-copy {padding:24px 18px}
+    .onboard small {letter-spacing:.04em}
+    .sea-day label {padding:10px 6px}
+    .sea-day label small {font-size:.87rem}
+}
+
+.charter-booking .charter-picker .yacht-photo {margin-bottom:5px}
+.charter-booking .charter-picker .yacht-photo img,.charter-booking .charter-boat .yacht-photo img {width:100%;height:100%;max-height:none;object-fit:contain;margin:0}
+.charter-booking .charter-thumbs {display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:5px}
+.charter-booking .charter-thumbs button {width:100%}

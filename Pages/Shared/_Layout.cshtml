@@ -52,7 +52,6 @@
         <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Apri il menu" />
         <label for="nav-toggle" class="burger"><span></span><span></span></label>
         <nav aria-label="Principale">
-            <a asp-page="/Index" asp-fragment="esperienze">Esperienze</a>
             <a asp-page="/Tour/Grotte" aria-current="@(ViewContext.RouteData.Values["page"]?.ToString() == "/Tour/Grotte" ? "page" : null)">Tour grotte</a>
             <a asp-page="/Tour/Grecia">Tour Grecia</a>
             <a asp-page="/Tour/Charter">Charter yacht</a>

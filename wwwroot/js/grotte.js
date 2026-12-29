@@ -11,7 +11,9 @@ document.querySelectorAll('[data-slides]').forEach(figure => {
         const button = document.createElement('button');
         button.type = 'button';
         button.setAttribute('aria-label', 'Foto ' + (i+1) + ' · ' + slide.querySelector('span').textContent);
-        button.append(slide.querySelector('img').cloneNode());
+        const thumb = slide.querySelector('img').cloneNode();
+        thumb.removeAttribute('srcset');
+        button.append(thumb);
         button.onclick = () => { show(i - index); schedule(); };
         strip.append(button);
         return button;
@@ -30,6 +32,7 @@ document.querySelectorAll('[data-slides]').forEach(figure => {
     }, {passive:true});
     expand.onclick = () => {
         if (zoom.open) return zoom.close();
+        figure.querySelectorAll('img[srcset]').forEach(img => img.sizes = '100vw');
         zoom.append(figure);
         zoom.showModal();
         expand.setAttribute('aria-label','Chiudi foto');
@@ -37,6 +40,7 @@ document.querySelectorAll('[data-slides]').forEach(figure => {
         expand.focus();
     };
     zoom.onclose = () => {
+        figure.querySelectorAll('img[srcset]').forEach(img => img.sizes = '(max-width: 900px) 94vw, 52vw');
         zoom.before(figure);
         expand.setAttribute('aria-label','Ingrandisci foto');
         expand.querySelector('path').setAttribute('d','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6');

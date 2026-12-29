@@ -45,6 +45,10 @@ public static class CharterFleet
     public sealed record Yacht(string Id, string Name, string Port, int Guests, int Cabins, int Berths,
         int? FuelExtra, string[] Photos)
     {
+        // Use the same exterior shot in the fleet selector and both galleries.
+        public string[] Gallery { get; } = Photos.OrderBy(file =>
+            file is "rizzardi1.jpg" or "aprea1.jpg" or "mano1.jpg" ? 0 : 1).ToArray();
+
         public string Description => $"Partenza da {Port} · {Cabins} cabine · {Berths} posti letto. " +
             (FuelExtra is int cost ? $"Per la giornata fino a Castro e Porto Miggiano, aggiungi {cost} € di carburante alla tariffa giornaliera. Itinerario su richiesta."
                 : "Preventivo personalizzato su richiesta.");

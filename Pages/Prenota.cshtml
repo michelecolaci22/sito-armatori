@@ -140,9 +140,9 @@
                                 <label class="voyage-option">
                                     <input asp-for="Input.YachtSelezionato" id="booking-yacht-@item.Id" type="radio" value="@item.Id" required
                                            data-name="@item.Name" data-port="@item.Port" data-capacity="@item.Guests"
-                                           data-berths="@item.Berths" data-cabins="@item.Cabins" data-photos="@string.Join("|", item.Photos.OrderBy(photo => photo == "rizzardi1.jpg" || photo == "aprea1.jpg" || photo == "mano1.jpg" ? 0 : 1).Select(photo => Url.Content($"~/img/barche/{photo}")))" />
+                                           data-berths="@item.Berths" data-cabins="@item.Cabins" data-photos="@string.Join("|", item.Gallery.Select(photo => Url.Content($"~/img/barche/{photo}")))" />
 
-                                    <img alt="" loading="lazy" src="~/img/barche/@item.Photos[0]" />
+                                    <img alt="" loading="lazy" src="~/img/barche/@item.Gallery[0]" />
                                     <span class="booking-choice-text"><strong>@item.Name</strong><span>@item.Guests ospiti</span></span>
                                 </label>
                             }
@@ -297,5 +297,6 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/yacht-photos.js" asp-append-version="true" defer></script>
     <script src="~/js/pages-booking.js" asp-append-version="true" defer></script>
 }

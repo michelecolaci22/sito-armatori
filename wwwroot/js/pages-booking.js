@@ -31,32 +31,52 @@
     let month = dateInput.validity.valid && dateInput.value ? dateInput.value.slice(0,7) : minMonth;
     let request, loadedKey, availability;
 
-    function displayMonth() {
+    // Keep the bound date for submission and the native picker as a no-script fallback.
+    const dateField = dateInput.closest("label");
+    dateField.after(dateField.querySelector(".booking-validation"));
+    dateField.hidden = true;
+    calendar.hidden = false;
+
+    function displayMonth(onRequest = false) {
         const first = new Date(month + "-01T12:00:00");
         calendar.querySelector("strong").textContent = first.toLocaleDateString("it-IT", {month:"long",year:"numeric"});
         calendar.querySelector('[data-shift="-1"]').disabled = month <= minMonth;
         calendar.querySelector('[data-shift="1"]').disabled = month >= maxMonth;
         grid.replaceChildren();
-        if (!availability) return;
+        if (!onRequest && !availability) return;
         for (const label of ["Lu","Ma","Me","Gi","Ve","Sa","Do"]) {
             const day = document.createElement("b");
             day.textContent = label;
             grid.append(day);
         }
-        for (const item of availability.days) {
+        const countDays = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+        const days = onRequest ? Array.from({length:countDays}, (_, i) => {
+            const date = month + "-" + String(i+1).padStart(2,"0");
+            return {date, inWindow:date >= dateInput.min && date <= dateInput.max};
+        }) : availability.days;
+        for (const item of days) {
             const day = document.createElement("button");
             day.type = "button";
             day.dataset.date = item.date;
             day.textContent = Number(item.date.slice(-2));
             if (day.textContent === "1") day.style.gridColumnStart = (first.getDay()+6)%7+1;
-            const count = item.openSlots.length;
+            const count = onRequest ? Number(item.inWindow) : item.openSlots.length;
             day.disabled = !count;
-            day.dataset.state = !item.inWindow ? "off" : !count ? "full" : count === 1 ? "part" : "free";
-            const label = !item.inWindow ? "Non prenotabile" : !count ? "Prenotato" : count === 1 ? "Solo " + item.openSlots[0] : "Disponibile";
+            day.dataset.state = !item.inWindow ? "off" : onRequest ? "request" : !count ? "full" : count === 1 ? "part" : "free";
+            const label = !item.inWindow ? "Non prenotabile" : onRequest ? "Su richiesta" : !count ? "Prenotato" : count === 1 ? "Solo " + item.openSlots[0] : "Disponibile";
             day.setAttribute("aria-label", dateFormat.format(new Date(item.date+"T12:00:00")) + ", " + label);
             day.addEventListener("click", () => { dateInput.value = item.date; update(); });
             grid.append(day);
         }
+    }
+
+    async function fetchCalendar(resource, selectedMonth, signal) {
+        const url = new URL(form.dataset.calendar,location.href);
+        url.searchParams.set("month",selectedMonth);
+        url.searchParams.set("yacht",resource);
+        const response = await fetch(url,{signal,cache:"no-store"});
+        if (!response.ok) throw new Error();
+        return response.json();
     }
 
     async function loadMonth(resource, key) {
@@ -64,17 +84,12 @@
         loadedKey = key;
         availability = null;
         retry.hidden = true;
-        displayMonth();
+        displayMonth(!resource);
         if (!resource) return;
         const controller = request = new AbortController();
         status.textContent = "Controllo le disponibilità…";
-        const url = new URL(form.dataset.calendar,location.href);
-        url.searchParams.set("month",month);
-        url.searchParams.set("yacht",resource);
         try {
-            const response = await fetch(url,{signal:controller.signal,cache:"no-store"});
-            if (!response.ok) throw new Error();
-            const result = await response.json();
+            const result = await fetchCalendar(resource, month, controller.signal);
             if (controller.signal.aborted) return;
             availability = result;
             displayMonth();
@@ -94,10 +109,7 @@
         update();
     });
     retry.onclick = () => { loadedKey = null; update(); };
-    dateInput.onchange = () => {
-        if (dateInput.value && !dateInput.validity.rangeUnderflow && !dateInput.validity.rangeOverflow) month = dateInput.value.slice(0,7);
-        update();
-    };
+
     const flow = form.querySelector(".booking-flow");
     const progress = flow.querySelector(".journey-progress");
     const pageHead = document.querySelector(".booking-head");
@@ -133,7 +145,8 @@
         image.onload = () => {
             if (pending !== image) return;
             frames.replaceChildren(image);
-            if (!noMotion.matches) image.animate(
+            yachtPhoto(image);
+            if (!noMotion.matches) frames.animate(
                 [{opacity:0.35,transform:"scale(1.015)"},{opacity:1,transform:"none"}],
                 {duration:420,easing:"ease-out"});
         };
@@ -159,6 +172,7 @@
             thumb.alt = "";
             thumb.src = src;
             button.append(thumb);
+            yachtPhoto(thumb, 480);
             button.onclick = () => showPhoto(index);
             return button;
         }));
@@ -220,6 +234,11 @@
     form.querySelector(".booking-summary").prepend(picture);
     const heading = pageHead.querySelector("h1");
     heading.tabIndex = -1;
+    const durations = {
+        charter: "4 o 8 ore",
+        grotte: "1 h 30 min o 3 ore",
+        grecia: "Giornata intera"
+    };
     const related = start.querySelector(".booking-related");
     for (const option of [...experienceOptions, ...routeOptions]) {
         const label = option.closest("label");
@@ -239,6 +258,19 @@
         if (link) {
             const item = document.createElement("div");
             button.replaceWith(item);
+            const duration = document.createElement("span");
+            duration.className = "service-duration";
+            duration.textContent = durations[option.value];
+            frame.append(duration);
+            const alternate = option.dataset.photos.split("|")[1];
+            if (alternate) {
+                const second = new Image();
+                second.alt = "";
+                second.loading = "lazy";
+                second.src = alternate;
+                frame.append(second);
+            }
+            if (option.value === "charter") button.querySelector("b").textContent = "Tariffa per barca in base al mese";
             item.append(button, link);
         }
         button.onclick = () => {
@@ -279,7 +311,7 @@
         columns.classList.toggle("is-fleet", !viewer.hidden);
         if (!viewer.hidden) showGallery(choice);
         heading.textContent = active === yachtSection ? "Scegli lo yacht" : active.querySelector("h2").textContent;
-        progress.hidden = false;
+        progress.hidden = active === start;
         back.hidden = !index;
         progress.querySelector("span").textContent = "Passaggio " + (index + 1) + " di " + steps.length;
         const meter = progress.querySelector("progress");
@@ -305,7 +337,7 @@
             : destination === dates ? "Scegli la data"
             : destination === people ? "Orario e ospiti" : "Inserisci i contatti";
         next.textContent = action + "  →";
-        next.disabled = active === dates && !ready;
+        next.disabled = active === dates && (!ready || !dateInput.validity.valid);
         submit.hidden = active !== contact;
         submit.disabled = !ready || submit.hidden;
         if (active !== lastPanel) {
@@ -332,7 +364,7 @@
         update();
     };
     form.addEventListener("keydown", event => {
-        if (event.key === "Enter" && active !== contact && event.target.matches("input")) {
+        if (event.key === "Enter" && active !== start && active !== routes && active !== contact && event.target.matches("input")) {
             event.preventDefault();
             next.click();
         }
@@ -358,7 +390,7 @@
         const route = selected(routeOptions);
         const resource = charter ? yacht.value : caves ? route.value : "";
         const key = resource + month;
-        calendar.hidden = greece;
+        calendar.querySelector(".trip-key").hidden = greece;
         reducedInput.closest("[data-reduced]").hidden = !greece;
         reducedInput.disabled = !greece;
         if (loadedKey !== key) loadMonth(resource,key);
@@ -366,9 +398,11 @@
         const blocked = day && !day.openSlots.length;
         const ready = greece || (availability && !blocked);
         dateInput.setCustomValidity(blocked ? "Scegli un giorno disponibile." : "");
-        if (availability) {
+        if (availability || greece) {
             grid.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.date === dateInput.value)));
-            status.textContent = blocked ? "Giorno non disponibile. Scegli un’altra data." :
+            status.textContent = greece ? (dateInput.validity.valid
+                ? dateFormat.format(new Date(dateInput.value+"T12:00:00")) + " · Data da confermare con l’equipaggio."
+                : "Scegli una data. L’equipaggio confermerà la disponibilità.") : blocked ? "Giorno non disponibile. Scegli un’altra data." :
                 day ? "Fasce disponibili per il " + dateFormat.format(new Date(day.date+"T12:00:00")) :
                 "Seleziona un giorno per vedere le fasce disponibili.";
         }
