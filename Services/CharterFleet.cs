@@ -2,7 +2,7 @@ namespace WebAppColax.Services;
 
 public static class CharterFleet
 {
-    public static IReadOnlyList<Yacht> Yachts { get; } =
+    private static readonly Yacht[] Original =
     [
         new("rizzardi", "Rizzardi 45 Incredible", "Leuca", 10, 3, 6, 500,
             ["rizzardi2.jpg","rizzardi0.png","rizzardi1.jpg","rizzardi3.jpg","rizzardi4.jpg","rizzardi5.jpg"]),
@@ -13,6 +13,13 @@ public static class CharterFleet
         new("aprea", "Aprea 32", "Leuca", 8, 2, 4, 400, ["aprea0.jpg","aprea1.jpg"]),
         new("vz68", "VZ 68", "Leuca", 12, 4, 8, null, ["vz681.jpg","vz680.png"])
     ];
+
+    private static readonly object Gate = new();
+    public static IReadOnlyList<Yacht> Yachts => AdminSettings.Read<Yacht[]>("fleet.json") ?? Original;
+    public static void Update(Yacht item)
+    {
+        lock (Gate) AdminSettings.Save("fleet.json", Yachts.Select(y => y.Id == item.Id ? item : y).ToArray());
+    }
 
     // Listino Armatori Salentini ITA - ENG 2026, pagine 15, 17, 19, 21 e 22.
     // Le tariffe configurate per uno specifico anno e mese hanno la precedenza.

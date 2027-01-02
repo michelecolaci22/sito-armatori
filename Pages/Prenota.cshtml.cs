@@ -10,11 +10,11 @@ public class PrenotaModel : PageModel
     private readonly CharterCalendar _calendar;
     public DateOnly Today => _calendar.MinDate;
     public DateOnly LastDay => _calendar.MaxDate;
-    private readonly EmailSender _emailSender;
 
-    public PrenotaModel(EmailSender emailSender, CharterCalendar calendar)
+
+    public PrenotaModel(CharterCalendar calendar)
     {
-        _emailSender = emailSender;
+
         _calendar = calendar;
     }
 
@@ -186,57 +186,27 @@ public class PrenotaModel : PageModel
             return Page();
         }
 
-        var nomeEsperienza = Input.TipoEsperienza switch
+        var resource = Input.TipoEsperienza switch
         {
-            "grecia" => $"Tour in Grecia (Isole Diapontie) · {Input.Ridotti} ridotti 4–12 anni",
-            "grotte" => CalendarResources.Names[Input.Percorso!],
-            _ => $"Charter Yacht ({yacht?.Name} · {yacht?.Port})"
+            "grecia" => "grecia", "grotte" => Input.Percorso!, _ => yacht!.Id
         };
-
-        var fasciaTesto = Input.TipoEsperienza switch
+        var request = new CharterEntry(Guid.NewGuid(), resource, DateOnly.FromDateTime(Input.Data!.Value),
+            Input.FasciaOraria, Input.Persone, Input.Nome.Trim(), Input.Email.Trim(), Input.Telefono.Trim(),
+            false, false, Notes: Input.Note?.Trim(), Reduced: resource == "grecia" ? Input.Ridotti : 0);
+        try
         {
-            "grecia" => "Giornata intera (09:00 da Leuca · rientro a Leuca alle 19:00 circa)",
-            "grotte" => options.Single(s => s.Id == Input.FasciaOraria).Time,
-            _ => Input.FasciaOraria switch
+            if (await _calendar.RequestAsync(request, HttpContext.RequestAborted))
             {
-                "pomeriggio" => "Mezza Giornata Pomeriggio (14:30 – 18:30)",
-                "fullday" => "Full Day (10:00 – 18:00)",
-                _ => "Mezza Giornata Mattina (10:00 – 14:00)"
+                Esito = "ok";
+                EmailInviata = Input.Email;
+                return RedirectToPage();
             }
-        };
-
-        var nome = Pulisci(Input.Nome);
-        var dataStr = Input.Data?.ToString("dd/MM/yyyy") ?? "Non indicata";
-        var body = "NUOVA RICHIESTA DI PRENOTAZIONE\n" +
-                   "===================================\n" +
-                   $"Esperienza: {nomeEsperienza}\n" +
-                   $"Fascia oraria richiesta: {fasciaTesto}\n" +
-                   $"Data preferita: {dataStr}\n" +
-                   $"Numero ospiti: {Input.Persone}\n\n" +
-                   "DATI CLIENTE:\n" +
-                   $"Nome: {nome}\n" +
-                   $"Email: {Input.Email}\n" +
-                   $"Telefono: {Pulisci(Input.Telefono)}\n\n" +
-                   "NOTE E RICHIESTE:\n" +
-                   $"{(string.IsNullOrWhiteSpace(Input.Note) ? "Nessuna nota fornita" : Input.Note.Trim())}\n";
-
-        var result = await _emailSender.SendAsync(
-            $"[Richiesta prenotazione] {nomeEsperienza} – {nome} ({dataStr})",
-            body,
-            Input.Email,
-            nome,
-            HttpContext.RequestAborted);
-
-        if (result == EmailSendResult.Sent)
-        {
-            Esito = "ok";
-            EmailInviata = Input.Email;
-            return RedirectToPage();
+            ModelState.AddModelError("", "Richiesta già presente o fascia non disponibile. Controlla la data e l’orario.");
         }
-
-        Esito = result == EmailSendResult.NotConfigured ? "configurazione" : "errore";
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ModelState.AddModelError("", "Impossibile salvare la richiesta. Riprova o contattaci su WhatsApp.");
+        }
         return Page();
     }
-
-    private static string Pulisci(string s) => s.Replace("\r", " ").Replace("\n", " ").Trim();
 }

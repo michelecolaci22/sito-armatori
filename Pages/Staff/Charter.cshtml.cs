@@ -23,7 +23,7 @@ public class CharterModel(CharterCalendar calendar) : PageModel
 
     public async Task<IActionResult> OnPostRatesAsync(int morning, int afternoon, int fullDay, bool clear, CancellationToken ct)
     {
-        if (!CalendarResources.Names.ContainsKey(Yacht) ||
+        if (Yacht=="grecia" || !CalendarResources.Names.ContainsKey(Yacht) ||
             !DateOnly.TryParseExact(Month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var month)
             || month > MaxDate || month.AddMonths(1) <= MinDate)
             return BadRequest();

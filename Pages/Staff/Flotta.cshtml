@@ -1,0 +1,29 @@
+@page
+@model WebAppColax.Pages.Staff.FlottaModel
+@using WebAppColax.Services
+@{ViewData["Title"]="Flotta e servizi";}
+<h1>Flotta e servizi</h1>
+@if(Model.Message!=null){<p role="status">@Model.Message</p>}
+<h2>Escursioni</h2>
+<div class="panel">
+@foreach(var id in CalendarResources.Caves.Append("grecia")){
+<div class="resource"><strong>@CalendarResources.Names[id]</strong><span>@string.Join(" · ",CalendarResources.SlotsFor(id).Select(s=>s.Start.ToString("HH:mm")))</span>
+<a class="btn light" asp-page="Charter" asp-route-Yacht="@id">Apri calendario</a></div>
+}
+</div>
+<h2>Yacht a noleggio</h2>
+@foreach(var boat in CharterFleet.Yachts){
+<section class="panel">
+<div class="tools"><img class="thumb" src="~/img/barche/@boat.Gallery[0]" alt="" /><h2>@boat.Name</h2>
+<a class="btn light" asp-page="Charter" asp-route-Yacht="@boat.Id">Calendario e tariffe</a></div>
+<form method="post" class="tools">
+<input type="hidden" name="id" value="@boat.Id" />
+<label>Nome<input name="name" maxlength="70" value="@boat.Name" required /></label>
+<label>Porto<input name="port" maxlength="45" value="@boat.Port" required /></label>
+<label>Ospiti<input type="number" name="guests" min="1" max="20" value="@boat.Guests" required /></label>
+<label>Cabine<input type="number" name="cabins" min="0" max="20" value="@boat.Cabins" required /></label>
+<label>Posti letto<input type="number" name="berths" min="0" max="20" value="@boat.Berths" required /></label>
+<button>Salva yacht</button>
+</form>
+</section>
+}

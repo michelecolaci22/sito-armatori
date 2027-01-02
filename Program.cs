@@ -18,7 +18,7 @@ if (builder.Environment.IsDevelopment())
 }
 
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(o => o.Conventions.AuthorizeFolder("/Staff"));
 builder.Services.AddSingleton<WebAppColax.Services.BarcheService>();
 builder.Services.AddSingleton<WebAppColax.Services.EmailSender>();
 builder.Services.AddSingleton<CharterCalendar>();
@@ -75,6 +75,7 @@ builder.Services.AddRateLimiter(options =>
         });
     });
 });
+AdminSettings.Root = Path.Combine(builder.Environment.ContentRootPath, ".charter-data");
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -91,7 +92,34 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.Use(async (context,next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/Staff"))
+        context.Response.Headers.CacheControl = "no-store";
+    await next();
+});
 
+app.Use(async (context, next) =>
+{
+    var page = context.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.RazorPages.PageActionDescriptor>();
+    if (page != null && !page.ViewEnginePath.StartsWith("/Staff/", StringComparison.OrdinalIgnoreCase)
+        && AdminSettings.Maintenance)
+    {
+        context.Response.StatusCode = 503;
+        context.Response.Headers.RetryAfter = "3600";
+        context.Response.ContentType = "text/html; charset=utf-8";
+        await context.Response.WriteAsync("<html lang='it'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Armatori Salentini</title><body style='font:18px system-ui;text-align:center;background:#073942;color:white;padding:18vh 5%'>Armatori Salentini<h1>Sito in manutenzione</h1>Torneremo online a breve.</body></html>");
+        return;
+    }
+    await next();
+});
+
+app.MapGet("/media/{file}", (string file) =>
+{
+    if (!System.Text.RegularExpressions.Regex.IsMatch(file, @"^[0-9a-f]{32}\.jpg$")) return Results.NotFound();
+    var path = Path.Combine(AdminSettings.Root, "media", file);
+    return File.Exists(path) ? Results.File(path, "image/jpeg") : Results.NotFound();
+});
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();

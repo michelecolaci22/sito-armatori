@@ -14,8 +14,8 @@
 <header class="inner-intro">
     <div class="wrap staff-heading">
         <div>
-            <a asp-page="/Staff/Index">← Dashboard</a>
-            <h1>Calendari yacht e grotte</h1>
+
+            <h1>Calendari e tariffe</h1>
             <p>Consulta le prenotazioni e blocca le fasce già impegnate.</p>
         </div>
 
@@ -23,10 +23,6 @@
 </header>
 
 <div class="inner-section wrap staff-calendar">
-    @if (!Model.Enabled)
-    {
-        <p class="inner-status">Le prenotazioni online sono disattivate. Puoi preparare il calendario registrando gli impegni dei servizi.</p>
-    }
     @if (Model.Notice is { } notice)
     {
         <p class="inner-status" role="status">@notice</p>
@@ -79,7 +75,7 @@
         <form method="post" asp-page-handler="Block" class="staff-controls">
             <input type="hidden" name="Month" value="@Model.MonthValue" />
             <input type="hidden" name="Yacht" value="@Model.Yacht" />
-            <label class="inner-field">Giorno<input name="block.Date" type="date" min="@Model.MinDate.ToString("yyyy-MM-dd")" max="@Model.MaxDate.ToString("yyyy-MM-dd")" required /></label>
+            <label class="inner-field">Giorno<input name="block.Date" type="date" value="@Request.Query["day"]" min="@Model.MinDate.ToString("yyyy-MM-dd")" max="@Model.MaxDate.ToString("yyyy-MM-dd")" required /></label>
             <label class="inner-field">Fascia
                 <select name="block.Slot" required>
                     @foreach (var slot in slots)
@@ -91,9 +87,9 @@
             <button type="submit" class="inner-button">Blocca fascia</button>
         </form>
     </section>
-    @if (Model.SelectedMonth <= Model.MaxDate && Model.SelectedMonth.AddMonths(1) > Model.MinDate)
+    @if (Model.Yacht != "grecia" && Model.SelectedMonth <= Model.MaxDate && Model.SelectedMonth.AddMonths(1) > Model.MinDate)
     {
-        <section class="inner-panel">
+        <section id="tariffe" class="inner-panel">
             <h2>Tariffe di @Model.SelectedMonth.ToString("MMMM yyyy", locale) · @CalendarResources.Names[Model.Yacht]</h2>
             <form method="post" asp-page-handler="Rates" class="staff-controls">
                 <input type="hidden" name="Month" value="@Model.MonthValue" />

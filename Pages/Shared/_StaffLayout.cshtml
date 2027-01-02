@@ -1,25 +1,52 @@
-<!doctype html>
+@using WebAppColax.Services
+@{
+ var current=ViewContext.RouteData.Values["page"]?.ToString();
+ var signed=User.Identity?.IsAuthenticated==true;
+ var menu=new[]{
+ ("Index","Panoramica","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"),
+ ("Richieste","Prenotazioni","M5 4h14v17H5z M9 2h6v4H9z M8 13l3 3 5-6"),
+ ("Charter","Calendari e tariffe","M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M7 15h3m4 0h3"),
+ ("Flotta","Flotta e servizi","M3 13l9-4 9 4-3 6M6 19l-3-6M6 11V6h12v5M12 6V2M2 21q3-3 5 0t5 0 5 0 5 0"),
+ ("Usato","Shop usato","M4 10v11h16V10M2 10l3-7h14l3 7H2M9 21v-7h6v7"),
+ ("Sito","Sito e SEO","M2 12h20M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M12 2q-9 10 0 20 9-10 0-20")
+ };
+}
+<!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex,nofollow" />
-    <title>@ViewData["Title"] · Armatori Salentini</title>
-    @foreach (var sheet in new[] { "site", "merged-shell", "inner-pages", "charter-staff", "dashboard" })
-    {
-        <link rel="stylesheet" href="@Url.Content($"~/css/{sheet}.css")" asp-append-version="true" />
-    }
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>@ViewData["Title"] · Armatori Salentini</title>
+<link rel="stylesheet" href="~/css/charter-staff.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
 </head>
-<body class="staff-shell">
-    <div class="ops-bar wrap">
-        <a asp-page="/Staff/Index"><img src="~/img/logo.png" width="146" alt="Armatori Salentini" /></a>
-        <a asp-page="/Index" target="_blank" rel="noopener">Apri sito ↗</a>
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <form method="post" asp-page="/Staff/Charter" asp-page-handler="Esci"><button>Esci</button></form>
-        }
-    </div>
-    <main>@RenderBody()</main>
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
-</html>
+<body class="@(signed?"desk":"login")">
+@if(signed){
+<aside>
+ <img src="~/img/logo.png" width="157" alt="Armatori Salentini" />
+ <button id="openMenu" aria-expanded="false" aria-controls="sections">Menu</button>
+ <nav id="sections">
+ @foreach(var (page,label,path) in menu){
+ <a asp-page="@("/Staff/"+page)" aria-current="@(current=="/Staff/"+page?"page":null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="@path"/></svg>@label</a>
+ }
+ </nav>
+</aside>
+}
+<div class="workspace">
+@if(signed){
+<header class="top"><small>@(AdminSettings.Maintenance?"Manutenzione attiva":"Area amministratore")</small>
+<a class="btn light" href="/" target="_blank" rel="noopener">Apri sito</a>
+<form method="post" asp-page="/Staff/Charter" asp-page-handler="Esci"><button class="light">Esci</button></form></header>
+}else{<img src="~/img/logo.png" width="165" alt="Armatori Salentini" />}
+<main>@RenderBody()</main>
+</div>
+<script>
+const menu=document.querySelector('#openMenu');
+menu?.addEventListener('click',()=>menu.setAttribute('aria-expanded',menu.getAttribute('aria-expanded')!=='true'));
+document.addEventListener('click',e=>{
+ const action=e.target.closest('[data-confirm]');
+ if(action && !confirm(action.dataset.confirm)) e.preventDefault();
+});
+</script>
+@await RenderSectionAsync("Scripts",required:false)
+</body></html>

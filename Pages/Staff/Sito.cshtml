@@ -1,0 +1,33 @@
+@page
+@model WebAppColax.Pages.Staff.SitoModel
+@using WebAppColax.Services
+@{
+ ViewData["Title"]="Impostazioni sito";
+ var key = Request.Query["key"].ToString();
+ if(!AdminSettings.Pages.ContainsKey(key)) key="/Index";
+ var meta = AdminSettings.Get(key);
+ var active = AdminSettings.Maintenance;
+}
+<h1>Impostazioni sito</h1>
+@if(Model.Message!=null){<p role="status">@Model.Message</p>}
+<section class="panel">
+<h2>@(active?"Manutenzione attiva":"Sito accessibile")</h2>
+<p>La manutenzione sospende tutte le pagine pubbliche e mantiene accessibile l’area amministratore.</p>
+<form method="post" asp-page-handler="Maintenance">
+<button class="@(active?"":"danger")" name="active" value="@((!active).ToString())" data-confirm="Cambiare la disponibilità del sito?">@(active?"Riattiva sito":"Attiva manutenzione")</button>
+</form>
+</section>
+<section class="panel">
+<h2>SEO delle pagine</h2>
+<form method="get" class="tools">
+<label>Pagina<select name="key">@foreach(var p in AdminSettings.Pages){<option value="@p.Key" selected="@(p.Key==key)">@p.Value</option>}</select></label>
+<button class="light">Apri impostazioni</button>
+</form>
+<p>Lascia i campi vuoti per mantenere i testi originali.</p>
+<form method="post" asp-page-handler="Seo" class="editor">
+<input type="hidden" name="key" value="@key" />
+<label>Titolo · @AdminSettings.Pages[key]<input name="title" value="@meta?.Title" maxlength="100" /></label>
+<label>Descrizione<textarea rows="3" name="description" maxlength="300">@meta?.Description</textarea></label>
+<label><input name="hidden" type="checkbox" value="true" checked="@(meta?.Hidden==true)" /> Escludi dai motori di ricerca</label>
+<button>Salva impostazioni SEO</button>
+</form></section>

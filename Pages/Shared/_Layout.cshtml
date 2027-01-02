@@ -1,3 +1,9 @@
+@{
+    var meta = WebAppColax.Services.AdminSettings.Get(ViewContext.RouteData.Values["page"]?.ToString() ?? "");
+    if (!string.IsNullOrEmpty(meta?.Title)) ViewData["Title"] = meta.Title;
+    if (!string.IsNullOrEmpty(meta?.Description)) ViewData["Description"] = meta.Description;
+    if (meta?.Hidden == true) ViewData["Robots"] = "noindex, follow";
+}
 <!DOCTYPE html>
 <html lang="it">
 <head>

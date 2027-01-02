@@ -15,6 +15,8 @@ public class IndexModel(CharterCalendar calendar, BarcheService boats) : PageMod
     public DateOnly Today => calendar.MinDate;
     public DateOnly Last => calendar.MaxDate;
     public DateOnly Day { get; private set; }
+    public int Pending { get; private set; }
+    public List<CharterEntry> Next { get; private set; } = [];
     public int Bookings { get; private set; }
     public int Blocks { get; private set; }
     public int Listings => boats.InVendita.Count();
@@ -26,6 +28,11 @@ public class IndexModel(CharterCalendar calendar, BarcheService boats) : PageMod
         try
         {
             var entries = await calendar.ListAsync(Day, Day, ct);
+            var requests = await calendar.RequestsAsync(ct);
+            Pending = requests.Count(e => e.Status == "In attesa");
+            Next = requests.Where(e => e.Status=="Confermata" && e.Date >= Day)
+                .OrderBy(e=>e.Date).ThenBy(e=>CalendarResources.SlotsFor(e.Yacht).FirstOrDefault(s=>s.Id==e.Slot)?.Start)
+                .Take(4).ToList();
             Blocks = entries.Count(e => e.Name == null);
             Bookings = entries.Count - Blocks;
             foreach (var (id, name) in CalendarResources.Names)

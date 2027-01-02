@@ -16,15 +16,17 @@ public static class CalendarResources
         }).ToArray();
 
     public static IReadOnlyList<CharterFleet.Slot> SlotsFor(string resource) =>
+        resource == "grecia" ? [new CharterFleet.Slot("fullday","Giornata","09:00 – 19:00",new(9,0),new(19,0),"")] :
         resource == Caves[2] ? BothCoasts : Caves.Contains(resource) ? SingleCoast : CharterFleet.Slots;
 
     // Keep existing morning and afternoon blocks effective after moving to exact departures.
     public static string RateBand(CharterFleet.Slot slot) =>
         slot.Start.Hour < 13 ? "mattina" : "pomeriggio";
 
-    public static readonly IReadOnlyDictionary<string,string> Names =
+    public static IReadOnlyDictionary<string,string> Names =>
         CharterFleet.Yachts.Select(y => (y.Id, y.Name))
             .Concat(new[] {
+                ("grecia", "Tour in Grecia"),
                 (Caves[0], "Grotte · Adriatico (1 h 30 min)"),
                 (Caves[1], "Grotte · Ionio (1 h 30 min)"),
                 (Caves[2], "Grotte · Due versanti (3 ore)")

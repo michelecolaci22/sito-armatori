@@ -1,0 +1,42 @@
+@page
+@model WebAppColax.Pages.Staff.UsatoModel
+@{ViewData["Title"]="Shop usato";}
+<div class="tools"><h1>Shop usato</h1>
+@if(Model.Selected==null){<a class="btn" asp-route-slug="nuova">Aggiungi barca</a>}
+else{<a class="btn light" asp-page="Usato">Torna agli annunci</a>}</div>
+@if(Model.Message!=null){<p role="status">@Model.Message</p>}
+@if(Model.Selected is {} b){
+<form class="panel editor" method="post" enctype="multipart/form-data">
+<input type="hidden" name="slug" value="@Request.Query["slug"]" />
+<div class="tools">
+<label>Modello<input required name="name" maxlength="100" value="@b.Nome" /></label>
+<label>Tipologia<input name="kind" value="@b.Scheda.GetValueOrDefault("Tipologia")" /></label>
+<label>Anno<input name="year" value="@b.Anno" /></label>
+<label>Lunghezza<input name="length" value="@b.Lunghezza" /></label>
+<label>Prezzo esposto<input name="price" value="@b.Prezzo" /></label>
+<label>Motori<input name="engines" value="@b.Scheda.GetValueOrDefault("Motori")" /></label>
+</div>
+<label>Descrizione<textarea name="description" rows="4">@b.Descrizione</textarea></label>
+<h2>Fotografie</h2>
+<div class="photos">
+@for(var i=0;i<b.Foto.Count;i++){
+<div><img src="@Url.Content(b.Foto[i])" alt="Foto @(i+1)" loading="lazy" />
+<label><input type="radio" name="cover" value="@i" checked="@(i==0)" /> Copertina</label>
+<label><input type="checkbox" name="remove" value="@i" /> Rimuovi</label></div>
+}
+</div>
+<label>Aggiungi foto JPEG fino a 8 MB<input type="file" name="photo" accept="image/jpeg" /></label>
+<label><input type="checkbox" name="visible" value="true" checked="@b.InVendita" /> Mostra nel catalogo pubblico</label>
+<button>Salva annuncio</button>
+</form>
+}else{
+<form method="get" class="tools"><label>Modello<input name="q" value="@Request.Query["q"]" /></label><button>Cerca barca</button><a class="btn light" asp-page="Usato">Mostra tutte</a></form>
+<div class="panel">
+@if(!Model.Items.Any()){<p>Nessun annuncio trovato.</p>}
+@foreach(var item in Model.Items){
+<div class="resource"><div class="tools">@if(item.Foto.FirstOrDefault() is {} photo){<img src="@Url.Content(photo)" class="thumb" alt="" loading="lazy" />}<strong>@item.Nome</strong></div>
+<span>@(item.InVendita?"Pubblicato":"Nascosto") · @item.Prezzo</span>
+<a class="btn light" asp-route-slug="@item.Slug">Modifica annuncio</a></div>
+}
+</div>
+}

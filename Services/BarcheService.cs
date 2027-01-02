@@ -71,12 +71,14 @@ public class BarcheService
         {
             lock (_lock)
             {
-                var stamp = File.Exists(_path) ? File.GetLastWriteTimeUtc(_path) : DateTime.MinValue;
+                var local = Path.Combine(AdminSettings.Root, "shop.json");
+                var path = File.Exists(local) ? local : _path;
+                var stamp = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : DateTime.MinValue;
                 if (_cache is null || stamp != _stamp)
                 {
                     try
                     {
-                        _cache = JsonSerializer.Deserialize<Catalogo>(File.ReadAllText(_path), Opt) ?? new Catalogo();
+                        _cache = JsonSerializer.Deserialize<Catalogo>(File.ReadAllText(path), Opt) ?? new Catalogo();
                     }
                     catch (Exception ex)
                     {
@@ -88,6 +90,19 @@ public class BarcheService
                 }
                 return _cache;
             }
+        }
+    }
+
+    public bool Change(Func<Catalogo,bool> edit)
+    {
+        lock (_lock)
+        {
+            var copy = AdminSettings.Read<Catalogo>("shop.json") ??
+                JsonSerializer.Deserialize<Catalogo>(File.ReadAllText(_path),Opt)!;
+            if (!edit(copy)) return false;
+            AdminSettings.Save("shop.json",copy);
+            _cache = null;
+            return true;
         }
     }
 

@@ -1,0 +1,37 @@
+@page
+@model WebAppColax.Pages.Staff.RichiesteModel
+@using WebAppColax.Services
+@{ ViewData["Title"]="Prenotazioni"; }
+<div class="tools"><h1>Prenotazioni</h1><a class="btn" href="/Prenota">Nuova richiesta</a></div>
+<p>Solo le conferme occupano il calendario. Contatta il cliente per comunicare l’esito.</p>
+<div class="tools">
+@foreach(var state in new[]{"","In attesa","Confermata","Rifiutata","Annullata"}){
+    <a class="btn @(Request.Query["stato"].ToString()==state ? "" : "light")" asp-route-stato="@state">@(state==""?"Tutte":state)</a>
+}
+</div>
+@if(Model.Message!=null){<p role="status">@Model.Message</p>}
+@if(Model.Items.Count==0){<div class="panel">Nessuna richiesta da mostrare.</div>}
+@foreach(var e in Model.Items){
+    var slot = CalendarResources.SlotsFor(e.Yacht).FirstOrDefault(s=>s.Id==e.Slot);
+    <article class="panel">
+        <small>@e.Status · @e.Date.ToString("dd/MM/yyyy") · @(slot?.Time ?? e.Slot)</small>
+        <h2>@CalendarResources.Names[e.Yacht]</h2>
+        <p><strong>@e.Name</strong> · @e.Guests ospiti · @e.Reduced ridotti</p>
+        <p>@e.Notes</p>
+        @if(e.BasePrice>0){<p>Totale concordato <strong>@e.BasePrice €</strong></p>}
+        <div class="tools">
+            <a class="btn light" href="tel:@e.Phone">Chiama @e.Phone</a>
+            <a class="btn light" href="mailto:@e.Email">Scrivi a @e.Email</a>
+        </div>
+        <form method="post" class="tools">
+            <input type="hidden" name="id" value="@e.Id" />
+            @if(e.Status=="In attesa"){
+                <label>Totale concordato (€)<input type="number" min="1" name="price" required /></label>
+                <button name="status" value="Confermata">Conferma prenotazione</button>
+                <button class="danger" name="status" value="Rifiutata" formnovalidate data-confirm="Rifiutare questa richiesta?">Rifiuta</button>
+            }else if(e.Status=="Confermata"){
+                <button name="status" value="Annullata" class="danger" data-confirm="Annullare la prenotazione e liberare la fascia?">Annulla prenotazione</button>
+            }
+        </form>
+    </article>
+}
