@@ -45,23 +45,70 @@ if (fleetControls) {
         }
     }
 
-    function update() {
-        const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
-        let visible = 0;
+    const pageSize = 9;
+    const pager = document.createElement("nav");
+    pager.className = "fleet-pages";
+    pager.setAttribute("aria-label", "Pagine del catalogo");
+    grid.after(pager);
+    const filters = { cerca: search, tipo: typeFilter, prezzo: priceFilter, ordine: order };
+    const defaults = { cerca: "", tipo: "", prezzo: "all", ordine: "catalogue" };
 
-        for (const listing of getOrder()) {
-            const matches = terms.every((term) => listing.search.includes(term))
-                && (!typeFilter.value || listing.card.dataset.type === typeFilter.value)
-                && matchesPrice(listing.price, priceFilter.value);
-            listing.card.hidden = !matches;
-            visible += Number(matches);
-            grid.append(listing.card);
+    function pageUrl(page) {
+        const url = new URL(location.href);
+        for (const [key, field] of Object.entries(filters)) {
+            if (field.value === defaults[key]) url.searchParams.delete(key);
+            else url.searchParams.set(key, field.value);
         }
-
-        count.textContent = visible === 1 ? "1 imbarcazione disponibile" : `${visible} imbarcazioni disponibili`;
-        empty.hidden = visible > 0;
+        if (page > 1) url.searchParams.set("pagina", page);
+        else url.searchParams.delete("pagina");
+        return url;
     }
 
+    function render(requested) {
+        const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+        const results = getOrder().filter(listing =>
+            terms.every(term => listing.search.includes(term)) &&
+            (!typeFilter.value || listing.card.dataset.type === typeFilter.value) &&
+            matchesPrice(listing.price, priceFilter.value));
+        const total = results.length;
+        const pages = Math.ceil(total / pageSize);
+        const page = Math.max(1, Math.min(pages, Number.isInteger(requested) ? requested : 1));
+        const start = (page - 1) * pageSize;
+        const end = Math.min(start + pageSize, total);
+        grid.replaceChildren(...results.slice(start, end).map(item => item.card));
+        count.textContent = total === 1 ? "1 imbarcazione disponibile" :
+            pages > 1 ? `${start + 1}–${end} di ${total} imbarcazioni` : `${total} imbarcazioni disponibili`;
+        empty.hidden = total > 0;
+        pager.hidden = pages < 2;
+        pager.replaceChildren();
+        const addLink = (target, text, label) => {
+            const link = document.createElement("a");
+            const url = pageUrl(target);
+            url.hash = "catalogo";
+            link.href = url.href;
+            link.textContent = text;
+            link.setAttribute("aria-label", label);
+            if (target === page) link.setAttribute("aria-current", "page");
+            pager.append(link);
+        };
+        if (page > 1) addLink(page - 1, "←", "Pagina precedente");
+        for (let n = 1; n <= pages; n++) addLink(n, String(n), "Pagina " + n);
+        if (page < pages) addLink(page + 1, "→", "Pagina successiva");
+        history.replaceState(history.state, "", pageUrl(page));
+    }
+
+    function restore() {
+        const params = new URLSearchParams(location.search);
+        for (const [key, field] of Object.entries(filters)) {
+            field.value = params.get(key) ?? defaults[key];
+            if (field.selectedIndex === -1) field.value = defaults[key];
+        }
+        render(Number(params.get("pagina")));
+    }
+
+    function update() { render(1); }
+    window.addEventListener("popstate", restore);
+    window.addEventListener("pageshow", event => { if (event.persisted) restore(); });
     fleetControls.hidden = false;
     search.addEventListener("input", update);
     typeFilter.addEventListener("change", update);
@@ -77,7 +124,7 @@ if (fleetControls) {
             search.focus();
         });
     }
-    update();
+    restore();
 }
 
 const gallery = document.querySelector("[data-boat-gallery]");

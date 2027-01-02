@@ -96,7 +96,7 @@ public sealed class CharterCalendar
 
     public async Task<bool> TryBlockAsync(string yacht, DateOnly date, string slot, CancellationToken ct)
     {
-        var selected = CharterFleet.Slots.FirstOrDefault(option => option.Id == slot);
+        var selected = CalendarResources.SlotsFor(yacht).FirstOrDefault(option => option.Id == slot);
         if (selected is null || !CalendarResources.Names.ContainsKey(yacht) || date < MinDate || date > MaxDate)
             return false;
 
@@ -117,8 +117,11 @@ public sealed class CharterCalendar
 
     public static bool IsOccupied(IEnumerable<CharterEntry> entries, string yacht, DateOnly date, CharterFleet.Slot slot)
     {
+        var slots = CalendarResources.SlotsFor(yacht);
         return entries.Any(entry => entry.Yacht == yacht && entry.Date == date &&
-            CharterFleet.Slots.Any(other => other.Id == entry.Slot && other.Overlaps(slot)));
+            (CalendarResources.Caves.Contains(yacht)
+                ? entry.Slot == "fullday" || entry.Slot == CalendarResources.RateBand(slot) || entry.Slot == slot.Id
+                : slots.Any(other => other.Id == entry.Slot && other.Overlaps(slot))));
     }
 
     private async Task<bool> AddIfFreeAsync(CharterEntry entry, CharterFleet.Slot slot, CancellationToken ct)

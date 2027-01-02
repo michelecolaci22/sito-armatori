@@ -96,13 +96,18 @@
             <div><a asp-page="/Privacy">Privacy</a><a asp-page="/Termini">Termini e condizioni</a></div>
         </div>
     </footer>
-    @if (ViewData["CharterBooking"] is not true)
-    {
-        <a class="floating-booking" asp-page="/Prenota" asp-route-tour="@ViewData["BookingTour"]" aria-label="Vai alla richiesta di prenotazione">
-            Prenota ora
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </a>
-    }
+    <div class="site-actions" role="group" aria-label="Azioni rapide">
+        <button type="button" class="site-action back-top" aria-label="Torna in cima" title="Torna in cima" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        </button>
+        @if (ViewData["CharterBooking"] is not true)
+        {
+            <a class="floating-booking" asp-page="/Prenota" asp-route-tour="@ViewData["BookingTour"]" aria-label="Vai alla richiesta di prenotazione">
+                Prenota ora
+            </a>
+        }
+        <a class="site-action quick-whatsapp" href="https://wa.me/393287451542" target="_blank" rel="noopener" aria-label="Contattaci su WhatsApp" title="Contattaci su WhatsApp"></a>
+    </div>
     @await RenderSectionAsync("Scripts", required: false)
     <script src="~/js/site.js" asp-append-version="true"></script>
 </body>

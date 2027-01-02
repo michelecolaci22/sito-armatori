@@ -20,59 +20,39 @@
     padding-top:28px;
 }
 .caves figure {
-    display:grid;
-    grid-template-columns:minmax(0,1fr) auto auto;
-    grid-template-rows:auto auto auto;
-    gap:14px 8px;
-    margin:0;
-    min-width:0;
-    touch-action:pan-y pinch-zoom;
+    position:relative; isolation:isolate; overflow:hidden; margin:0;
+    background:#082e38; color:white; touch-action:pan-y pinch-zoom;
 }
-.caves article>figure {position:sticky;top:calc(var(--hh) + 16px);background:#073a46;color:white;border-radius:16px;padding-bottom:14px}
-.cave-slide {display:contents}
-.cave-slide img {
-    grid-area:1/1/2/-1;
-    width:100%;
-    height:100%;
-    min-height:0;
-    object-fit:contain;
-    border-radius:12px;
+.caves article>figure {position:sticky;top:calc(var(--hh) + 16px);border-radius:18px;aspect-ratio:4/3;width:100%}
+.cave-slide,.cave-slide img,.caves figure::after {position:absolute;inset:0;width:100%;height:100%}
+.cave-slide {visibility:hidden;pointer-events:none}
+.cave-slide img {opacity:0}
+.caves figure::after {z-index:0}
+.cave-slide.current,.cave-slide:first-child:not([aria-hidden]) {visibility:visible}
+.cave-slide.current img,.cave-slide:first-child:not([aria-hidden]) img {opacity:1}
+.cave-slide img {object-fit:cover}
+.caves figure::after {
+    content:"";pointer-events:none;
+    background:linear-gradient(transparent 52%,rgba(0,20,30,.12) 65%,rgba(0,20,30,.88));
 }
-.caves article>figure::before {
-    content:"";
-    grid-area:1/1/2/-1;
-    aspect-ratio:4/3;
-    width:100%;
-}
-.caves article>figure .cave-slide img {height:0;min-height:100%;object-fit:cover;border-radius:16px 16px 0 0}
 .cave-slide span {
-    grid-area:2/1;padding-left:18px;
-    align-self:center;
-    font:500 clamp(1.35rem,2vw,2rem)/1.15 "Playfair Display",Georgia,serif;
-    letter-spacing:-.025em;
+    position:absolute;bottom:48px;left:5%;right:5%;z-index:1;
+    font:500 clamp(1.45rem,2.4vw,2.35rem)/1.1 "Playfair Display",Georgia,serif;
+    letter-spacing:-.025em;text-shadow:0 1px 5px #002b31;
 }
-.cave-slide>* {opacity:0;pointer-events:none}
-.cave-slide.current>*,.cave-slide:first-child:not([aria-hidden])>* {opacity:1}
-.cave-controls {grid-area:2/2;display:flex;gap:8px}
-.cave-expand {grid-area:2/3;margin-right:14px}
-.cave-expand svg {width:20px}
-.cave-controls button,.cave-expand {
-    width:42px;height:42px;border-radius:50%;border:1px solid #aac5c8;
-    color:inherit;background:transparent;cursor:pointer;display:grid;place-items:center;
-    font:500 1.25rem system-ui;padding:0;
-}
-.cave-controls button:nth-child(2) {font-size:.94rem}
-.cave-controls button:hover,.cave-expand:hover {background:#075561;color:white}
-.cave-thumbs {grid-area:3/1/4/-1;display:flex;gap:10px;padding:4px 18px}
-.cave-thumbs button {
-    display:block;flex:1 1 0;min-width:0;padding:0;border:0;
-    border-radius:6px;overflow:hidden;background:none;cursor:pointer;
-}
-.cave-thumbs img {display:block;width:100%;height:clamp(48px,6vw,78px);object-fit:cover}
-.cave-thumbs button:is([aria-pressed=true],:hover) {outline:2px solid #7ae0d4;outline-offset:2px}
-.cave-zoom {width:100%;height:100dvh;max-width:none;max-height:none;background:#031921;color:white;padding:12px;border:none}
-.cave-zoom figure {height:100%;grid-template-rows:minmax(0,1fr) auto}
-.cave-zoom .cave-thumbs {display:none}
+.caves figure button {border:none;color:white;padding:0;cursor:pointer;background:transparent;display:grid;place-items:center}
+.caves figure button:focus-visible {outline:2px solid white;outline-offset:-2px}
+.caves figure .cave-expand,.cave-toggle,.cave-dots {position:absolute;z-index:2}
+.caves figure .cave-expand {right:14px;top:14px;background:#05283196;backdrop-filter:blur(8px);width:42px;height:42px;border-radius:50%}
+.cave-expand svg,.cave-toggle svg {width:19px}
+.cave-toggle {bottom:4px;right:3%;height:44px;width:44px}
+.cave-dots {bottom:4px;left:5%;right:18%;display:flex;gap:5px}
+.cave-dots button {height:44px;flex:1}
+.cave-dots button::before {content:"";height:4px;width:100%;background:#ffffff69;border-radius:4px}
+.cave-dots button[aria-pressed=true]::before,.cave-dots button:hover::before {background:white}
+.cave-zoom {width:100%;height:100dvh;max-width:none;max-height:none;background:#031921;color:white;padding:0;border:none}
+.cave-zoom figure {height:100%;background:inherit}
+.cave-zoom img {object-fit:contain}
 body:has(.cave-zoom[open]) {overflow:hidden}
 .cave-plan-head {display:block;padding:6px 0 22px;border-bottom:1px solid var(--line)}
 .caves .cave-facts {display:flex;gap:12px;align-items:center;color:#006e72;font-weight:700;font-size:.96rem;margin-bottom:10px}
@@ -83,9 +63,9 @@ body:has(.cave-zoom[open]) {overflow:hidden}
 .caves .cave-plan h3 {margin-bottom:4px}
 
 @media(min-width:901px) and (max-height:750px){
-    .caves article>figure {position:static}
+    .caves article>figure {position:relative;top:auto}
 }
-.cave-book {margin-top:16px}
+
 .caves h2 {font-size:clamp(2rem,3vw,3rem)}
 .cave-book {display:inline-flex;align-items:center;justify-content:center;gap:18px;background:var(--ink);color:white;text-decoration:none;padding:14px 24px;border-radius:40px;font-weight:700;white-space:nowrap}
 .cave-book:hover {background:#006c76}
@@ -98,43 +78,77 @@ body:has(.cave-zoom[open]) {overflow:hidden}
 .caves li:first-child::after,.caves li:last-child::after {background:#007884}
 .caves h3 {margin:0 0 8px;font:700 1.2rem/1.3 "DM Sans",sans-serif;letter-spacing:-.02em}
 .caves li p {font-size:1rem}
-.cave-chat {font-weight:650;text-underline-offset:5px}
 .cave-calendar {max-width:580px}
 @media(max-width:900px){
     .cave-intro {display:block}
     .cave-intro p {margin-top:10px}
     .cave-intro br {display:none}
     .caves input:checked + label + article {grid-template-columns:100%;padding-top:18px}
-    .caves article>figure {position:static;width:min(100%,720px);margin-inline:auto}
+    .caves article>figure {position:relative;top:auto;width:min(100%,720px);margin-inline:auto}
 }
 @media(max-width:760px){
     .caves h1 {font-size:clamp(2.15rem,8vw,3.5rem)}
     .caves label {flex-direction:column;gap:3px;font-size:clamp(.83rem,3.6vw,1rem);padding:10px 0;border-radius:12px}
     .caves label span {font-size:.8rem}
-    .cave-thumbs {gap:8px}
-    .caves figure {gap:10px 6px}
-}
-@media(max-width:540px){
-    .cave-slide span {grid-column:1/-1;font-size:1.35rem;padding:4px 14px 0}
-    .cave-controls {grid-area:3/1/4/3;margin-left:14px}
-    .cave-expand {grid-area:3/3}
-    .cave-thumbs {grid-row:4;padding-inline:14px}
-    .caves input:checked + label + article {gap:18px}
-    .cave-zoom figure {grid-template-rows:minmax(0,1fr) auto auto}
 }
 @media(prefers-reduced-motion:no-preference){
     .caves article {animation:coast-in .45s ease-out}
     @keyframes coast-in {from {opacity:0;transform:translateY(6px)}}
-    .cave-slide>* {transition:opacity .55s ease}
-    .cave-slide span {transition:none}
+    .cave-slide img {visibility:visible;transition:opacity .5s ease}
+    .cave-dots button::before {transition:background .3s ease}
 }
-.cave-calendar { margin:24px 0; scroll-margin-top:85px; border-block:1px solid #bcd4d2; padding-block:16px }
+.cave-picker {margin-top:16px}
+.cave-picker summary {list-style:none;cursor:pointer;scroll-margin-top:calc(var(--hh) + 14px)}
+.cave-picker summary::-webkit-details-marker {display:none}
+.cave-book svg {width:18px}
+.cave-picker[open] svg {transform:rotate(180deg)}
+.cave-panel {margin:14px 0}
+.cave-panel[aria-busy] {opacity:.65}
+.cave-calendar {background:white;padding:clamp(10px,1.4vw,20px);border:1px solid var(--line);border-radius:16px}
+.cave-calendar .cave-key {display:flex;gap:6px 12px;flex-wrap:wrap;font-size:.79rem}
+.cave-key span::before {content:"";display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%;background:#9cdcc4}
+.cave-key span:nth-child(2)::before {background:#ffb669}
+.cave-key span:nth-child(3)::before {background:#ff9790}
+.cave-calendar p {margin-top:12px;font-size:.95rem;color:var(--ink);font-weight:600}
+.cave-calendar .cave-month a {display:grid;place-items:center;width:40px;height:40px;padding:0}
+.cave-month span {width:40px}
+.cave-month strong:focus {outline:0}
+.caves .cave-chat {
+    display:flex;align-items:center;justify-content:center;box-sizing:border-box;gap:10px;
+    width:100%;max-width:580px;min-height:50px;padding:14px 12px;
+    border-radius:40px;background:#08745a;color:white;text-decoration:none;
+    text-align:center;font-size:clamp(.875rem,3.5vw,1rem);font-weight:700;line-height:1.35;
+    scroll-margin-bottom:78px;transition:background-color .2s ease;
+}
+.caves .cave-chat::before {
+    content:"";flex:0 0 23px;height:23px;
+    background:center / contain no-repeat var(--whatsapp-icon);
+}
+.caves .cave-chat:hover {background:#065842}
+.caves .cave-chat:focus-visible {outline:3px solid var(--ink);outline-offset:3px}
+.cave-plan {min-width:0}
 .cave-month { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; text-transform:capitalize }
 .cave-month a { padding:5px 12px; border-radius:20px; background:#def0ed; text-decoration:none }
 .cave-days { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; text-align:center; font-size:.9rem; margin-bottom:10px }
-.cave-days button { border:none; border-radius:6px; min-height:38px; font:inherit; font-weight:700; color:#075746; background:#d2f0df; cursor:pointer }
+.cave-days button { border:none; border-radius:6px; min-height:40px;min-width:0;padding:0; font:inherit; font-weight:700; color:#075746; background:#d2f0df; cursor:pointer }
 .cave-days button:disabled { background:#edf0ef; color:#798989; cursor:default }
-.cave-days [data-free="1"]:enabled { background:#ffd2a3; color:#733508 }
+.cave-days [data-partial="yes"]:enabled { background:#ffd2a3; color:#733508 }
 .cave-days [data-free="0"]:disabled { background:#ffd5d1; color:#852822 }
 .cave-days [aria-pressed=true] { outline:2px solid #073c48 }
 .cave-calendar small { display:block; font-size:.86rem }
+
+.cave-schedule {margin-top:20px;font-size:.94rem}
+.cave-schedule div {display:flex;flex-wrap:wrap;margin-top:8px;gap:6px 0}
+.cave-schedule time {font-variant-numeric:tabular-nums;padding-inline:10px;border-left:1px solid #aac9c8}
+.cave-schedule time:first-child {padding-left:0;border-left:none}
+.cave-times {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.cave-times button {background:white;color:var(--ink);font:inherit;font-weight:650;border:1px solid #8fb7b9;border-radius:10px;min-height:44px;cursor:pointer}
+.cave-times button:is(:hover,[aria-pressed=true]) {background:var(--ink);color:white}
+.cave-slide img[src*="vora-"] {object-position:50% 64%}
+.cave-slide img[src*="tre-porte-"] {object-position:50% 38%}
+.cave-zoom .cave-slide img {object-position:center}
+@media(max-width:540px){
+    .cave-schedule div {display:grid;grid-template-columns:repeat(3,1fr);row-gap:10px}
+    .cave-schedule time:nth-child(4) {padding-left:0;border:0}
+    .caves article>figure {aspect-ratio:1/1}
+}

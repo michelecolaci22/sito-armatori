@@ -6,6 +6,8 @@
     ViewData["Title"] = "Gestione calendari";
     ViewData["Robots"] = "noindex, nofollow";
     ViewData["PageStyles"] = "~/css/charter-staff.css";
+    var slots = CalendarResources.SlotsFor(Model.Yacht);
+    var indicators = slots.Take(Model.IsCave ? slots.Count : 2).ToArray();
     var locale = CultureInfo.GetCultureInfo("it-IT");
 }
 
@@ -62,11 +64,11 @@
             {
                 var date = Model.SelectedMonth.AddDays(i);
                 var busy = Model.Entries.Where(e => e.Date == date).ToArray();
-                var occupiedCount = CharterFleet.Slots.Take(2).Count(slot => CharterCalendar.IsOccupied(busy, Model.Yacht, date, slot));
-                var state = occupiedCount switch { 2 => "booked", 1 => "partial", _ => "available" };
+                var occupiedCount = indicators.Count(slot => CharterCalendar.IsOccupied(busy, Model.Yacht, date, slot));
+                var state = occupiedCount == indicators.Length ? "booked" : occupiedCount > 0 ? "partial" : "available";
                 <button type="button" class="@state" data-day="@date.ToString("yyyy-MM-dd")" disabled="@(date < Model.MinDate || date > Model.MaxDate)">
                     @date.Day
-                    @foreach (var slot in CharterFleet.Slots.Take(2))
+                    @foreach (var slot in indicators)
                     {
                         var occupied = CharterCalendar.IsOccupied(busy, Model.Yacht, date, slot);
                         <i class="@(occupied ? "busy" : "")" aria-label="@slot.Label @(occupied ? "occupata" : "libera")"></i>
@@ -74,14 +76,14 @@
                 </button>
             }
         </div>
-        <p>Verde: disponibile · Arancione: una sola fascia libera · Rosso: prenotato o bloccato. Le due barre indicano mattina e pomeriggio. Seleziona un giorno per bloccare una fascia.</p>
+        <p>Verde: disponibile · Arancione: disponibilità parziale · Rosso: prenotato o bloccato. Le barre indicano le fasce in ordine di partenza. Seleziona un giorno per bloccare una fascia.</p>
         <form method="post" asp-page-handler="Block" class="staff-controls">
             <input type="hidden" name="Month" value="@Model.MonthValue" />
             <input type="hidden" name="Yacht" value="@Model.Yacht" />
             <label class="inner-field">Giorno<input name="block.Date" type="date" min="@Model.MinDate.ToString("yyyy-MM-dd")" max="@Model.MaxDate.ToString("yyyy-MM-dd")" required /></label>
             <label class="inner-field">Fascia
                 <select name="block.Slot" required>
-                    @foreach (var slot in CharterFleet.Slots)
+                    @foreach (var slot in slots)
                     {
                         <option value="@slot.Id">@slot.Label @(Model.IsCave ? "" : "· " + slot.Time)</option>
                     }
@@ -97,8 +99,8 @@
             <form method="post" asp-page-handler="Rates" class="staff-controls">
                 <input type="hidden" name="Month" value="@Model.MonthValue" />
                 <input type="hidden" name="Yacht" value="@Model.Yacht" />
-                <label class="inner-field">Mattina (€)<input type="number" min="1" name="morning" value="@Model.Rates?.Morning" required /></label>
-                <label class="inner-field">Pomeriggio (€)<input type="number" min="1" name="afternoon" value="@Model.Rates?.Afternoon" required /></label>
+                <label class="inner-field">@(Model.IsCave ? "Fino alle 12:00" : "Mattina") (€)<input type="number" min="1" name="morning" value="@Model.Rates?.Morning" required /></label>
+                <label class="inner-field">@(Model.IsCave ? "Dalle 13:30" : "Pomeriggio") (€)<input type="number" min="1" name="afternoon" value="@Model.Rates?.Afternoon" required /></label>
                 @if (!Model.IsCave) {
                 <label class="inner-field">Giornata (€)<input type="number" min="1" name="fullDay" value="@Model.Rates?.FullDay" required /></label>
                 }
@@ -119,7 +121,7 @@
                 @foreach (var entry in Model.Entries)
                 {
                     var yachtName = CalendarResources.Names[entry.Yacht];
-                    var slotLabel = CharterFleet.Slots.FirstOrDefault(slot => slot.Id == entry.Slot);
+                    var slotLabel = slots.Concat(CharterFleet.Slots).FirstOrDefault(slot => slot.Id == entry.Slot);
                     var reference = entry.Id.ToString("N")[..12].ToUpperInvariant();
                     <article class="inner-panel staff-entry">
                         <div>

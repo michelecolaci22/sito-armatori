@@ -3,6 +3,7 @@
 @using System.Globalization
 @inject CharterCalendar Calendar
 @{
+    var slots = CalendarResources.SlotsFor(Model);
     var today = Calendar.MinDate;
     var start = today.AddDays(1 - today.Day);
     var month = DateOnly.TryParseExact(Context.Request.Query["month"] + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture,
@@ -32,7 +33,7 @@
                 if (offset == 0) { <strong>@month.ToString("MMMM yyyy", locale)</strong> }
                 else if (target >= start && target <= Calendar.MaxDate)
                 {
-                    <a asp-page="/Tour/Grotte" asp-route-month="@target.ToString("yyyy-MM")" asp-route-tour="@Model" asp-fragment="@Model"
+                    <a asp-page="/Tour/Grotte" asp-page-handler="Calendar" asp-route-month="@target.ToString("yyyy-MM")" asp-route-tour="@Model"
                        aria-label="Vai a @target.ToString("MMMM yyyy", locale)">@(offset < 0 ? "←" : "→")</a>
                 }
                 else { <span></span> }
@@ -43,15 +44,23 @@
             @for (int i=0; i<((int)month.DayOfWeek+6)%7; i++) { <span></span> }
             @for (var date=month; date<=end; date=date.AddDays(1))
             {
-                var free = CharterFleet.Slots.Take(2).Where(slot => !CharterCalendar.IsOccupied(entries, Model, date, slot)).ToArray();
-                var label = free.Length == 0 ? "Completo" : string.Join(" o ", free.Select(s => s.Label));
+                var free = slots.Where(slot => Calendar.CanBook(date, slot) && !CharterCalendar.IsOccupied(entries, Model, date, slot)).ToArray();
+                var label = free.Length == 0 ? "Completo" : string.Join(", ", free.Select(s => s.Time.Split(' ')[0]));
                 <button type="button" disabled="@(date<today || date>Calendar.MaxDate || free.Length==0)"
-                    data-free="@free.Length" data-date="@date.ToString("dd/MM/yyyy")" data-period="@label"
+                    data-free="@(date < today || date > Calendar.MaxDate ? -1 : free.Length)" data-date="@date.ToString("dd/MM/yyyy")" data-period="@string.Join("|", free.Select(s => s.Time))" data-partial="@(free.Length < slots.Count ? "yes" : "no")"
                     aria-label="@date.ToString("d MMMM", locale) · @label" aria-pressed="false">@date.Day</button>
             }
         </div>
-        <small>Verde · entrambe le fasce / Arancione · una fascia / Rosso · completo</small>
-        <p aria-live="polite">Scegli una data per la richiesta.</p>
-        @if (rates != null) { <small>Mattina @rates.Morning € · Pomeriggio @rates.Afternoon €</small> }
+        <small class="cave-key"><span>Disponibile</span><span>Parziale</span><span>Completo</span></small>
+        <p aria-live="polite">Seleziona un giorno. Disponibilità da confermare.</p>
+        <div class="cave-times" hidden>
+            @foreach (var slot in slots)
+            {
+                <button type="button" data-time="@slot.Time" aria-pressed="false">
+                    @slot.Time.Split(' ')[0]
+                    @if (rates != null) { <small>@rates.PriceFor(CalendarResources.RateBand(slot)) €</small> }
+                </button>
+            }
+        </div>
     }
 </div>

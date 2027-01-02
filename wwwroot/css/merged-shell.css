@@ -220,3 +220,31 @@ html:has(.hs-gallery-dialog[open]) { overflow: hidden; }
 .yacht-photo:not(.ready) canvas,.yacht-photo.ready img {opacity:0}
 .yacht-lightbox .yacht-photo canvas {display:none}
 .yacht-lightbox .yacht-photo img {opacity:1}
+
+:root {--whatsapp-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 22l1.45-5.2A10 10 0 1 1 7.1 20.6Z' fill='none' stroke='white' stroke-width='1.8'/%3E%3Cpath fill='white' d='M8.8 6.5c.3 0 .5.1.65.47l1.06 2.54c.12.29.05.54-.1.76l-.88 1.08c-.15.18-.14.36 0 .6a9 9 0 0 0 3.98 3.43c.26.12.46.07.62-.13l1.21-1.48c.18-.22.38-.26.68-.14l2.51 1.2c.28.14.39.23.37.5-.08 1.59-1.15 2.75-2.98 2.78-2.06.04-5.45-1.8-7.47-4.22C6.88 12 6.15 10.36 6.3 9c.13-1.12 1-2.5 1.88-2.5Z'/%3E%3C/svg%3E");}
+.site-actions {
+    --size:52px;
+    position:fixed;z-index:70;right:max(24px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:10px;pointer-events:none;
+}
+.site-actions > * {pointer-events:auto}
+.site-actions .floating-booking {position:static;min-height:var(--size)}
+.site-actions .site-action {
+    display:grid;place-items:center;box-sizing:border-box;width:var(--size);height:var(--size);
+    border:1px solid #073a461a;border-radius:50%;padding:0;cursor:pointer;
+    color:#073a46;background:#fff;box-shadow:0 4px 16px #042c3830;
+}
+.site-actions .site-action[hidden],body:has(#nav-toggle:checked) .site-actions {display:none}
+.back-top svg {width:46%}
+.site-actions .quick-whatsapp {background:#08745a var(--whatsapp-icon) center / 58% no-repeat}
+.site-actions .quick-whatsapp:hover {background-color:#065842}
+.site-actions .back-top:hover {background-color:#e1f3f1}
+.site-actions > :focus-visible {outline:3px solid #073a46;outline-offset:3px}
+body .site-footer {padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+@media(max-width:760px){
+    .site-actions {--size:46px;gap:8px;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference) {
+    .site-action {transition:transform .2s,background-color .2s}
+    .site-action:hover {transform:translateY(-3px)}
+}

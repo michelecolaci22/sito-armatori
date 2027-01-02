@@ -67,7 +67,7 @@ public class CharterModel(CharterCalendar calendar) : PageModel
         if (ModelState.IsValid && block.Date is { } date)
         {
             if (!CalendarResources.Names.ContainsKey(Yacht) ||
-                !CharterFleet.Slots.Any(slot => slot.Id == block.Slot) ||
+                !CalendarResources.SlotsFor(Yacht).Any(slot => slot.Id == block.Slot) ||
                 date < MinDate || date > MaxDate)
             {
                 ErrorMessage = "Scegli un servizio, una fascia e una data valida.";

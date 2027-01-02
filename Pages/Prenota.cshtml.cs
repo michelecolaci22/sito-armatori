@@ -42,7 +42,6 @@ public class PrenotaModel : PageModel
         public string? Percorso { get; set; } = CalendarResources.Caves[0];
 
         [Required(ErrorMessage = "Seleziona la fascia oraria.")]
-        [RegularExpression("^(mattina|pomeriggio|fullday)$", ErrorMessage = "Seleziona una fascia oraria valida.")]
         public string FasciaOraria { get; set; } = "mattina"; // mattina (10-14), pomeriggio (14:30-18:30), fullday (10-18)
 
         [Required(ErrorMessage = "Seleziona la data desiderata.")]
@@ -139,10 +138,11 @@ public class PrenotaModel : PageModel
             ModelState.AddModelError("Input.FasciaOraria", "Il tour in Grecia prevede la giornata intera.");
         }
 
-        if (Input.TipoEsperienza == "grotte" && Input.FasciaOraria == "fullday")
-        {
-            ModelState.AddModelError("Input.FasciaOraria", "Per il tour delle grotte scegli la mattina o il pomeriggio.");
-        }
+        var options = Input.TipoEsperienza == "grotte"
+            ? CalendarResources.SlotsFor(Input.Percorso ?? "")
+            : CharterFleet.Slots;
+        if (!options.Any(s => s.Id == Input.FasciaOraria))
+            ModelState.AddModelError("Input.FasciaOraria", "Seleziona un orario valido per il percorso scelto.");
 
         var yacht = CharterFleet.Yachts.FirstOrDefault(y => y.Id == Input.YachtSelezionato);
         if (Input.TipoEsperienza == "charter" && yacht == null)
@@ -169,7 +169,7 @@ public class PrenotaModel : PageModel
         {
             var id = Input.TipoEsperienza == "charter" ? yacht!.Id : Input.Percorso!;
             var day = DateOnly.FromDateTime(selected);
-            var slot = CharterFleet.Slots.Single(s => s.Id == Input.FasciaOraria);
+            var slot = options.Single(s => s.Id == Input.FasciaOraria);
             try
             {
                 var entries = await _calendar.ListAsync(day, day, HttpContext.RequestAborted);
@@ -196,8 +196,7 @@ public class PrenotaModel : PageModel
         var fasciaTesto = Input.TipoEsperienza switch
         {
             "grecia" => "Giornata intera (09:00 da Leuca · rientro a Leuca alle 19:00 circa)",
-            "grotte" when Input.FasciaOraria == "pomeriggio" => "Pomeriggio, orario da concordare",
-            "grotte" => "Mattina, orario da concordare",
+            "grotte" => options.Single(s => s.Id == Input.FasciaOraria).Time,
             _ => Input.FasciaOraria switch
             {
                 "pomeriggio" => "Mezza Giornata Pomeriggio (14:30 – 18:30)",

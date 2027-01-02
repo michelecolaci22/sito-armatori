@@ -1,4 +1,5 @@
 @page
+@using WebAppColax.Services
 @model WebAppColax.Pages.PrenotaModel
 @{
     ViewData["Title"] = "Prenota tour e charter a Santa Maria di Leuca";
@@ -9,21 +10,22 @@
     var experiences = new[]
     {
         new { Id = "charter", Name = "Charter privato", Photo = "charter2.jpg|charter1.jpg|charter.jpg", Detail = "Yacht e skipper riservati al tuo gruppo.", Rate = "Tariffe mensili", Max = 12, PerGuest = 0, EstimateNote = "Tariffa per l’intero yacht in base al mese scelto" },
-        new { Id = "grotte", Name = "Grotte di Leuca", Photo = "grotte.jpg|vora4.jpg|treporte2.jpg|soffio3.jpg", Detail = "Costa di Leuca, soste bagno e aperitivo a bordo.", Rate = "Da 20 € a persona", Max = 20, PerGuest = 20, EstimateNote = "Da 20 € a persona, aperitivo a bordo incluso" },
+        new { Id = "grotte", Name = "Grotte di Leuca", Photo = "vora-1080.jpg|tre-porte-1080.jpg|soffio-1080.jpg", Detail = "Costa di Leuca, soste bagno e aperitivo a bordo.", Rate = "Da 20 € a persona", Max = 20, PerGuest = 20, EstimateNote = "Da 20 € a persona, aperitivo a bordo incluso" },
         new { Id = "grecia", Name = "Tour in Grecia", Photo = "grecia.jpg", Detail = "Una giornata a Othonoi da Santa Maria di Leuca.", Rate = "250 € adulti · 180 € bambini 4–12 anni", Max = 10, PerGuest = 250, EstimateNote = "250 € adulti · 180 € dai 4 ai 12 anni. Pranzo e aperitivo inclusi. Visita guidata facoltativa +5 € a persona. Per i minori di 4 anni chiedi conferma." },
     };
     var yachts = WebAppColax.Services.CharterFleet.Yachts;
     var slots = new[]
     {
-        new { Id = "mattina", Name = "Mattina", CharterHours = "10:00 – 14:00", CavesHours = "Orario da concordare", GreeceHours = "" },
-        new { Id = "pomeriggio", Name = "Pomeriggio", CharterHours = "14:30 – 18:30", CavesHours = "Orario da concordare", GreeceHours = "" },
+        new { Id = "mattina", Name = "Mattina", CharterHours = "10:00 – 14:00", CavesHours = "", GreeceHours = "" },
+        new { Id = "pomeriggio", Name = "Pomeriggio", CharterHours = "14:30 – 18:30", CavesHours = "", GreeceHours = "" },
         new { Id = "fullday", Name = "Giornata intera", CharterHours = "10:00 – 18:00", CavesHours = "", GreeceHours = "09:00 da Leuca · rientro a Leuca alle 19:00 circa" },
-    };
+    }.Concat(CalendarResources.Caves.SelectMany(id => CalendarResources.SlotsFor(id)).DistinctBy(s => s.Id)
+        .Select(s => new { Id = s.Id, Name = "Partenza da Leuca", CharterHours = "", CavesHours = s.Time, GreeceHours = "" })).ToArray();
     var selection = experiences.FirstOrDefault(item => item.Id == Model.Input.TipoEsperienza) ?? experiences[0];
     var yachtSelection = yachts.FirstOrDefault(item => item.Id == Model.Input.YachtSelezionato) ?? yachts[0];
     var slotSelection = slots.FirstOrDefault(item => item.Id == Model.Input.FasciaOraria) ?? slots[0];
     if (selection.Id == "grecia") slotSelection = slots[2];
-    if (selection.Id == "grotte" && slotSelection.Id == "fullday") slotSelection = slots[0];
+    if (selection.Id == "grotte" && slotSelection.CavesHours == "") slotSelection = slots[3];
 
     string HoursFor(string experience, string slotId)
     {
@@ -104,7 +106,7 @@
                             {
                                 <label class="voyage-option">
                                     <input asp-for="Input.TipoEsperienza" id="booking-exp-@item.Id" type="radio" value="@item.Id" required
-                                           data-photos="@string.Join("|", item.Photo.Split('|').Select(photo => Url.Content($"~/img/servizi/{photo}")))" data-name="@item.Name" data-capacity="@item.Max" data-per-guest="@item.PerGuest" data-rate="@item.Rate" data-estimate-note="@item.EstimateNote" />
+                                           data-photos="@string.Join("|", item.Photo.Split('|').Select(photo => Url.Content($"~/img/{(item.Id == "grotte" ? "grotte" : "servizi")}/{photo}")))" data-name="@item.Name" data-capacity="@item.Max" data-per-guest="@item.PerGuest" data-rate="@item.Rate" data-estimate-note="@item.EstimateNote" />
 
                                     <span class="booking-choice-text">
                                         <strong>@item.Name</strong>
@@ -155,13 +157,13 @@
                     <h2 id="booking-route-title">Quale costa vuoi esplorare?</h2>
                     <fieldset class="booking-options" aria-label="Percorso">
                         <div class="booking-experiences">
-                            @{ var routePhotos = new[] { "soffio3.jpg|vora4.jpg|cazzafri2.jpg", "treporte2.jpg|fiume1.jpg|presepe2.jpg", "grotte.jpg|soffio3.jpg|treporte2.jpg|vora4.jpg" }; }
+                            @{ var routePhotos = new[] { "soffio-1080.jpg|vora-1080.jpg|meliso-1600.jpg", "tre-porte-1080.jpg|diavolo-1600.jpg|diavolo-interno-1600.jpg", "vora-1080.jpg|soffio-1080.jpg|tre-porte-1080.jpg|diavolo-1600.jpg" }; }
                             @for (var i = 0; i < routePhotos.Length; i++)
                             {
                                 var id = WebAppColax.Services.CalendarResources.Caves[i];
                                 var name = WebAppColax.Services.CalendarResources.Names[id];
                                 <label class="voyage-option">
-                                    <input asp-for="Input.Percorso" type="radio" id="route-@id" value="@id" data-name="@name" data-photos="@string.Join("|", routePhotos[i].Split('|').Select(photo => Url.Content($"~/img/servizi/{photo}")))" />
+                                    <input asp-for="Input.Percorso" type="radio" id="route-@id" value="@id" data-name="@name" data-photos="@string.Join("|", routePhotos[i].Split('|').Select(photo => Url.Content($"~/img/grotte/{photo}")))" />
 
                                     <span class="booking-choice-text">
                                         <strong>@name.Split(" · ")[1].Split(" (")[0]</strong>
@@ -183,7 +185,7 @@
                             <button type="button" aria-label="Mese successivo" data-shift="1">→</button>
                         </div>
                         <div class="trip-days"></div>
-                        <div class="trip-key"><span>Disponibile</span><span>Una sola fascia</span><span>Prenotato</span></div>
+                        <div class="trip-key"><span>Disponibile</span><span>Disponibilità parziale</span><span>Prenotato</span></div>
                         <p role="status"></p>
                         <button type="button" data-retry hidden>Riprova</button>
                     </div>

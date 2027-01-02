@@ -28,7 +28,7 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
             || !DateOnly.TryParseExact(month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var from))
             return BadRequest();
 
-        var slots = CharterFleet.Slots.Where(s => !CalendarResources.Caves.Contains(yacht) || s.Id != "fullday").ToArray();
+        var slots = CalendarResources.SlotsFor(yacht);
         var dates = Enumerable.Range(1, DateTime.DaysInMonth(from.Year, from.Month))
             .Select(day => new DateOnly(from.Year, from.Month, day)).ToArray();
 
@@ -43,8 +43,8 @@ public class CharterModel(CharterCalendar calendar, ILogger<CharterModel> logger
                     && !CharterCalendar.IsOccupied(entries, yacht!, date, slot)).Select(slot => slot.Id).ToArray()
             }).ToArray();
             var rates = await calendar.RatesAsync(yacht!, from, ct);
-            var prices = rates == null ? null : CharterFleet.Slots.ToDictionary(slot => slot.Id, slot => rates.PriceFor(slot.Id));
-            return new JsonResult(new { days, prices, online = Enabled });
+            var prices = rates == null ? null : slots.ToDictionary(slot => slot.Id, slot => rates.PriceFor(CalendarResources.Caves.Contains(yacht) ? CalendarResources.RateBand(slot) : slot.Id));
+            return new JsonResult(new { days, prices, slotCount = slots.Count, online = Enabled });
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

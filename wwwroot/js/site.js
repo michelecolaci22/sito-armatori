@@ -18,6 +18,18 @@
     });
   }
 
+  const backTop = document.querySelector(".back-top");
+  if (backTop) {
+    const updateTop = () => { backTop.hidden = window.scrollY < 240; };
+    window.addEventListener("scroll", updateTop, { passive: true });
+    window.addEventListener("pageshow", updateTop);
+    updateTop();
+    backTop.addEventListener("click", () => {
+      header?.querySelector(".logo")?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    });
+  }
+
   const hero = document.querySelector(".cover");
   const headerCover = hero ?? document.querySelector("#main .inner-hero");
   if (header) {

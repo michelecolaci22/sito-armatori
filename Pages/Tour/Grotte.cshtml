@@ -1,7 +1,7 @@
 @page "/tour-grotte"
 @using WebAppColax.Services
 
-@inject IConfiguration Config
+@model WebAppColax.Pages.Tour.GrotteModel
 @{
     ViewData["PageStyles"] = "~/css/grotte.css";
     ViewData["Title"] = "Tour in barca alle grotte di Santa Maria di Leuca";
@@ -12,8 +12,8 @@
     var adriatico = "Da Punta Meliso costeggiamo le grotte di Terradico, Purraru, Verdusella, Vora e Orto Cupo fino alla Grotta del Soffio.";
     var ionio = "Dalla Porcinara e dalla Grotta del Diavolo passiamo Punta Ristola e seguiamo la costa tra le grotte del Fiume e del Presepe fino alle Tre Porte.";
     var photos = new[] {
-        new[] { ("vora4", "Grotta della Vora", false), ("soffio2", "Grotta del Soffio", false), ("meliso", "Punta Meliso", true) },
-        new[] { ("diavolo", "Grotta del Diavolo", true), ("ristola", "Punta Ristola", true), ("treporte2", "Grotta delle Tre Porte", false) }
+        new[] { ("vora", "Grotta della Vora", 1080), ("soffio", "Grotta del Soffio", 1080), ("meliso", "Punta Meliso", 1600) },
+        new[] { ("tre-porte", "Grotta delle Tre Porte", 1080), ("diavolo", "Grotta del Diavolo", 1600), ("diavolo-interno", "Dentro la Grotta del Diavolo", 1600) }
     };
     var tours = new[] {
         (Name:"Adriatico", Duration:"1 h 30 min", Title:"Fino alla Grotta del Soffio", Stops:new[] {
@@ -47,38 +47,42 @@
             <label for="coast-@i">@tour.Name <span>@tour.Duration</span></label>
             <article id="route-@i" aria-labelledby="heading-@i">
                 <figure data-slides aria-label="Fotografie delle grotte">
-                    @foreach (var (file, title, responsive) in slides)
+                    @foreach (var (file, title, width) in slides)
                     {
                         <div class="cave-slide">
-                            @if (responsive)
-                            {
-                                <img src="~/img/grotte/@(file)-800.jpg"
-                                     srcset="@Url.Content($"~/img/grotte/{file}-800.jpg") 800w, @Url.Content($"~/img/grotte/{file}-1600.jpg") 1600w"
-                                     sizes="(max-width: 900px) 94vw, 52vw" alt="" loading="lazy" />
-                            }
-                            else
-                            {
-                                <img src="~/img/servizi/@(file).jpg" alt="" loading="lazy" />
-                            }
+                            <img src="~/img/grotte/@(file)-800.jpg"
+                                 srcset="@Url.Content($"~/img/grotte/{file}-800.jpg") 800w, @Url.Content($"~/img/grotte/{file}-{width}.jpg") @(width)w"
+                                 sizes="(max-width: 900px) 94vw, 52vw" alt="" loading="lazy" />
                             <span>@title</span>
                         </div>
                     }
                     <button hidden type="button" class="cave-expand" aria-label="Ingrandisci foto">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
                     </button>
-                    <div class="cave-thumbs" hidden></div>
-                    <div class="cave-controls" hidden>
-                        <button type="button" aria-label="Foto precedente">←</button>
-                        <button type="button" aria-label="Pausa">Ⅱ</button>
-                        <button type="button" aria-label="Foto successiva">→</button>
-                    </div>
+                    <div class="cave-dots" hidden></div>
+                    <button class="cave-toggle" type="button" aria-label="Pausa slideshow" hidden>
+                        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg>
+                    </button>
                 </figure>
                 <dialog class="cave-zoom" aria-label="Foto delle grotte"></dialog>
                 <div class="cave-plan">
                     <div class="cave-plan-head">
                         <p class="cave-facts">@tour.Duration <span>·</span> @(i == 2 ? "Due soste bagno" : "Una sosta bagno")</p>
                         <h2 id="heading-@i">@tour.Title</h2>
-                        <a class="cave-book" asp-page="/Prenota" asp-route-tour="@CalendarResources.Caves[i]">Scegli la data <span aria-hidden="true">→</span></a>
+                        <div class="cave-schedule">
+                            <strong>Partenze da Leuca</strong>
+                            <div>
+                                @foreach (var slot in CalendarResources.SlotsFor(CalendarResources.Caves[i]))
+                                {
+                                    <time>@slot.Time.Split(' ')[0]</time>
+                                }
+                            </div>
+                        </div>
+                        <details class="cave-picker" data-calendar="@Url.Page("/Tour/Grotte", "Calendar", new { tour = CalendarResources.Caves[i] })">
+                            <summary class="cave-book">Scegli la data <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></summary>
+                            <div class="cave-panel"></div>
+                            <a class="cave-chat" href="https://wa.me/393287451542?text=@message" target="_blank" rel="noopener">Richiedi disponibilità su WhatsApp ↗</a>
+                        </details>
                     </div>
                     <ol>
                         <li><h3>Partenza</h3><p>Porto turistico di Santa Maria di Leuca</p></li>
@@ -88,19 +92,15 @@
                         }
                         <li><h3>Rientro</h3><p>Porto di Leuca dopo @tour.Duration</p></li>
                     </ol>
-                    @if (Config.GetValue<bool>("Caves:ShowCalendar"))
-                    {
-                        <partial name="_CaveCalendar" model="CalendarResources.Caves[i]" />
-                    }
-                    <a class="cave-chat" href="https://wa.me/393287451542?text=@message" target="_blank" rel="noopener">Richiedi disponibilità su WhatsApp <span aria-hidden="true">↗</span></a>
                 </div>
             </article>
         }
     </fieldset>
     <details class="cave-credits">
         <summary>Crediti fotografici</summary>
-        <p>Foto di Pepemanuele per <a href="https://commons.wikimedia.org/wiki/File:Punta_meliso.jpg">Punta Meliso</a> e <a href="https://commons.wikimedia.org/wiki/File:Punta_Ristola_Leuca.jpg">Punta Ristola</a>,
-        di Mboesch per la <a href="https://commons.wikimedia.org/wiki/File:Marina-di-leuca-grotta-diavolo-aussen.JPG">Grotta del Diavolo</a>.
+        <p>Vora, Soffio e Tre Porte · <a href="https://www.armatorisalentini.it/grotte-di-leuca/">Armatori Salentini</a>.</p>
+        <p>Foto di Pepemanuele per <a href="https://commons.wikimedia.org/wiki/File:Punta_meliso.jpg">Punta Meliso</a>,
+        di Mboesch per <a href="https://commons.wikimedia.org/wiki/File:Marina-di-leuca-grotta-diavolo.JPG">l’interno</a> e l’esterno della <a href="https://commons.wikimedia.org/wiki/File:Marina-di-leuca-grotta-diavolo-aussen.JPG">Grotta del Diavolo</a>.
         Ritagli e ridimensionamenti da Wikimedia Commons, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
     </details>
 </div>

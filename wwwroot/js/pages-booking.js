@@ -62,8 +62,8 @@
             if (day.textContent === "1") day.style.gridColumnStart = (first.getDay()+6)%7+1;
             const count = onRequest ? Number(item.inWindow) : item.openSlots.length;
             day.disabled = !count;
-            day.dataset.state = !item.inWindow ? "off" : onRequest ? "request" : !count ? "full" : count === 1 ? "part" : "free";
-            const label = !item.inWindow ? "Non prenotabile" : onRequest ? "Su richiesta" : !count ? "Prenotato" : count === 1 ? "Solo " + item.openSlots[0] : "Disponibile";
+            day.dataset.state = !item.inWindow ? "off" : onRequest ? "request" : !count ? "full" : count < availability.slotCount ? "part" : "free";
+            const label = !item.inWindow ? "Non prenotabile" : onRequest ? "Su richiesta" : !count ? "Prenotato" : count < availability.slotCount ? "Disponibilità parziale" : "Disponibile";
             day.setAttribute("aria-label", dateFormat.format(new Date(item.date+"T12:00:00")) + ", " + label);
             day.addEventListener("click", () => { dateInput.value = item.date; update(); });
             grid.append(day);
@@ -423,14 +423,14 @@
         }
         const options = slotOptions.filter(opt => {
             const row = opt.closest("label");
-            row.hidden = !hours(opt) || !ready || !!(day && !day.openSlots.includes(opt.value));
+            row.hidden = (caves && !day) || !hours(opt) || !ready || !!(day && !day.openSlots.includes(opt.value));
             opt.disabled = row.hidden;
             row.querySelector("[data-slot-hours]").textContent = hours(opt);
             row.querySelector("[data-slot-rate]").textContent = caves ? (rates ? rates[opt.value]+" € a persona" : experience.dataset.rate) : charter ? price(opt.value) : "Tour giornaliero";
             return !row.hidden;
         });
         const slot = options.length ? selected(options) : null;
-        const time = !slot ? "" : caves ? (slot.value === "mattina" ? "Mattina" : "Pomeriggio") : hours(slot);
+        const time = slot ? hours(slot) : "";
         const date = ready && dateInput.validity.valid ? dateFormat.format(new Date(dateInput.value+"T12:00:00")) : "";
         const name = caves ? route.dataset.name : experience.dataset.name;
         summary("experience").textContent = name;

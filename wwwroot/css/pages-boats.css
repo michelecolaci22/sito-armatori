@@ -477,3 +477,10 @@
 .boat-price small,.boat-note { font:400 .92rem/1.5 var(--sans, sans-serif); letter-spacing:0; }
 .boat-price small { display:block; }
 .boat-gallery-main img { object-fit:contain; background:#092e39; }
+
+#catalogo {scroll-margin-top:calc(var(--hh) + 12px)}
+.fleet-pages:not([hidden]) {display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(3px,.7vw,10px);margin:32px auto 16px}
+.fleet-pages a {display:grid;place-items:center;min-height:44px;width:clamp(36px,11vw,46px);border:1px solid #b6cecc;border-radius:50px;text-decoration:none;font-weight:650;color:var(--ink);background:white}
+.fleet-pages a:hover {background:#dceeea}
+.fleet-pages a[aria-current] {background:var(--ink);border-color:var(--ink);color:white}
+.fleet-pages a:focus-visible {outline:3px solid #e97843;outline-offset:2px}
