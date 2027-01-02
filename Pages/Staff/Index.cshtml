@@ -1,0 +1,52 @@
+@page
+@model WebAppColax.Pages.Staff.IndexModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Dashboard";
+    string Iso(DateOnly day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+<div class="ops wrap">
+    <div class="ops-heading">
+        <div>
+            <span>Agenda · @Model.Day.ToString("dddd d MMMM yyyy", CultureInfo.GetCultureInfo("it-IT"))</span>
+            <h1>Dashboard</h1>
+        </div>
+        <form method="get">
+            <a asp-page="/Staff/Index">Oggi</a>
+            <input aria-label="Giorno da consultare" type="date" name="date" value="@Iso(Model.Day)" min="@Iso(Model.Today)" max="@Iso(Model.Last)" required />
+            <button>Mostra</button>
+        </form>
+    </div>
+    @if (Model.Unavailable)
+    {
+        <p role="alert">Calendari non disponibili. Riprova tra poco.</p>
+    }
+    else
+    {
+        <div class="ops-totals">
+            <div><strong>@Model.Bookings</strong> Prenotazioni</div>
+            <div><strong>@Model.Blocks</strong> Blocchi manuali</div>
+            <a href="/barche-usate"><strong>@Model.Listings</strong> Barche in vendita ↗</a>
+        </div>
+        @foreach (var cave in new[] { false, true })
+        {
+            <h2>@(cave ? "Tour delle grotte" : "Charter yacht")</h2>
+            <div class="ops-list">
+                @foreach (var row in Model.Services.Where(s => s.Cave == cave))
+                {
+                    <a asp-page="/Staff/Charter" asp-route-Yacht="@row.Id" asp-route-Month="@Model.Day.ToString("yyyy-MM")">
+                        <strong>@row.Name</strong>
+                        <div>
+                            @foreach (var shift in row.Shifts)
+                            {
+                                <span class="@shift.State">@shift.Time · @shift.State</span>
+                            }
+                        </div>
+                        <b>Gestisci →</b>
+                    </a>
+                }
+            </div>
+        }
+        <p>Le fasce si riferiscono al calendario interno, in ora italiana. Le richieste WhatsApp vanno registrate manualmente. Il tour in Grecia è su conferma.</p>
+    }
+</div>

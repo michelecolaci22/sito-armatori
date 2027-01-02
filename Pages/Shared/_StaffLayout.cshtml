@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>@ViewData["Title"] · Armatori Salentini</title>
+    @foreach (var sheet in new[] { "site", "merged-shell", "inner-pages", "charter-staff", "dashboard" })
+    {
+        <link rel="stylesheet" href="@Url.Content($"~/css/{sheet}.css")" asp-append-version="true" />
+    }
+</head>
+<body class="staff-shell">
+    <div class="ops-bar wrap">
+        <a asp-page="/Staff/Index"><img src="~/img/logo.png" width="146" alt="Armatori Salentini" /></a>
+        <a asp-page="/Index" target="_blank" rel="noopener">Apri sito ↗</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form method="post" asp-page="/Staff/Charter" asp-page-handler="Esci"><button>Esci</button></form>
+        }
+    </div>
+    <main>@RenderBody()</main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

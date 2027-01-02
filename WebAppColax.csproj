@@ -1,10 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DefaultItemExcludes>$(DefaultItemExcludes);.charter-data/**</DefaultItemExcludes>
+    <UserSecretsId>00e8c07d-fba0-45a4-a99e-737a814b0ece</UserSecretsId>
   </PropertyGroup>
 
 </Project>
